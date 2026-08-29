@@ -1,0 +1,420 @@
+=== FILE: AndroidManifest.xml ===
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    package="com.example.securelogin">
+
+    <application
+        android:allowBackup="false"
+        android:icon="@mipmap/ic_launcher"
+        android:label="@string/app_name"
+        android:roundIcon="@mipmap/ic_launcher_round"
+        android:supportsRtl="true"
+        android:theme="@style/Theme.AppCompat.Light.DarkActionBar"
+        android:fullBackupContent="@xml/backup_rules"
+        android:dataExtractionRules="@xml/data_extraction_rules">
+        <activity
+            android:name=".MainActivity"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+        <activity
+            android:name=".HomeActivity"
+            android:exported="false" />
+    </application>
+
+</manifest>
+
+=== FILE: res/xml/backup_rules.xml ===
+<?xml version="1.0" encoding="utf-8"?>
+<full-backup-content>
+    <exclude domain="sharedpref" path="secure_prefs.xml" />
+    <exclude domain="database" />
+    <exclude domain="file" path="." />
+</full-backup-content>
+
+=== FILE: res/xml/data_extraction_rules.xml ===
+<?xml version="1.0" encoding="utf-8"?>
+<data-extraction-rules>
+    <cloud-backup>
+        <exclude domain="sharedpref" path="secure_prefs.xml" />
+        <exclude domain="database" />
+        <exclude domain="file" path="." />
+    </cloud-backup>
+    <device-transfer>
+        <exclude domain="sharedpref" path="secure_prefs.xml" />
+        <exclude domain="database" />
+        <exclude domain="file" path="." />
+    </device-transfer>
+</data-extraction-rules>
+
+=== FILE: res/values/strings.xml ===
+<resources>
+    <string name="app_name">Secure Login</string>
+    <string name="username_hint">Username</string>
+    <string name="password_hint">Password</string>
+    <string name="login_button">Login</string>
+    <string name="logout_button">Logout</string>
+    <string name="welcome_message">Welcome, %1$s!</string>
+    <string name="login_failed">Invalid credentials</string>
+    <string name="empty_fields">Please enter username and password</string>
+    <string name="biometric_prompt_title">Authenticate</string>
+    <string name="biometric_prompt_subtitle">Use biometric to login</string>
+    <string name="biometric_prompt_cancel">Cancel</string>
+    <string name="biometric_not_available">Biometric authentication not available</string>
+    <string name="biometric_failed">Authentication failed</string>
+</resources>
+
+=== FILE: res/layout/activity_main.xml ===
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:padding="24dp"
+    android:gravity="center">
+
+    <EditText
+        android:id="@+id/usernameEditText"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:hint="@string/username_hint"
+        android:inputType="text"
+        android:autofillHints="username" />
+
+    <EditText
+        android:id="@+id/passwordEditText"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:hint="@string/password_hint"
+        android:inputType="textPassword"
+        android:layout_marginTop="16dp"
+        android:autofillHints="password" />
+
+    <Button
+        android:id="@+id/loginButton"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="@string/login_button"
+        android:layout_marginTop="24dp" />
+
+</LinearLayout>
+
+=== FILE: res/layout/activity_home.xml ===
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:padding="24dp"
+    android:gravity="center">
+
+    <TextView
+        android:id="@+id/welcomeTextView"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:textSize="24sp"
+        android:textStyle="bold" />
+
+    <Button
+        android:id="@+id/logoutButton"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="@string/logout_button"
+        android:layout_marginTop="24dp" />
+
+</LinearLayout>
+
+=== FILE: res/mipmap-mdpi/ic_launcher.png ===
+[Binary file - placeholder]
+
+=== FILE: res/mipmap-mdpi/ic_launcher_round.png ===
+[Binary file - placeholder]
+
+=== FILE: MainActivity.java ===
+package com.example.securelogin;
+
+import android.content.Intent;
+import android.os.Bundle;
+import android.widget.Button;
+import android.widget.EditText;
+import android.widget.Toast;
+
+import androidx.annotation.NonNull;
+import androidx.appcompat.app.AppCompatActivity;
+import androidx.biometric.BiometricManager;
+import androidx.biometric.BiometricPrompt;
+import androidx.core.content.ContextCompat;
+
+import java.util.concurrent.Executor;
+
+public class MainActivity extends AppCompatActivity {
+
+    private EditText usernameEditText;
+    private EditText passwordEditText;
+    private Button loginButton;
+    
+    private CredentialManager credentialManager;
+    private BiometricPrompt biometricPrompt;
+    private BiometricPrompt.PromptInfo promptInfo;
+
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        
+        credentialManager = new CredentialManager(this);
+        
+        // Check if user is already logged in with valid session
+        if (credentialManager.hasValidSession()) {
+            String username = credentialManager.getStoredUsername();
+            if (username != null) {
+                // Attempt biometric authentication for auto-login
+                attemptBiometricAutoLogin(username);
+                return;
+            }
+        }
+        
+        setupLoginUI();
+    }
+
+    private void setupLoginUI() {
+        setContentView(R.layout.activity_main);
+        
+        usernameEditText = findViewById(R.id.usernameEditText);
+        passwordEditText = findViewById(R.id.passwordEditText);
+        loginButton = findViewById(R.id.loginButton);
+        
+        loginButton.setOnClickListener(v -> handleLogin());
+        
+        setupBiometricPrompt();
+    }
+
+    private void setupBiometricPrompt() {
+        Executor executor = ContextCompat.getMainExecutor(this);
+        
+        biometricPrompt = new BiometricPrompt(this, executor,
+                new BiometricPrompt.AuthenticationCallback() {
+                    @Override
+                    public void onAuthenticationError(int errorCode, @NonNull CharSequence errString) {
+                        super.onAuthenticationError(errorCode, errString);
+                        if (BuildConfig.DEBUG) {
+                            Toast.makeText(MainActivity.this,
+                                    getString(R.string.biometric_failed), Toast.LENGTH_SHORT).show();
+                        }
+                    }
+
+                    @Override
+                    public void onAuthenticationSucceeded(@NonNull BiometricPrompt.AuthenticationResult result) {
+                        super.onAuthenticationSucceeded(result);
+                        String username = credentialManager.getStoredUsername();
+                        if (username != null) {
+                            navigateToHome(username);
+                        }
+                    }
+
+                    @Override
+                    public void onAuthenticationFailed() {
+                        super.onAuthenticationFailed();
+                        if (BuildConfig.DEBUG) {
+                            Toast.makeText(MainActivity.this,
+                                    getString(R.string.biometric_failed), Toast.LENGTH_SHORT).show();
+                        }
+                    }
+                });
+
+        promptInfo = new BiometricPrompt.PromptInfo.Builder()
+                .setTitle(getString(R.string.biometric_prompt_title))
+                .setSubtitle(getString(R.string.biometric_prompt_subtitle))
+                .setNegativeButtonText(getString(R.string.biometric_prompt_cancel))
+                .build();
+    }
+
+    private void attemptBiometricAutoLogin(String username) {
+        BiometricManager biometricManager = BiometricManager.from(this);
+        int canAuthenticate = biometricManager.canAuthenticate(
+                BiometricManager.Authenticators.BIOMETRIC_STRONG);
+        
+        if (canAuthenticate == BiometricManager.BIOMETRIC_SUCCESS) {
+            setupLoginUI();
+            biometricPrompt.authenticate(promptInfo);
+        } else {
+            setupLoginUI();
+        }
+    }
+
+    private void handleLogin() {
+        String username = usernameEditText.getText().toString().trim();
+        String password = passwordEditText.getText().toString().trim();
+        
+        if (username.isEmpty() || password.isEmpty()) {
+            Toast.makeText(this, R.string.empty_fields, Toast.LENGTH_SHORT).show();
+            return;
+        }
+        
+        // Simulate authentication (in real app, validate against backend)
+        if (authenticateUser(username, password)) {
+            // Store credentials securely
+            credentialManager.storeCredentials(username, password);
+            navigateToHome(username);
+        } else {
+            Toast.makeText(this, R.string.login_failed, Toast.LENGTH_SHORT).show();
+        }
+    }
+
+    private boolean authenticateUser(String username, String password) {
+        // Simple demo validation - in production, validate against secure backend
+        return username.length() >= 3 && password.length() >= 4;
+    }
+
+    private void navigateToHome(String username) {
+        Intent intent = new Intent(this, HomeActivity.class);
+        intent.putExtra("username", username);
+        startActivity(intent);
+        finish();
+    }
+
+    @Override
+    protected void onPause() {
+        super.onPause();
+        // Cancel biometric prompt if active
+        if (biometricPrompt != null) {
+            biometricPrompt.cancelAuthentication();
+        }
+    }
+}
+
+=== FILE: HomeActivity.java ===
+package com.example.securelogin;
+
+import android.content.Intent;
+import android.os.Bundle;
+import android.widget.Button;
+import android.widget.TextView;
+
+import androidx.appcompat.app.AppCompatActivity;
+
+public class HomeActivity extends AppCompatActivity {
+
+    private CredentialManager credentialManager;
+
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        setContentView(R.layout.activity_home);
+        
+        credentialManager = new CredentialManager(this);
+        
+        String username = getIntent().getStringExtra("username");
+        if (username == null) {
+            username = credentialManager.getStoredUsername();
+        }
+        
+        TextView welcomeTextView = findViewById(R.id.welcomeTextView);
+        welcomeTextView.setText(getString(R.string.welcome_message, username));
+        
+        Button logoutButton = findViewById(R.id.logoutButton);
+        logoutButton.setOnClickListener(v -> handleLogout());
+    }
+
+    private void handleLogout() {
+        // Clear all stored credentials and session data
+        credentialManager.clearCredentials();
+        
+        Intent intent = new Intent(this, MainActivity.class);
+        intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
+        startActivity(intent);
+        finish();
+    }
+}
+
+=== FILE: CredentialManager.java ===
+package com.example.securelogin;
+
+import android.content.Context;
+import android.content.SharedPreferences;
+import android.security.keystore.KeyGenParameterSpec;
+import android.security.keystore.KeyProperties;
+import android.util.Base64;
+
+import androidx.security.crypto.EncryptedSharedPreferences;
+import androidx.security.crypto.MasterKey;
+
+import java.io.IOException;
+import java.security.GeneralSecurityException;
+import java.security.KeyStore;
+
+import javax.crypto.Cipher;
+import javax.crypto.KeyGenerator;
+import javax.crypto.SecretKey;
+import javax.crypto.spec.GCMParameterSpec;
+
+public class CredentialManager {
+
+    private static final String PREFS_NAME = "secure_prefs";
+    private static final String KEY_USERNAME = "username";
+    private static final String KEY_PASSWORD_ENCRYPTED = "password_encrypted";
+    private static final String KEY_IV = "password_iv";
+    private static final String KEY_SESSION_TIMESTAMP = "session_timestamp";
+    private static final String KEYSTORE_ALIAS = "SecureLoginKey";
+    private static final String ANDROID_KEYSTORE = "AndroidKeyStore";
+    private static final long SESSION_VALIDITY_MS = 24 * 60 * 60 * 1000; // 24 hours
+    
+    private final Context context;
+    private SharedPreferences sharedPreferences;
+
+    public CredentialManager(Context context) {
+        this.context = context;
+        initializeEncryptedPreferences();
+    }
+
+    private void initializeEncryptedPreferences() {
+        try {
+            MasterKey masterKey = new MasterKey.Builder(context)
+                    .setKeyScheme(MasterKey.KeyScheme.AES256_GCM)
+                    .build();
+
+            sharedPreferences = EncryptedSharedPreferences.create(
+                    context,
+                    PREFS_NAME,
+                    masterKey,
+                    EncryptedSharedPreferences.PrefKeyEncryptionScheme.AES256_SIV,
+                    EncryptedSharedPreferences.PrefValueEncryptionScheme.AES256_GCM
+            );
+        } catch (GeneralSecurityException | IOException e) {
+            if (BuildConfig.DEBUG) {
+                e.printStackTrace();
+            }
+            // Fallback to regular SharedPreferences (not recommended for production)
+            sharedPreferences = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE);
+        }
+    }
+
+    public void storeCredentials(String username, String password) {
+        try {
+            // Generate or retrieve key from AndroidKeyStore
+            SecretKey secretKey = getOrCreateSecretKey();
+            
+            // Encrypt password
+            Cipher cipher = Cipher.getInstance("AES/GCM/NoPadding");
+            cipher.init(Cipher.ENCRYPT_MODE, secretKey);
+            byte[] iv = cipher.getIV();
+            byte[] encryptedPassword = cipher.doFinal(password.getBytes());
+            
+            // Store encrypted data
+            SharedPreferences.Editor editor = sharedPreferences.edit();
+            editor.putString(KEY_USERNAME, username);
+            editor.putString(KEY_PASSWORD_ENCRYPTED, Base64.encodeToString(encryptedPassword, Base64.DEFAULT));
+            editor.putString(KEY_IV, Base64.encodeToString(iv, Base64.DEFAULT));
+            editor.putLong(KEY_SESSION_TIMESTAMP, System.currentTimeMillis());
+            editor.apply();
+            
+        } catch (Exception e) {
+            if (BuildConfig.DEBUG) {
+                e.printStackTrace();
+            }
+        }
+    }
+
+    public String get

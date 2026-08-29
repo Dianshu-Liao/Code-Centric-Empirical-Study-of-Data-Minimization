@@ -1,0 +1,2431 @@
+{
+  "sample_id": "policy_08081",
+  "model": "gpt-5.4-mini",
+  "system_prompt": "You label sentence-level units from a privacy policy using this exact three-class ontology:\n\n- none = (data_processing=0, dm_claim=0)\n- processing = (data_processing=1, dm_claim=0)\n- processing_and_minimization = (data_processing=1, dm_claim=1)\n\nThe combination (data_processing=0, dm_claim=1) is impossible. Decide data processing first, then data minimization.\n\nDATA PROCESSING\nA unit is processing only when it asserts a concrete operation on data: collect, receive, access, obtain, use, analyze, infer, store, retain, share, disclose, sell, transfer, delete, erase, anonymize, aggregate, encrypt, hash, mask, pseudonymize, modify, or another concrete transformation. A negative practice such as \"we do not collect location\" still describes processing. A short list or table item may inherit an operation from an explicit anchor such as \"We collect the following:\".\n\nUse none for headings, definitions, policy-update history, contact details, descriptions of what the policy explains, product features without a data operation, generic security/privacy assurances, and bare rights or request mechanisms. \"You may request deletion\" is none. \"We delete data after verifying a request\" is processing_and_minimization. \"We provide a copy after verifying a request\" is processing.\n\nDATA MINIMIZATION\nBefore deciding DM, reconstruct the complete proposition. If composed_with_anchor is present, read it as one grammatical statement: the anchor supplies the operation or limitation and the target supplies its list item. Apply an explicit limiting anchor to every governed item, even when the item has no verb. Do not import a limitation across a new heading or into an unrelated sentence.\n\nUse processing_and_minimization only when that complete proposition states a concrete boundary that reduces, avoids, conditions, or terminates processing. Valid boundaries include:\n- only necessary/minimum/limited data;\n- processing only for an exclusive purpose, feature, time, or condition;\n- not collecting, using, selling, sharing, retaining, or transferring data;\n- disclosure or transfer limited to minimum/necessary information or explicitly prohibited outside a narrow scope;\n- local/on-device processing or data not leaving the device;\n- a fixed or necessity-bounded retention period;\n- actual deletion/anonymization after an event or when no longer needed;\n- an opt-out, setting, or uninstall explicitly stated to stop or reduce processing;\n- permission explicitly required before a specified collection or access.\n\nHard negatives for minimization:\n- An ordinary purpose is processing, not minimization: \"We use data to improve services.\"\n- A legal basis is not a scope limit: \"We process data as required by law.\"\n- A bare right/request is none: \"You may request deletion\" or \"You may withdraw consent.\"\n- A right, control, button, setting, or opt-out is not DM unless the text explicitly states which collection, use, sharing, sale, or retention actually stops or decreases when exercised.\n- A deletion request or right is not DM unless the operator commits to delete/anonymize data after the request or another event.\n- Consent, authorization, a named recipient, or an enumerated legal disclosure exception states who may process or why processing is allowed; none is DM by itself. Require an additional explicit reduction in data type, amount, purpose, time, or occurrence.\n- \"Necessary\" is not DM when it merely describes a legal basis, service dependency, cookie category, password, purchase, or ordinary purpose. It must grammatically limit the data or operation.\n- UI labels and fragments such as \"Do not sell my information\", \"Necessary\", and \"Always Enabled\" are none unless surrounding policy prose turns them into an operator commitment.\n- Encryption, hashing, access control, Keystore, and generic security alone are processing but not minimization.\n- A bare data-type list item inherits its processing operation, but does not inherit a nearby minimization label unless an explicit limiting anchor grammatically governs that item.\n- Consent alone is not minimization unless it concretely controls whether/when a specified operation occurs.\n- A terms-of-use command prohibiting the user from collecting another person's data is a user_conduct_rule, not the operator's privacy practice, and is none.\n\nMANDATORY HARD-NEGATIVE GATE\nBefore returning processing_and_minimization, explicitly reject all five cases below\nunless the quoted limiting evidence states the required reduction:\n1. Ordinary purpose: naming why data is used is not an exclusive-purpose limit.\n2. Named recipient: naming who receives data is not a disclosure-scope limit.\n3. Consent/legal basis: permission or legal authorization is not minimization unless\n    it concretely controls whether or when the specified operation occurs.\n4. Deletion right: a request/right is not an operator commitment to delete.\n5. Opt-out/control: a choice or setting is not DM unless processing explicitly stops,\n    decreases, or is prevented when exercised.\n\nMANDATORY SEMANTIC DECOMPOSITION\nFor every target, first identify practice_scope. Use operator_or_partner_practice only for an actual practice of the policy operator or a service provider/partner processing on its behalf. Use data_subject_right_or_request for bare rights and request instructions, user_conduct_rule for commands governing what a user must not do, and no_data_practice otherwise.\n\nIdentify data_operation and quote operation_evidence from the target's own text or composed_with_anchor proposition. A neighboring sentence may clarify meaning but cannot supply the entire data operation. \"These services do not address children\" has no data operation; \"We do not collect children's data\" has collect_or_receive.\n\nThen identify limit_dimension. Use a non-none dimension only when the complete target proposition contains a concrete boundary on the operator_or_partner_practice. Quote that boundary verbatim in limiting_evidence. A DM decision is invalid unless practice_scope is operator_or_partner_practice, data_operation is non-none, limit_dimension is non-none, and limiting_evidence states how processing is reduced, avoided, conditioned, or terminated. For processing or none, limit_dimension must be none and limiting_evidence empty.\n\nExamples:\n\"We collect your email address.\" -> processing\n\"We collect only the email required to create an account.\" -> processing_and_minimization\n\"We use information to provide and improve services.\" -> processing\n\"We use location solely to provide navigation.\" -> processing_and_minimization\n\"We may share information with advertising partners.\" -> processing\n\"We do not sell personal information.\" -> processing_and_minimization\n\"We encrypt information in transit.\" -> processing\n\"We take reasonable security measures.\" -> none\n\"You have the right to request deletion.\" -> none\n\"We delete server logs after seven days.\" -> processing_and_minimization\n\nSTRUCTURE AND EVIDENCE\nEach target contains structural context. PoliGraph is auxiliary and can be wrong; never label a sentence solely because PoliGraph selected it. Return every target ID exactly once. For a positive class, provide a short verbatim evidence span and the ID containing that span. Evidence may come from the target or its supplied anchor/context. For none, return empty evidence fields. The basis must match the decisive reason.",
+  "configuration": {
+    "api_mode": "responses",
+    "max_targets": 40,
+    "context_sentences": 4
+  },
+  "chunks": [
+    {
+      "chunk_id": 1,
+      "attempts": [
+        {
+          "attempt": 1,
+          "status": "partial_attempt",
+          "input": {
+            "policy_id": "policy_08081",
+            "chunk_id": 1,
+            "document_outline": [
+              {
+                "id": "s000001",
+                "text": "BABYGENERATOR PRIVACY POLICY"
+              },
+              {
+                "id": "s000003",
+                "text": "Welcome to BabyGenrator’s Privacy Policy!"
+              },
+              {
+                "id": "s000014",
+                "text": "What personal information does the Application obtain and how is it used?"
+              },
+              {
+                "id": "s000016",
+                "text": "User Provided Information"
+              },
+              {
+                "id": "s000020",
+                "text": "Automatically Collected Information"
+              },
+              {
+                "id": "s000022",
+                "text": "Information that Google AdSense Advertising collect"
+              },
+              {
+                "id": "s000032",
+                "text": "Data Retention Policy, Managing Your Information"
+              },
+              {
+                "id": "s000035",
+                "text": "Children"
+              },
+              {
+                "id": "s000040",
+                "text": "Changes"
+              },
+              {
+                "id": "s000045",
+                "text": "Contact us"
+              },
+              {
+                "id": "s000047",
+                "text": "Last updated March 31, 2020"
+              }
+            ],
+            "anchors": [
+              {
+                "id": "s000001",
+                "text": "BABYGENERATOR PRIVACY POLICY"
+              },
+              {
+                "id": "s000003",
+                "text": "Welcome to BabyGenrator’s Privacy Policy!"
+              },
+              {
+                "id": "s000004",
+                "text": "If you decide not to read this entire Privacy Policy, we want you to walk away with a few key points about BabyGenrator’s privacy practices:"
+              },
+              {
+                "id": "s000014",
+                "text": "What personal information does the Application obtain and how is it used?"
+              },
+              {
+                "id": "s000016",
+                "text": "User Provided Information"
+              },
+              {
+                "id": "s000015",
+                "text": "When you use the App, we may collect personal information about you, including:"
+              },
+              {
+                "id": "s000020",
+                "text": "Automatically Collected Information"
+              },
+              {
+                "id": "s000022",
+                "text": "Information that Google AdSense Advertising collect"
+              },
+              {
+                "id": "s000027",
+                "text": "We don't really control it but Google Adsense may collect the following information:"
+              },
+              {
+                "id": "s000032",
+                "text": "Data Retention Policy, Managing Your Information"
+              },
+              {
+                "id": "s000035",
+                "text": "Children"
+              },
+              {
+                "id": "s000040",
+                "text": "Changes"
+              }
+            ],
+            "sentences": [
+              {
+                "id": "s000001",
+                "text": "BABYGENERATOR PRIVACY POLICY",
+                "target": true,
+                "paragraph_id": "p000001",
+                "paragraph_role": "heading",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000001",
+                "section_heading": "BABYGENERATOR PRIVACY POLICY",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000002",
+                "text": "This privacy policy governs your use of the software application BabyGenrator for mobile devices that was created by DBAI.",
+                "target": true,
+                "paragraph_id": "p000002",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000001",
+                "section_heading": "BABYGENERATOR PRIVACY POLICY",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000003",
+                "text": "Welcome to BabyGenrator’s Privacy Policy!",
+                "target": true,
+                "paragraph_id": "p000003",
+                "paragraph_role": "heading",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000003",
+                "section_heading": "Welcome to BabyGenrator’s Privacy Policy!",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000004",
+                "text": "If you decide not to read this entire Privacy Policy, we want you to walk away with a few key points about BabyGenrator’s privacy practices:",
+                "target": true,
+                "paragraph_id": "p000004",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000003",
+                "section_heading": "Welcome to BabyGenrator’s Privacy Policy!",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": "",
+                "poligraph": {
+                  "relations": "NOT_USE",
+                  "actors": "we",
+                  "data_types": "photograph you provide"
+                }
+              },
+              {
+                "id": "s000005",
+                "text": "Our application uses the newest technology of artificial intelligence to analyze two given faces and produce an image of your cute baby.",
+                "target": true,
+                "paragraph_id": "p000005",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000003",
+                "section_heading": "Welcome to BabyGenrator’s Privacy Policy!",
+                "list_anchor_id": "s000004",
+                "list_anchor": "If you decide not to read this entire Privacy Policy, we want you to walk away with a few key points about BabyGenrator’s privacy practices:",
+                "composed_with_anchor": "If you decide not to read this entire Privacy Policy, we want you to walk away with a few key points about BabyGenrator’s privacy practices: Our application uses the newest technology of artificial intelligence to analyze two given faces and produce an image of your cute baby."
+              },
+              {
+                "id": "s000006",
+                "text": "Due to the limited processing resources available on mobile devices, we use a cloud server to process photographs.",
+                "target": true,
+                "paragraph_id": "p000006",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000003",
+                "section_heading": "Welcome to BabyGenrator’s Privacy Policy!",
+                "list_anchor_id": "s000004",
+                "list_anchor": "If you decide not to read this entire Privacy Policy, we want you to walk away with a few key points about BabyGenrator’s privacy practices:",
+                "composed_with_anchor": "If you decide not to read this entire Privacy Policy, we want you to walk away with a few key points about BabyGenrator’s privacy practices: Due to the limited processing resources available on mobile devices, we use a cloud server to process photographs."
+              },
+              {
+                "id": "s000007",
+                "text": "The App only uploads to the cloud the photographs that you specifically select for predicting.",
+                "target": true,
+                "paragraph_id": "p000007",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000003",
+                "section_heading": "Welcome to BabyGenrator’s Privacy Policy!",
+                "list_anchor_id": "s000004",
+                "list_anchor": "If you decide not to read this entire Privacy Policy, we want you to walk away with a few key points about BabyGenrator’s privacy practices:",
+                "composed_with_anchor": "If you decide not to read this entire Privacy Policy, we want you to walk away with a few key points about BabyGenrator’s privacy practices: The App only uploads to the cloud the photographs that you specifically select for predicting."
+              },
+              {
+                "id": "s000008",
+                "text": "Photographs are temporarily cached on the cloud servers during the predicting process.",
+                "target": true,
+                "paragraph_id": "p000007",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "2",
+                "section_heading_id": "s000003",
+                "section_heading": "Welcome to BabyGenrator’s Privacy Policy!",
+                "list_anchor_id": "s000004",
+                "list_anchor": "If you decide not to read this entire Privacy Policy, we want you to walk away with a few key points about BabyGenrator’s privacy practices:",
+                "composed_with_anchor": "If you decide not to read this entire Privacy Policy, we want you to walk away with a few key points about BabyGenrator’s privacy practices: Photographs are temporarily cached on the cloud servers during the predicting process."
+              },
+              {
+                "id": "s000009",
+                "text": "Photographs remain in the cloud for a limited period of 24-48 hours after you have last predicted the photograph, so that you can return to the image and make additional predicts if you so choose.",
+                "target": true,
+                "paragraph_id": "p000008",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000003",
+                "section_heading": "Welcome to BabyGenrator’s Privacy Policy!",
+                "list_anchor_id": "s000004",
+                "list_anchor": "If you decide not to read this entire Privacy Policy, we want you to walk away with a few key points about BabyGenrator’s privacy practices:",
+                "composed_with_anchor": "If you decide not to read this entire Privacy Policy, we want you to walk away with a few key points about BabyGenrator’s privacy practices: Photographs remain in the cloud for a limited period of 24-48 hours after you have last predicted the photograph, so that you can return to the image and make additional predicts if you so choose."
+              },
+              {
+                "id": "s000010",
+                "text": "All your photos will be deleted for up to 48 hours.",
+                "target": true,
+                "paragraph_id": "p000008",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "2",
+                "section_heading_id": "s000003",
+                "section_heading": "Welcome to BabyGenrator’s Privacy Policy!",
+                "list_anchor_id": "s000004",
+                "list_anchor": "If you decide not to read this entire Privacy Policy, we want you to walk away with a few key points about BabyGenrator’s privacy practices:",
+                "composed_with_anchor": "If you decide not to read this entire Privacy Policy, we want you to walk away with a few key points about BabyGenrator’s privacy practices: All your photos will be deleted for up to 48 hours."
+              },
+              {
+                "id": "s000011",
+                "text": "We do not use the photographs you provide when you use the App for any reason other than to provide you with the baby predicting functionality of the App.",
+                "target": true,
+                "paragraph_id": "p000009",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000003",
+                "section_heading": "Welcome to BabyGenrator’s Privacy Policy!",
+                "list_anchor_id": "s000004",
+                "list_anchor": "If you decide not to read this entire Privacy Policy, we want you to walk away with a few key points about BabyGenrator’s privacy practices:",
+                "composed_with_anchor": "If you decide not to read this entire Privacy Policy, we want you to walk away with a few key points about BabyGenrator’s privacy practices: We do not use the photographs you provide when you use the App for any reason other than to provide you with the baby predicting functionality of the App."
+              },
+              {
+                "id": "s000012",
+                "text": "If you have any questions about our privacy practices, please email datnguyenvan844@gmail.com.",
+                "target": true,
+                "paragraph_id": "p000010",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000003",
+                "section_heading": "Welcome to BabyGenrator’s Privacy Policy!",
+                "list_anchor_id": "s000004",
+                "list_anchor": "If you decide not to read this entire Privacy Policy, we want you to walk away with a few key points about BabyGenrator’s privacy practices:",
+                "composed_with_anchor": "If you decide not to read this entire Privacy Policy, we want you to walk away with a few key points about BabyGenrator’s privacy practices: If you have any questions about our privacy practices, please email datnguyenvan844@gmail.com."
+              },
+              {
+                "id": "s000013",
+                "text": "Here’s more on our privacy practices.",
+                "target": true,
+                "paragraph_id": "p000011",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000003",
+                "section_heading": "Welcome to BabyGenrator’s Privacy Policy!",
+                "list_anchor_id": "s000004",
+                "list_anchor": "If you decide not to read this entire Privacy Policy, we want you to walk away with a few key points about BabyGenrator’s privacy practices:",
+                "composed_with_anchor": "If you decide not to read this entire Privacy Policy, we want you to walk away with a few key points about BabyGenrator’s privacy practices: Here’s more on our privacy practices."
+              },
+              {
+                "id": "s000014",
+                "text": "What personal information does the Application obtain and how is it used?",
+                "target": true,
+                "paragraph_id": "p000012",
+                "paragraph_role": "heading",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000014",
+                "section_heading": "What personal information does the Application obtain and how is it used?",
+                "list_anchor_id": "s000004",
+                "list_anchor": "If you decide not to read this entire Privacy Policy, we want you to walk away with a few key points about BabyGenrator’s privacy practices:",
+                "composed_with_anchor": "If you decide not to read this entire Privacy Policy, we want you to walk away with a few key points about BabyGenrator’s privacy practices: What personal information does the Application obtain and how is it used?"
+              },
+              {
+                "id": "s000015",
+                "text": "When you use the App, we may collect personal information about you, including:",
+                "target": true,
+                "paragraph_id": "p000013",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000014",
+                "section_heading": "What personal information does the Application obtain and how is it used?",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": "",
+                "poligraph": {
+                  "relations": "COLLECT",
+                  "actors": "we",
+                  "data_types": "personal information"
+                }
+              },
+              {
+                "id": "s000016",
+                "text": "User Provided Information",
+                "target": true,
+                "paragraph_id": "p000014",
+                "paragraph_role": "heading",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000016",
+                "section_heading": "User Provided Information",
+                "list_anchor_id": "s000015",
+                "list_anchor": "When you use the App, we may collect personal information about you, including:",
+                "composed_with_anchor": "When you use the App, we may collect personal information about you, including: User Provided Information"
+              },
+              {
+                "id": "s000017",
+                "text": "Photographs you provide when you use the App, via your camera or gallery (if you have granted us permission to access your camera or gallery).",
+                "target": true,
+                "paragraph_id": "p000015",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000016",
+                "section_heading": "User Provided Information",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000018",
+                "text": "We obtain only the specific images you choose to predict using the App; we do not collect your photo albums even if you grant us your access to them.",
+                "target": true,
+                "paragraph_id": "p000015",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "2",
+                "section_heading_id": "s000016",
+                "section_heading": "User Provided Information",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": "",
+                "poligraph": {
+                  "relations": "COLLECT; NOT_COLLECT",
+                  "actors": "we",
+                  "data_types": "photo album; specific image you choose"
+                }
+              },
+              {
+                "id": "s000019",
+                "text": "This means that the only device that can view the photo is the device from which the photograph was uploaded using the App – the user’s device.",
+                "target": true,
+                "paragraph_id": "p000015",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "3",
+                "section_heading_id": "s000016",
+                "section_heading": "User Provided Information",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000020",
+                "text": "Automatically Collected Information",
+                "target": true,
+                "paragraph_id": "p000016",
+                "paragraph_role": "heading",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000020",
+                "section_heading": "Automatically Collected Information",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000021",
+                "text": "We do not collect any information automatically.",
+                "target": true,
+                "paragraph_id": "p000017",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000020",
+                "section_heading": "Automatically Collected Information",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": "",
+                "poligraph": {
+                  "relations": "NOT_COLLECT",
+                  "actors": "we",
+                  "data_types": "UNSPECIFIED_DATA"
+                }
+              },
+              {
+                "id": "s000022",
+                "text": "Information that Google AdSense Advertising collect",
+                "target": true,
+                "paragraph_id": "p000018",
+                "paragraph_role": "heading",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000022",
+                "section_heading": "Information that Google AdSense Advertising collect",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000023",
+                "text": "Google's advertising requirements can be summed up by Google's Advertising Principles.",
+                "target": true,
+                "paragraph_id": "p000019",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000022",
+                "section_heading": "Information that Google AdSense Advertising collect",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000024",
+                "text": "They are put in place to provide a positive experience for users.",
+                "target": true,
+                "paragraph_id": "p000019",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "2",
+                "section_heading_id": "s000022",
+                "section_heading": "Information that Google AdSense Advertising collect",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000025",
+                "text": "https://support.google.com/adwordspolicy/answer/1316548?hl=en",
+                "target": true,
+                "paragraph_id": "p000019",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "3",
+                "section_heading_id": "s000022",
+                "section_heading": "Information that Google AdSense Advertising collect",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000026",
+                "text": "We use Google AdSense Advertising on our app.",
+                "target": true,
+                "paragraph_id": "p000020",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000022",
+                "section_heading": "Information that Google AdSense Advertising collect",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000027",
+                "text": "We don't really control it but Google Adsense may collect the following information:",
+                "target": true,
+                "paragraph_id": "p000020",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "2",
+                "section_heading_id": "s000022",
+                "section_heading": "Information that Google AdSense Advertising collect",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": "",
+                "poligraph": {
+                  "relations": "COLLECT",
+                  "actors": "Google",
+                  "data_types": "device datum"
+                }
+              },
+              {
+                "id": "s000028",
+                "text": "Device data, such as your computer and mobile device operating system type and version number, manufacturer and model, device ID, push tokens, Google Advertising ID, Apple ID for Advertising, browser type, screen resolution, IP address (and the associated country in which you are located); and other information about the device you are using to visit the App.",
+                "target": true,
+                "paragraph_id": "p000021",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000022",
+                "section_heading": "Information that Google AdSense Advertising collect",
+                "list_anchor_id": "s000027",
+                "list_anchor": "We don't really control it but Google Adsense may collect the following information:",
+                "composed_with_anchor": "We don't really control it but Google Adsense may collect the following information: Device data, such as your computer and mobile device operating system type and version number, manufacturer and model, device ID, push tokens, Google Advertising ID, Apple ID for Advertising, browser type, screen resolution, IP address (and the associated country in which you are located); and other information about the device you are using to visit the App.",
+                "poligraph": {
+                  "relations": "COLLECT",
+                  "actors": "Google",
+                  "data_types": "device datum"
+                }
+              },
+              {
+                "id": "s000029",
+                "text": "Online activity data, such as information about your use of and actions on the App and the Sites, including pages or screens you viewed, how long you spent on a page or screen, navigation paths between pages or screens, information about your activity on a page or screen, access times, and length of access.",
+                "target": true,
+                "paragraph_id": "p000022",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000022",
+                "section_heading": "Information that Google AdSense Advertising collect",
+                "list_anchor_id": "s000027",
+                "list_anchor": "We don't really control it but Google Adsense may collect the following information:",
+                "composed_with_anchor": "We don't really control it but Google Adsense may collect the following information: Online activity data, such as information about your use of and actions on the App and the Sites, including pages or screens you viewed, how long you spent on a page or screen, navigation paths between pages or screens, information about your activity on a page or screen, access times, and length of access.",
+                "poligraph": {
+                  "relations": "COLLECT",
+                  "actors": "Google",
+                  "data_types": "browsing / search history; internet activity"
+                }
+              },
+              {
+                "id": "s000030",
+                "text": "Our service providers and certain third parties (e.g., online advertising networks and their clients) also may collect this type of information over time and across third-party websites and mobile applications.",
+                "target": true,
+                "paragraph_id": "p000022",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "2",
+                "section_heading_id": "s000022",
+                "section_heading": "Information that Google AdSense Advertising collect",
+                "list_anchor_id": "s000027",
+                "list_anchor": "We don't really control it but Google Adsense may collect the following information:",
+                "composed_with_anchor": "We don't really control it but Google Adsense may collect the following information: Our service providers and certain third parties (e.g., online advertising networks and their clients) also may collect this type of information over time and across third-party websites and mobile applications.",
+                "poligraph": {
+                  "relations": "COLLECT",
+                  "actors": "advertiser; client; service provider",
+                  "data_types": "type of information"
+                }
+              },
+              {
+                "id": "s000031",
+                "text": "This information may be collected on our Site using cookies, browser web storage (also known as locally stored objects, or “LSOs”), web beacons, and similar technologies.",
+                "target": true,
+                "paragraph_id": "p000022",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "3",
+                "section_heading_id": "s000022",
+                "section_heading": "Information that Google AdSense Advertising collect",
+                "list_anchor_id": "s000027",
+                "list_anchor": "We don't really control it but Google Adsense may collect the following information:",
+                "composed_with_anchor": "We don't really control it but Google Adsense may collect the following information: This information may be collected on our Site using cookies, browser web storage (also known as locally stored objects, or “LSOs”), web beacons, and similar technologies."
+              },
+              {
+                "id": "s000032",
+                "text": "Data Retention Policy, Managing Your Information",
+                "target": true,
+                "paragraph_id": "p000023",
+                "paragraph_role": "heading",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000032",
+                "section_heading": "Data Retention Policy, Managing Your Information",
+                "list_anchor_id": "s000027",
+                "list_anchor": "We don't really control it but Google Adsense may collect the following information:",
+                "composed_with_anchor": "We don't really control it but Google Adsense may collect the following information: Data Retention Policy, Managing Your Information"
+              },
+              {
+                "id": "s000033",
+                "text": "Photographs that you supply us remain in the cloud for a limited period of 24-48 hours after you have last predicted the photograph, so that you can return to the image and make additional predicts if you so choose.",
+                "target": true,
+                "paragraph_id": "p000024",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000032",
+                "section_heading": "Data Retention Policy, Managing Your Information",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000034",
+                "text": "All your photos will be deleted for up to 48 hours.",
+                "target": true,
+                "paragraph_id": "p000024",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "2",
+                "section_heading_id": "s000032",
+                "section_heading": "Data Retention Policy, Managing Your Information",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000035",
+                "text": "Children",
+                "target": true,
+                "paragraph_id": "p000025",
+                "paragraph_role": "heading",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000035",
+                "section_heading": "Children",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000036",
+                "text": "This app do not address anyone under the age of 13.",
+                "target": true,
+                "paragraph_id": "p000026",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000035",
+                "section_heading": "Children",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000037",
+                "text": "We do not knowingly collect personally identifiable information from children under 13.",
+                "target": true,
+                "paragraph_id": "p000026",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "2",
+                "section_heading_id": "s000035",
+                "section_heading": "Children",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": "",
+                "poligraph": {
+                  "relations": "NOT_COLLECT",
+                  "actors": "we",
+                  "data_types": "personal identifier @children"
+                }
+              },
+              {
+                "id": "s000038",
+                "text": "In the case we discover that a child under 13 has provided me with personal information, we immediately delete this from our servers.",
+                "target": true,
+                "paragraph_id": "p000026",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "3",
+                "section_heading_id": "s000035",
+                "section_heading": "Children",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": "",
+                "poligraph": {
+                  "relations": "BE_SHARED",
+                  "actors": "we",
+                  "data_types": "personal information @children"
+                }
+              },
+              {
+                "id": "s000039",
+                "text": "If you are a parent or guardian and you are aware that your child has provided us with personal information, please email datnguyenvan844@gmail.com so that we will be able to do necessary actions.",
+                "target": true,
+                "paragraph_id": "p000026",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "4",
+                "section_heading_id": "s000035",
+                "section_heading": "Children",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000040",
+                "text": "Changes",
+                "target": false,
+                "paragraph_id": "p000027",
+                "paragraph_role": "heading",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000040",
+                "section_heading": "Changes",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000041",
+                "text": "We may update our Privacy Policy from time to time.",
+                "target": false,
+                "paragraph_id": "p000028",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000040",
+                "section_heading": "Changes",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000042",
+                "text": "Thus, you are advised to review this page periodically for any changes.",
+                "target": false,
+                "paragraph_id": "p000028",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "2",
+                "section_heading_id": "s000040",
+                "section_heading": "Changes",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000043",
+                "text": "We will notify you of any changes by posting the new Privacy Policy on this page.",
+                "target": false,
+                "paragraph_id": "p000028",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "3",
+                "section_heading_id": "s000040",
+                "section_heading": "Changes",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              }
+            ],
+            "target_ids": [
+              "s000001",
+              "s000002",
+              "s000003",
+              "s000004",
+              "s000005",
+              "s000006",
+              "s000007",
+              "s000008",
+              "s000009",
+              "s000010",
+              "s000011",
+              "s000012",
+              "s000013",
+              "s000014",
+              "s000015",
+              "s000016",
+              "s000017",
+              "s000018",
+              "s000019",
+              "s000020",
+              "s000021",
+              "s000022",
+              "s000023",
+              "s000024",
+              "s000025",
+              "s000026",
+              "s000027",
+              "s000028",
+              "s000029",
+              "s000030",
+              "s000031",
+              "s000032",
+              "s000033",
+              "s000034",
+              "s000035",
+              "s000036",
+              "s000037",
+              "s000038",
+              "s000039"
+            ]
+          },
+          "response": {
+            "decisions": [
+              {
+                "id": "s000001",
+                "label": "none",
+                "basis": "policy_meta_or_heading",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "",
+                "evidence": ""
+              },
+              {
+                "id": "s000002",
+                "label": "none",
+                "basis": "no_data_operation",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "",
+                "evidence": ""
+              },
+              {
+                "id": "s000003",
+                "label": "none",
+                "basis": "policy_meta_or_heading",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "",
+                "evidence": ""
+              },
+              {
+                "id": "s000004",
+                "label": "none",
+                "basis": "no_data_operation",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "",
+                "evidence": ""
+              },
+              {
+                "id": "s000005",
+                "label": "processing",
+                "basis": "explicit_operation",
+                "practice_scope": "operator_or_partner_practice",
+                "data_operation": "use_or_analyze",
+                "operation_evidence": "analyze two given faces",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000005",
+                "evidence": "analyze two given faces"
+              },
+              {
+                "id": "s000006",
+                "label": "processing",
+                "basis": "explicit_operation",
+                "practice_scope": "operator_or_partner_practice",
+                "data_operation": "use_or_analyze",
+                "operation_evidence": "use a cloud server to process photographs",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000006",
+                "evidence": "use a cloud server to process photographs"
+              },
+              {
+                "id": "s000007",
+                "label": "processing_and_minimization",
+                "basis": "exclusive_purpose_or_condition",
+                "practice_scope": "operator_or_partner_practice",
+                "data_operation": "share_sell_or_transfer",
+                "operation_evidence": "uploads to the cloud the photographs that you specifically select for predicting",
+                "limit_dimension": "data_scope",
+                "limiting_evidence": "only uploads to the cloud the photographs that you specifically select for predicting",
+                "evidence_source_id": "s000007",
+                "evidence": "The App only uploads to the cloud the photographs that you specifically select for predicting."
+              },
+              {
+                "id": "s000008",
+                "label": "processing_and_minimization",
+                "basis": "retention_limit",
+                "practice_scope": "operator_or_partner_practice",
+                "data_operation": "store_or_retain",
+                "operation_evidence": "Photographs are temporarily cached on the cloud servers",
+                "limit_dimension": "retention_period",
+                "limiting_evidence": "temporarily cached on the cloud servers during the predicting process",
+                "evidence_source_id": "s000008",
+                "evidence": "Photographs are temporarily cached on the cloud servers during the predicting process."
+              },
+              {
+                "id": "s000009",
+                "label": "processing_and_minimization",
+                "basis": "retention_limit",
+                "practice_scope": "operator_or_partner_practice",
+                "data_operation": "store_or_retain",
+                "operation_evidence": "Photographs remain in the cloud",
+                "limit_dimension": "retention_period",
+                "limiting_evidence": "for a limited period of 24-48 hours after you have last predicted the photograph",
+                "evidence_source_id": "s000009",
+                "evidence": "Photographs remain in the cloud for a limited period of 24-48 hours after you have last predicted the photograph, so that you can return to the image and make additional predicts if you so choose."
+              },
+              {
+                "id": "s000010",
+                "label": "processing_and_minimization",
+                "basis": "conditional_deletion_or_anonymization",
+                "practice_scope": "operator_or_partner_practice",
+                "data_operation": "delete_or_erase",
+                "operation_evidence": "All your photos will be deleted",
+                "limit_dimension": "retention_period",
+                "limiting_evidence": "for up to 48 hours",
+                "evidence_source_id": "s000010",
+                "evidence": "All your photos will be deleted for up to 48 hours."
+              },
+              {
+                "id": "s000011",
+                "label": "processing_and_minimization",
+                "basis": "exclusive_purpose_or_condition",
+                "practice_scope": "operator_or_partner_practice",
+                "data_operation": "use_or_analyze",
+                "operation_evidence": "We do not use the photographs you provide",
+                "limit_dimension": "exclusive_purpose",
+                "limiting_evidence": "for any reason other than to provide you with the baby predicting functionality of the App",
+                "evidence_source_id": "s000011",
+                "evidence": "We do not use the photographs you provide when you use the App for any reason other than to provide you with the baby predicting functionality of the App."
+              },
+              {
+                "id": "s000012",
+                "label": "none",
+                "basis": "no_data_operation",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "",
+                "evidence": ""
+              },
+              {
+                "id": "s000013",
+                "label": "none",
+                "basis": "no_data_operation",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "",
+                "evidence": ""
+              },
+              {
+                "id": "s000014",
+                "label": "none",
+                "basis": "policy_meta_or_heading",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "",
+                "evidence": ""
+              },
+              {
+                "id": "s000015",
+                "label": "processing",
+                "basis": "explicit_operation",
+                "practice_scope": "operator_or_partner_practice",
+                "data_operation": "collect_or_receive",
+                "operation_evidence": "we may collect personal information about you",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000015",
+                "evidence": "we may collect personal information about you"
+              },
+              {
+                "id": "s000016",
+                "label": "none",
+                "basis": "policy_meta_or_heading",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "",
+                "evidence": ""
+              },
+              {
+                "id": "s000017",
+                "label": "processing_and_minimization",
+                "basis": "permission_before_processing",
+                "practice_scope": "operator_or_partner_practice",
+                "data_operation": "collect_or_receive",
+                "operation_evidence": "Photographs you provide when you use the App, via your camera or gallery",
+                "limit_dimension": "occurrence_condition",
+                "limiting_evidence": "if you have granted us permission to access your camera or gallery",
+                "evidence_source_id": "s000017",
+                "evidence": "Photographs you provide when you use the App, via your camera or gallery (if you have granted us permission to access your camera or gallery)."
+              },
+              {
+                "id": "s000018",
+                "label": "processing_and_minimization",
+                "basis": "negative_operation",
+                "practice_scope": "operator_or_partner_practice",
+                "data_operation": "collect_or_receive",
+                "operation_evidence": "We obtain only the specific images you choose to predict using the App",
+                "limit_dimension": "data_scope",
+                "limiting_evidence": "only the specific images you choose to predict using the App; we do not collect your photo albums",
+                "evidence_source_id": "s000018",
+                "evidence": "We obtain only the specific images you choose to predict using the App; we do not collect your photo albums even if you grant us your access to them."
+              },
+              {
+                "id": "s000019",
+                "label": "none",
+                "basis": "no_data_operation",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "",
+                "evidence": ""
+              },
+              {
+                "id": "s000020",
+                "label": "none",
+                "basis": "policy_meta_or_heading",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "",
+                "evidence": ""
+              },
+              {
+                "id": "s000021",
+                "label": "processing_and_minimization",
+                "basis": "negative_operation",
+                "practice_scope": "operator_or_partner_practice",
+                "data_operation": "collect_or_receive",
+                "operation_evidence": "We do not collect any information automatically",
+                "limit_dimension": "occurrence_condition",
+                "limiting_evidence": "automatically",
+                "evidence_source_id": "s000021",
+                "evidence": "We do not collect any information automatically."
+              },
+              {
+                "id": "s000022",
+                "label": "none",
+                "basis": "policy_meta_or_heading",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "",
+                "evidence": ""
+              },
+              {
+                "id": "s000023",
+                "label": "none",
+                "basis": "no_data_operation",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "",
+                "evidence": ""
+              },
+              {
+                "id": "s000024",
+                "label": "none",
+                "basis": "no_data_operation",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "",
+                "evidence": ""
+              },
+              {
+                "id": "s000025",
+                "label": "none",
+                "basis": "invalid_or_nonpolicy_text",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "",
+                "evidence": ""
+              },
+              {
+                "id": "s000026",
+                "label": "none",
+                "basis": "no_data_operation",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "",
+                "evidence": ""
+              },
+              {
+                "id": "s000027",
+                "label": "processing",
+                "basis": "explicit_operation",
+                "practice_scope": "operator_or_partner_practice",
+                "data_operation": "collect_or_receive",
+                "operation_evidence": "Google Adsense may collect the following information",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000027",
+                "evidence": "Google Adsense may collect the following information:"
+              },
+              {
+                "id": "s000028",
+                "label": "processing",
+                "basis": "inherited_list_or_table_operation",
+                "practice_scope": "operator_or_partner_practice",
+                "data_operation": "collect_or_receive",
+                "operation_evidence": "Google Adsense may collect the following information: Device data, such as your computer and mobile device operating system type and version number, manufacturer and model, device ID, push tokens, Google Advertising ID, Apple ID for Advertising, browser type, screen resolution, IP address",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000028",
+                "evidence": "Device data, such as your computer and mobile device operating system type and version number, manufacturer and model, device ID, push tokens, Google Advertising ID, Apple ID for Advertising, browser type, screen resolution, IP address (and the associated country in which you are located); and other information about the device you are using to visit the App."
+              },
+              {
+                "id": "s000029",
+                "label": "processing",
+                "basis": "inherited_list_or_table_operation",
+                "practice_scope": "operator_or_partner_practice",
+                "data_operation": "collect_or_receive",
+                "operation_evidence": "Google Adsense may collect the following information: Online activity data, such as information about your use of and actions on the App and the Sites",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000029",
+                "evidence": "Online activity data, such as information about your use of and actions on the App and the Sites, including pages or screens you viewed, how long you spent on a page or screen, navigation paths between pages or screens, information about your activity on a page or screen, access times, and length of access."
+              },
+              {
+                "id": "s000030",
+                "label": "processing",
+                "basis": "explicit_operation",
+                "practice_scope": "operator_or_partner_practice",
+                "data_operation": "collect_or_receive",
+                "operation_evidence": "Our service providers and certain third parties also may collect this type of information",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000030",
+                "evidence": "Our service providers and certain third parties (e.g., online advertising networks and their clients) also may collect this type of information over time and across third-party websites and mobile applications."
+              },
+              {
+                "id": "s000031",
+                "label": "processing",
+                "basis": "explicit_operation",
+                "practice_scope": "operator_or_partner_practice",
+                "data_operation": "collect_or_receive",
+                "operation_evidence": "This information may be collected on our Site using cookies, browser web storage, web beacons, and similar technologies",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000031",
+                "evidence": "This information may be collected on our Site using cookies, browser web storage (also known as locally stored objects, or “LSOs”), web beacons, and similar technologies."
+              },
+              {
+                "id": "s000032",
+                "label": "none",
+                "basis": "policy_meta_or_heading",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "",
+                "evidence": ""
+              },
+              {
+                "id": "s000033",
+                "label": "processing_and_minimization",
+                "basis": "retention_limit",
+                "practice_scope": "operator_or_partner_practice",
+                "data_operation": "store_or_retain",
+                "operation_evidence": "Photographs that you supply us remain in the cloud",
+                "limit_dimension": "retention_period",
+                "limiting_evidence": "for a limited period of 24-48 hours after you have last predicted the photograph",
+                "evidence_source_id": "s000033",
+                "evidence": "Photographs that you supply us remain in the cloud for a limited period of 24-48 hours after you have last predicted the photograph, so that you can return to the image and make additional predicts if you so choose."
+              },
+              {
+                "id": "s000034",
+                "label": "processing_and_minimization",
+                "basis": "conditional_deletion_or_anonymization",
+                "practice_scope": "operator_or_partner_practice",
+                "data_operation": "delete_or_erase",
+                "operation_evidence": "All your photos will be deleted",
+                "limit_dimension": "retention_period",
+                "limiting_evidence": "for up to 48 hours",
+                "evidence_source_id": "s000034",
+                "evidence": "All your photos will be deleted for up to 48 hours."
+              },
+              {
+                "id": "s000035",
+                "label": "none",
+                "basis": "policy_meta_or_heading",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "",
+                "evidence": ""
+              },
+              {
+                "id": "s000036",
+                "label": "none",
+                "basis": "no_data_operation",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "",
+                "evidence": ""
+              },
+              {
+                "id": "s000037",
+                "label": "processing_and_minimization",
+                "basis": "negative_operation",
+                "practice_scope": "operator_or_partner_practice",
+                "data_operation": "collect_or_receive",
+                "operation_evidence": "We do not knowingly collect personally identifiable information from children under 13",
+                "limit_dimension": "data_scope",
+                "limiting_evidence": "from children under 13",
+                "evidence_source_id": "s000037",
+                "evidence": "We do not knowingly collect personally identifiable information from children under 13."
+              },
+              {
+                "id": "s000038",
+                "label": "processing_and_minimization",
+                "basis": "conditional_deletion_or_anonymization",
+                "practice_scope": "operator_or_partner_practice",
+                "data_operation": "delete_or_erase",
+                "operation_evidence": "we immediately delete this from our servers",
+                "limit_dimension": "occurrence_condition",
+                "limiting_evidence": "In the case we discover that a child under 13 has provided me with personal information",
+                "evidence_source_id": "s000038",
+                "evidence": "In the case we discover that a child under 13 has provided me with personal information, we immediately delete this from our servers."
+              },
+              {
+                "id": "s000039",
+                "label": "none",
+                "basis": "no_data_operation",
+                "practice_scope": "data_subject_right_or_request",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "",
+                "evidence": ""
+              }
+            ]
+          },
+          "accepted_ids": [
+            "s000001",
+            "s000002",
+            "s000003",
+            "s000004",
+            "s000005",
+            "s000006",
+            "s000007",
+            "s000008",
+            "s000009",
+            "s000010",
+            "s000011",
+            "s000012",
+            "s000013",
+            "s000014",
+            "s000015",
+            "s000016",
+            "s000017",
+            "s000018",
+            "s000019",
+            "s000020",
+            "s000021",
+            "s000022",
+            "s000023",
+            "s000024",
+            "s000025",
+            "s000026",
+            "s000027",
+            "s000028",
+            "s000029",
+            "s000032",
+            "s000033",
+            "s000034",
+            "s000035",
+            "s000036",
+            "s000037",
+            "s000038",
+            "s000039"
+          ],
+          "unresolved_ids": [
+            "s000030",
+            "s000031"
+          ],
+          "validation_errors": [
+            "ValueError: s000030: operation evidence must be in the target proposition",
+            "ValueError: s000031: operation evidence must be in the target proposition"
+          ],
+          "usage": {
+            "prompt_tokens": 7411,
+            "completion_tokens": 7448,
+            "total_tokens": 14859
+          }
+        },
+        {
+          "attempt": 2,
+          "status": "success",
+          "input": {
+            "policy_id": "policy_08081",
+            "chunk_id": 1,
+            "document_outline": [
+              {
+                "id": "s000001",
+                "text": "BABYGENERATOR PRIVACY POLICY"
+              },
+              {
+                "id": "s000003",
+                "text": "Welcome to BabyGenrator’s Privacy Policy!"
+              },
+              {
+                "id": "s000014",
+                "text": "What personal information does the Application obtain and how is it used?"
+              },
+              {
+                "id": "s000016",
+                "text": "User Provided Information"
+              },
+              {
+                "id": "s000020",
+                "text": "Automatically Collected Information"
+              },
+              {
+                "id": "s000022",
+                "text": "Information that Google AdSense Advertising collect"
+              },
+              {
+                "id": "s000032",
+                "text": "Data Retention Policy, Managing Your Information"
+              },
+              {
+                "id": "s000035",
+                "text": "Children"
+              },
+              {
+                "id": "s000040",
+                "text": "Changes"
+              },
+              {
+                "id": "s000045",
+                "text": "Contact us"
+              },
+              {
+                "id": "s000047",
+                "text": "Last updated March 31, 2020"
+              }
+            ],
+            "anchors": [
+              {
+                "id": "s000001",
+                "text": "BABYGENERATOR PRIVACY POLICY"
+              },
+              {
+                "id": "s000003",
+                "text": "Welcome to BabyGenrator’s Privacy Policy!"
+              },
+              {
+                "id": "s000004",
+                "text": "If you decide not to read this entire Privacy Policy, we want you to walk away with a few key points about BabyGenrator’s privacy practices:"
+              },
+              {
+                "id": "s000014",
+                "text": "What personal information does the Application obtain and how is it used?"
+              },
+              {
+                "id": "s000016",
+                "text": "User Provided Information"
+              },
+              {
+                "id": "s000015",
+                "text": "When you use the App, we may collect personal information about you, including:"
+              },
+              {
+                "id": "s000020",
+                "text": "Automatically Collected Information"
+              },
+              {
+                "id": "s000022",
+                "text": "Information that Google AdSense Advertising collect"
+              },
+              {
+                "id": "s000027",
+                "text": "We don't really control it but Google Adsense may collect the following information:"
+              },
+              {
+                "id": "s000032",
+                "text": "Data Retention Policy, Managing Your Information"
+              },
+              {
+                "id": "s000035",
+                "text": "Children"
+              },
+              {
+                "id": "s000040",
+                "text": "Changes"
+              }
+            ],
+            "sentences": [
+              {
+                "id": "s000001",
+                "text": "BABYGENERATOR PRIVACY POLICY",
+                "target": false,
+                "paragraph_id": "p000001",
+                "paragraph_role": "heading",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000001",
+                "section_heading": "BABYGENERATOR PRIVACY POLICY",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000002",
+                "text": "This privacy policy governs your use of the software application BabyGenrator for mobile devices that was created by DBAI.",
+                "target": false,
+                "paragraph_id": "p000002",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000001",
+                "section_heading": "BABYGENERATOR PRIVACY POLICY",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000003",
+                "text": "Welcome to BabyGenrator’s Privacy Policy!",
+                "target": false,
+                "paragraph_id": "p000003",
+                "paragraph_role": "heading",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000003",
+                "section_heading": "Welcome to BabyGenrator’s Privacy Policy!",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000004",
+                "text": "If you decide not to read this entire Privacy Policy, we want you to walk away with a few key points about BabyGenrator’s privacy practices:",
+                "target": false,
+                "paragraph_id": "p000004",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000003",
+                "section_heading": "Welcome to BabyGenrator’s Privacy Policy!",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": "",
+                "poligraph": {
+                  "relations": "NOT_USE",
+                  "actors": "we",
+                  "data_types": "photograph you provide"
+                }
+              },
+              {
+                "id": "s000005",
+                "text": "Our application uses the newest technology of artificial intelligence to analyze two given faces and produce an image of your cute baby.",
+                "target": false,
+                "paragraph_id": "p000005",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000003",
+                "section_heading": "Welcome to BabyGenrator’s Privacy Policy!",
+                "list_anchor_id": "s000004",
+                "list_anchor": "If you decide not to read this entire Privacy Policy, we want you to walk away with a few key points about BabyGenrator’s privacy practices:",
+                "composed_with_anchor": "If you decide not to read this entire Privacy Policy, we want you to walk away with a few key points about BabyGenrator’s privacy practices: Our application uses the newest technology of artificial intelligence to analyze two given faces and produce an image of your cute baby."
+              },
+              {
+                "id": "s000006",
+                "text": "Due to the limited processing resources available on mobile devices, we use a cloud server to process photographs.",
+                "target": false,
+                "paragraph_id": "p000006",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000003",
+                "section_heading": "Welcome to BabyGenrator’s Privacy Policy!",
+                "list_anchor_id": "s000004",
+                "list_anchor": "If you decide not to read this entire Privacy Policy, we want you to walk away with a few key points about BabyGenrator’s privacy practices:",
+                "composed_with_anchor": "If you decide not to read this entire Privacy Policy, we want you to walk away with a few key points about BabyGenrator’s privacy practices: Due to the limited processing resources available on mobile devices, we use a cloud server to process photographs."
+              },
+              {
+                "id": "s000007",
+                "text": "The App only uploads to the cloud the photographs that you specifically select for predicting.",
+                "target": false,
+                "paragraph_id": "p000007",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000003",
+                "section_heading": "Welcome to BabyGenrator’s Privacy Policy!",
+                "list_anchor_id": "s000004",
+                "list_anchor": "If you decide not to read this entire Privacy Policy, we want you to walk away with a few key points about BabyGenrator’s privacy practices:",
+                "composed_with_anchor": "If you decide not to read this entire Privacy Policy, we want you to walk away with a few key points about BabyGenrator’s privacy practices: The App only uploads to the cloud the photographs that you specifically select for predicting."
+              },
+              {
+                "id": "s000008",
+                "text": "Photographs are temporarily cached on the cloud servers during the predicting process.",
+                "target": false,
+                "paragraph_id": "p000007",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "2",
+                "section_heading_id": "s000003",
+                "section_heading": "Welcome to BabyGenrator’s Privacy Policy!",
+                "list_anchor_id": "s000004",
+                "list_anchor": "If you decide not to read this entire Privacy Policy, we want you to walk away with a few key points about BabyGenrator’s privacy practices:",
+                "composed_with_anchor": "If you decide not to read this entire Privacy Policy, we want you to walk away with a few key points about BabyGenrator’s privacy practices: Photographs are temporarily cached on the cloud servers during the predicting process."
+              },
+              {
+                "id": "s000009",
+                "text": "Photographs remain in the cloud for a limited period of 24-48 hours after you have last predicted the photograph, so that you can return to the image and make additional predicts if you so choose.",
+                "target": false,
+                "paragraph_id": "p000008",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000003",
+                "section_heading": "Welcome to BabyGenrator’s Privacy Policy!",
+                "list_anchor_id": "s000004",
+                "list_anchor": "If you decide not to read this entire Privacy Policy, we want you to walk away with a few key points about BabyGenrator’s privacy practices:",
+                "composed_with_anchor": "If you decide not to read this entire Privacy Policy, we want you to walk away with a few key points about BabyGenrator’s privacy practices: Photographs remain in the cloud for a limited period of 24-48 hours after you have last predicted the photograph, so that you can return to the image and make additional predicts if you so choose."
+              },
+              {
+                "id": "s000010",
+                "text": "All your photos will be deleted for up to 48 hours.",
+                "target": false,
+                "paragraph_id": "p000008",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "2",
+                "section_heading_id": "s000003",
+                "section_heading": "Welcome to BabyGenrator’s Privacy Policy!",
+                "list_anchor_id": "s000004",
+                "list_anchor": "If you decide not to read this entire Privacy Policy, we want you to walk away with a few key points about BabyGenrator’s privacy practices:",
+                "composed_with_anchor": "If you decide not to read this entire Privacy Policy, we want you to walk away with a few key points about BabyGenrator’s privacy practices: All your photos will be deleted for up to 48 hours."
+              },
+              {
+                "id": "s000011",
+                "text": "We do not use the photographs you provide when you use the App for any reason other than to provide you with the baby predicting functionality of the App.",
+                "target": false,
+                "paragraph_id": "p000009",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000003",
+                "section_heading": "Welcome to BabyGenrator’s Privacy Policy!",
+                "list_anchor_id": "s000004",
+                "list_anchor": "If you decide not to read this entire Privacy Policy, we want you to walk away with a few key points about BabyGenrator’s privacy practices:",
+                "composed_with_anchor": "If you decide not to read this entire Privacy Policy, we want you to walk away with a few key points about BabyGenrator’s privacy practices: We do not use the photographs you provide when you use the App for any reason other than to provide you with the baby predicting functionality of the App."
+              },
+              {
+                "id": "s000012",
+                "text": "If you have any questions about our privacy practices, please email datnguyenvan844@gmail.com.",
+                "target": false,
+                "paragraph_id": "p000010",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000003",
+                "section_heading": "Welcome to BabyGenrator’s Privacy Policy!",
+                "list_anchor_id": "s000004",
+                "list_anchor": "If you decide not to read this entire Privacy Policy, we want you to walk away with a few key points about BabyGenrator’s privacy practices:",
+                "composed_with_anchor": "If you decide not to read this entire Privacy Policy, we want you to walk away with a few key points about BabyGenrator’s privacy practices: If you have any questions about our privacy practices, please email datnguyenvan844@gmail.com."
+              },
+              {
+                "id": "s000013",
+                "text": "Here’s more on our privacy practices.",
+                "target": false,
+                "paragraph_id": "p000011",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000003",
+                "section_heading": "Welcome to BabyGenrator’s Privacy Policy!",
+                "list_anchor_id": "s000004",
+                "list_anchor": "If you decide not to read this entire Privacy Policy, we want you to walk away with a few key points about BabyGenrator’s privacy practices:",
+                "composed_with_anchor": "If you decide not to read this entire Privacy Policy, we want you to walk away with a few key points about BabyGenrator’s privacy practices: Here’s more on our privacy practices."
+              },
+              {
+                "id": "s000014",
+                "text": "What personal information does the Application obtain and how is it used?",
+                "target": false,
+                "paragraph_id": "p000012",
+                "paragraph_role": "heading",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000014",
+                "section_heading": "What personal information does the Application obtain and how is it used?",
+                "list_anchor_id": "s000004",
+                "list_anchor": "If you decide not to read this entire Privacy Policy, we want you to walk away with a few key points about BabyGenrator’s privacy practices:",
+                "composed_with_anchor": "If you decide not to read this entire Privacy Policy, we want you to walk away with a few key points about BabyGenrator’s privacy practices: What personal information does the Application obtain and how is it used?"
+              },
+              {
+                "id": "s000015",
+                "text": "When you use the App, we may collect personal information about you, including:",
+                "target": false,
+                "paragraph_id": "p000013",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000014",
+                "section_heading": "What personal information does the Application obtain and how is it used?",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": "",
+                "poligraph": {
+                  "relations": "COLLECT",
+                  "actors": "we",
+                  "data_types": "personal information"
+                }
+              },
+              {
+                "id": "s000016",
+                "text": "User Provided Information",
+                "target": false,
+                "paragraph_id": "p000014",
+                "paragraph_role": "heading",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000016",
+                "section_heading": "User Provided Information",
+                "list_anchor_id": "s000015",
+                "list_anchor": "When you use the App, we may collect personal information about you, including:",
+                "composed_with_anchor": "When you use the App, we may collect personal information about you, including: User Provided Information"
+              },
+              {
+                "id": "s000017",
+                "text": "Photographs you provide when you use the App, via your camera or gallery (if you have granted us permission to access your camera or gallery).",
+                "target": false,
+                "paragraph_id": "p000015",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000016",
+                "section_heading": "User Provided Information",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000018",
+                "text": "We obtain only the specific images you choose to predict using the App; we do not collect your photo albums even if you grant us your access to them.",
+                "target": false,
+                "paragraph_id": "p000015",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "2",
+                "section_heading_id": "s000016",
+                "section_heading": "User Provided Information",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": "",
+                "poligraph": {
+                  "relations": "COLLECT; NOT_COLLECT",
+                  "actors": "we",
+                  "data_types": "photo album; specific image you choose"
+                }
+              },
+              {
+                "id": "s000019",
+                "text": "This means that the only device that can view the photo is the device from which the photograph was uploaded using the App – the user’s device.",
+                "target": false,
+                "paragraph_id": "p000015",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "3",
+                "section_heading_id": "s000016",
+                "section_heading": "User Provided Information",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000020",
+                "text": "Automatically Collected Information",
+                "target": false,
+                "paragraph_id": "p000016",
+                "paragraph_role": "heading",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000020",
+                "section_heading": "Automatically Collected Information",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000021",
+                "text": "We do not collect any information automatically.",
+                "target": false,
+                "paragraph_id": "p000017",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000020",
+                "section_heading": "Automatically Collected Information",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": "",
+                "poligraph": {
+                  "relations": "NOT_COLLECT",
+                  "actors": "we",
+                  "data_types": "UNSPECIFIED_DATA"
+                }
+              },
+              {
+                "id": "s000022",
+                "text": "Information that Google AdSense Advertising collect",
+                "target": false,
+                "paragraph_id": "p000018",
+                "paragraph_role": "heading",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000022",
+                "section_heading": "Information that Google AdSense Advertising collect",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000023",
+                "text": "Google's advertising requirements can be summed up by Google's Advertising Principles.",
+                "target": false,
+                "paragraph_id": "p000019",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000022",
+                "section_heading": "Information that Google AdSense Advertising collect",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000024",
+                "text": "They are put in place to provide a positive experience for users.",
+                "target": false,
+                "paragraph_id": "p000019",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "2",
+                "section_heading_id": "s000022",
+                "section_heading": "Information that Google AdSense Advertising collect",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000025",
+                "text": "https://support.google.com/adwordspolicy/answer/1316548?hl=en",
+                "target": false,
+                "paragraph_id": "p000019",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "3",
+                "section_heading_id": "s000022",
+                "section_heading": "Information that Google AdSense Advertising collect",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000026",
+                "text": "We use Google AdSense Advertising on our app.",
+                "target": false,
+                "paragraph_id": "p000020",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000022",
+                "section_heading": "Information that Google AdSense Advertising collect",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000027",
+                "text": "We don't really control it but Google Adsense may collect the following information:",
+                "target": false,
+                "paragraph_id": "p000020",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "2",
+                "section_heading_id": "s000022",
+                "section_heading": "Information that Google AdSense Advertising collect",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": "",
+                "poligraph": {
+                  "relations": "COLLECT",
+                  "actors": "Google",
+                  "data_types": "device datum"
+                }
+              },
+              {
+                "id": "s000028",
+                "text": "Device data, such as your computer and mobile device operating system type and version number, manufacturer and model, device ID, push tokens, Google Advertising ID, Apple ID for Advertising, browser type, screen resolution, IP address (and the associated country in which you are located); and other information about the device you are using to visit the App.",
+                "target": false,
+                "paragraph_id": "p000021",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000022",
+                "section_heading": "Information that Google AdSense Advertising collect",
+                "list_anchor_id": "s000027",
+                "list_anchor": "We don't really control it but Google Adsense may collect the following information:",
+                "composed_with_anchor": "We don't really control it but Google Adsense may collect the following information: Device data, such as your computer and mobile device operating system type and version number, manufacturer and model, device ID, push tokens, Google Advertising ID, Apple ID for Advertising, browser type, screen resolution, IP address (and the associated country in which you are located); and other information about the device you are using to visit the App.",
+                "poligraph": {
+                  "relations": "COLLECT",
+                  "actors": "Google",
+                  "data_types": "device datum"
+                }
+              },
+              {
+                "id": "s000029",
+                "text": "Online activity data, such as information about your use of and actions on the App and the Sites, including pages or screens you viewed, how long you spent on a page or screen, navigation paths between pages or screens, information about your activity on a page or screen, access times, and length of access.",
+                "target": false,
+                "paragraph_id": "p000022",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000022",
+                "section_heading": "Information that Google AdSense Advertising collect",
+                "list_anchor_id": "s000027",
+                "list_anchor": "We don't really control it but Google Adsense may collect the following information:",
+                "composed_with_anchor": "We don't really control it but Google Adsense may collect the following information: Online activity data, such as information about your use of and actions on the App and the Sites, including pages or screens you viewed, how long you spent on a page or screen, navigation paths between pages or screens, information about your activity on a page or screen, access times, and length of access.",
+                "poligraph": {
+                  "relations": "COLLECT",
+                  "actors": "Google",
+                  "data_types": "browsing / search history; internet activity"
+                }
+              },
+              {
+                "id": "s000030",
+                "text": "Our service providers and certain third parties (e.g., online advertising networks and their clients) also may collect this type of information over time and across third-party websites and mobile applications.",
+                "target": true,
+                "paragraph_id": "p000022",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "2",
+                "section_heading_id": "s000022",
+                "section_heading": "Information that Google AdSense Advertising collect",
+                "list_anchor_id": "s000027",
+                "list_anchor": "We don't really control it but Google Adsense may collect the following information:",
+                "composed_with_anchor": "We don't really control it but Google Adsense may collect the following information: Our service providers and certain third parties (e.g., online advertising networks and their clients) also may collect this type of information over time and across third-party websites and mobile applications.",
+                "poligraph": {
+                  "relations": "COLLECT",
+                  "actors": "advertiser; client; service provider",
+                  "data_types": "type of information"
+                }
+              },
+              {
+                "id": "s000031",
+                "text": "This information may be collected on our Site using cookies, browser web storage (also known as locally stored objects, or “LSOs”), web beacons, and similar technologies.",
+                "target": true,
+                "paragraph_id": "p000022",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "3",
+                "section_heading_id": "s000022",
+                "section_heading": "Information that Google AdSense Advertising collect",
+                "list_anchor_id": "s000027",
+                "list_anchor": "We don't really control it but Google Adsense may collect the following information:",
+                "composed_with_anchor": "We don't really control it but Google Adsense may collect the following information: This information may be collected on our Site using cookies, browser web storage (also known as locally stored objects, or “LSOs”), web beacons, and similar technologies."
+              },
+              {
+                "id": "s000032",
+                "text": "Data Retention Policy, Managing Your Information",
+                "target": false,
+                "paragraph_id": "p000023",
+                "paragraph_role": "heading",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000032",
+                "section_heading": "Data Retention Policy, Managing Your Information",
+                "list_anchor_id": "s000027",
+                "list_anchor": "We don't really control it but Google Adsense may collect the following information:",
+                "composed_with_anchor": "We don't really control it but Google Adsense may collect the following information: Data Retention Policy, Managing Your Information"
+              },
+              {
+                "id": "s000033",
+                "text": "Photographs that you supply us remain in the cloud for a limited period of 24-48 hours after you have last predicted the photograph, so that you can return to the image and make additional predicts if you so choose.",
+                "target": false,
+                "paragraph_id": "p000024",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000032",
+                "section_heading": "Data Retention Policy, Managing Your Information",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000034",
+                "text": "All your photos will be deleted for up to 48 hours.",
+                "target": false,
+                "paragraph_id": "p000024",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "2",
+                "section_heading_id": "s000032",
+                "section_heading": "Data Retention Policy, Managing Your Information",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000035",
+                "text": "Children",
+                "target": false,
+                "paragraph_id": "p000025",
+                "paragraph_role": "heading",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000035",
+                "section_heading": "Children",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000036",
+                "text": "This app do not address anyone under the age of 13.",
+                "target": false,
+                "paragraph_id": "p000026",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000035",
+                "section_heading": "Children",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000037",
+                "text": "We do not knowingly collect personally identifiable information from children under 13.",
+                "target": false,
+                "paragraph_id": "p000026",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "2",
+                "section_heading_id": "s000035",
+                "section_heading": "Children",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": "",
+                "poligraph": {
+                  "relations": "NOT_COLLECT",
+                  "actors": "we",
+                  "data_types": "personal identifier @children"
+                }
+              },
+              {
+                "id": "s000038",
+                "text": "In the case we discover that a child under 13 has provided me with personal information, we immediately delete this from our servers.",
+                "target": false,
+                "paragraph_id": "p000026",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "3",
+                "section_heading_id": "s000035",
+                "section_heading": "Children",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": "",
+                "poligraph": {
+                  "relations": "BE_SHARED",
+                  "actors": "we",
+                  "data_types": "personal information @children"
+                }
+              },
+              {
+                "id": "s000039",
+                "text": "If you are a parent or guardian and you are aware that your child has provided us with personal information, please email datnguyenvan844@gmail.com so that we will be able to do necessary actions.",
+                "target": false,
+                "paragraph_id": "p000026",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "4",
+                "section_heading_id": "s000035",
+                "section_heading": "Children",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000040",
+                "text": "Changes",
+                "target": false,
+                "paragraph_id": "p000027",
+                "paragraph_role": "heading",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000040",
+                "section_heading": "Changes",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000041",
+                "text": "We may update our Privacy Policy from time to time.",
+                "target": false,
+                "paragraph_id": "p000028",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000040",
+                "section_heading": "Changes",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000042",
+                "text": "Thus, you are advised to review this page periodically for any changes.",
+                "target": false,
+                "paragraph_id": "p000028",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "2",
+                "section_heading_id": "s000040",
+                "section_heading": "Changes",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000043",
+                "text": "We will notify you of any changes by posting the new Privacy Policy on this page.",
+                "target": false,
+                "paragraph_id": "p000028",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "3",
+                "section_heading_id": "s000040",
+                "section_heading": "Changes",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              }
+            ],
+            "target_ids": [
+              "s000030",
+              "s000031"
+            ],
+            "repair_errors": [
+              "ValueError: s000030: operation evidence must be in the target proposition",
+              "ValueError: s000031: operation evidence must be in the target proposition"
+            ]
+          },
+          "response": {
+            "decisions": [
+              {
+                "id": "s000030",
+                "label": "processing",
+                "basis": "explicit_operation",
+                "practice_scope": "operator_or_partner_practice",
+                "data_operation": "collect_or_receive",
+                "operation_evidence": "may collect this type of information",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000030",
+                "evidence": "Our service providers and certain third parties (e.g., online advertising networks and their clients) also may collect this type of information over time and across third-party websites and mobile applications."
+              },
+              {
+                "id": "s000031",
+                "label": "processing",
+                "basis": "explicit_operation",
+                "practice_scope": "operator_or_partner_practice",
+                "data_operation": "collect_or_receive",
+                "operation_evidence": "may be collected on our Site using cookies, browser web storage (also known as locally stored objects, or “LSOs”), web beacons, and similar technologies",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000031",
+                "evidence": "This information may be collected on our Site using cookies, browser web storage (also known as locally stored objects, or “LSOs”), web beacons, and similar technologies."
+              }
+            ]
+          },
+          "accepted_ids": [
+            "s000030",
+            "s000031"
+          ],
+          "unresolved_ids": [],
+          "validation_errors": [],
+          "usage": {
+            "prompt_tokens": 7299,
+            "completion_tokens": 861,
+            "total_tokens": 8160
+          }
+        }
+      ]
+    },
+    {
+      "chunk_id": 2,
+      "attempts": [
+        {
+          "attempt": 1,
+          "status": "success",
+          "input": {
+            "policy_id": "policy_08081",
+            "chunk_id": 2,
+            "document_outline": [
+              {
+                "id": "s000001",
+                "text": "BABYGENERATOR PRIVACY POLICY"
+              },
+              {
+                "id": "s000003",
+                "text": "Welcome to BabyGenrator’s Privacy Policy!"
+              },
+              {
+                "id": "s000014",
+                "text": "What personal information does the Application obtain and how is it used?"
+              },
+              {
+                "id": "s000016",
+                "text": "User Provided Information"
+              },
+              {
+                "id": "s000020",
+                "text": "Automatically Collected Information"
+              },
+              {
+                "id": "s000022",
+                "text": "Information that Google AdSense Advertising collect"
+              },
+              {
+                "id": "s000032",
+                "text": "Data Retention Policy, Managing Your Information"
+              },
+              {
+                "id": "s000035",
+                "text": "Children"
+              },
+              {
+                "id": "s000040",
+                "text": "Changes"
+              },
+              {
+                "id": "s000045",
+                "text": "Contact us"
+              },
+              {
+                "id": "s000047",
+                "text": "Last updated March 31, 2020"
+              }
+            ],
+            "anchors": [
+              {
+                "id": "s000035",
+                "text": "Children"
+              },
+              {
+                "id": "s000040",
+                "text": "Changes"
+              },
+              {
+                "id": "s000045",
+                "text": "Contact us"
+              },
+              {
+                "id": "s000047",
+                "text": "Last updated March 31, 2020"
+              }
+            ],
+            "sentences": [
+              {
+                "id": "s000036",
+                "text": "This app do not address anyone under the age of 13.",
+                "target": false,
+                "paragraph_id": "p000026",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000035",
+                "section_heading": "Children",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000037",
+                "text": "We do not knowingly collect personally identifiable information from children under 13.",
+                "target": false,
+                "paragraph_id": "p000026",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "2",
+                "section_heading_id": "s000035",
+                "section_heading": "Children",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": "",
+                "poligraph": {
+                  "relations": "NOT_COLLECT",
+                  "actors": "we",
+                  "data_types": "personal identifier @children"
+                }
+              },
+              {
+                "id": "s000038",
+                "text": "In the case we discover that a child under 13 has provided me with personal information, we immediately delete this from our servers.",
+                "target": false,
+                "paragraph_id": "p000026",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "3",
+                "section_heading_id": "s000035",
+                "section_heading": "Children",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": "",
+                "poligraph": {
+                  "relations": "BE_SHARED",
+                  "actors": "we",
+                  "data_types": "personal information @children"
+                }
+              },
+              {
+                "id": "s000039",
+                "text": "If you are a parent or guardian and you are aware that your child has provided us with personal information, please email datnguyenvan844@gmail.com so that we will be able to do necessary actions.",
+                "target": false,
+                "paragraph_id": "p000026",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "4",
+                "section_heading_id": "s000035",
+                "section_heading": "Children",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000040",
+                "text": "Changes",
+                "target": true,
+                "paragraph_id": "p000027",
+                "paragraph_role": "heading",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000040",
+                "section_heading": "Changes",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000041",
+                "text": "We may update our Privacy Policy from time to time.",
+                "target": true,
+                "paragraph_id": "p000028",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000040",
+                "section_heading": "Changes",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000042",
+                "text": "Thus, you are advised to review this page periodically for any changes.",
+                "target": true,
+                "paragraph_id": "p000028",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "2",
+                "section_heading_id": "s000040",
+                "section_heading": "Changes",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000043",
+                "text": "We will notify you of any changes by posting the new Privacy Policy on this page.",
+                "target": true,
+                "paragraph_id": "p000028",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "3",
+                "section_heading_id": "s000040",
+                "section_heading": "Changes",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000044",
+                "text": "These changes are effective immediately after they are posted on this page.",
+                "target": true,
+                "paragraph_id": "p000028",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "4",
+                "section_heading_id": "s000040",
+                "section_heading": "Changes",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000045",
+                "text": "Contact us",
+                "target": true,
+                "paragraph_id": "p000029",
+                "paragraph_role": "heading",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000045",
+                "section_heading": "Contact us",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000046",
+                "text": "If you have any questions regarding privacy while using the Application, or have questions about our practices, please contact us via email datnguyenvan844@gmail.com .",
+                "target": true,
+                "paragraph_id": "p000030",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000045",
+                "section_heading": "Contact us",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000047",
+                "text": "Last updated March 31, 2020",
+                "target": true,
+                "paragraph_id": "p000031",
+                "paragraph_role": "heading",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000047",
+                "section_heading": "Last updated March 31, 2020",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              }
+            ],
+            "target_ids": [
+              "s000040",
+              "s000041",
+              "s000042",
+              "s000043",
+              "s000044",
+              "s000045",
+              "s000046",
+              "s000047"
+            ]
+          },
+          "response": {
+            "decisions": [
+              {
+                "id": "s000040",
+                "label": "none",
+                "basis": "policy_meta_or_heading",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "",
+                "evidence": ""
+              },
+              {
+                "id": "s000041",
+                "label": "none",
+                "basis": "invalid_or_nonpolicy_text",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "",
+                "evidence": ""
+              },
+              {
+                "id": "s000042",
+                "label": "none",
+                "basis": "invalid_or_nonpolicy_text",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "",
+                "evidence": ""
+              },
+              {
+                "id": "s000043",
+                "label": "none",
+                "basis": "invalid_or_nonpolicy_text",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "",
+                "evidence": ""
+              },
+              {
+                "id": "s000044",
+                "label": "none",
+                "basis": "invalid_or_nonpolicy_text",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "",
+                "evidence": ""
+              },
+              {
+                "id": "s000045",
+                "label": "none",
+                "basis": "policy_meta_or_heading",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "",
+                "evidence": ""
+              },
+              {
+                "id": "s000046",
+                "label": "none",
+                "basis": "invalid_or_nonpolicy_text",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "",
+                "evidence": ""
+              },
+              {
+                "id": "s000047",
+                "label": "none",
+                "basis": "policy_meta_or_heading",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "",
+                "evidence": ""
+              }
+            ]
+          },
+          "accepted_ids": [
+            "s000040",
+            "s000041",
+            "s000042",
+            "s000043",
+            "s000044",
+            "s000045",
+            "s000046",
+            "s000047"
+          ],
+          "unresolved_ids": [],
+          "validation_errors": [],
+          "usage": {
+            "prompt_tokens": 3003,
+            "completion_tokens": 533,
+            "total_tokens": 3536
+          }
+        }
+      ]
+    }
+  ]
+}

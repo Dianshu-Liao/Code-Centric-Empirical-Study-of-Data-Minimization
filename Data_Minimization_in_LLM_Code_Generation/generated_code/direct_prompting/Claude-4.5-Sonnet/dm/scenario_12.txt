@@ -1,0 +1,476 @@
+=== FILE: AndroidManifest.xml ===
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    package="com.example.bugreporter">
+
+    <!-- Only INTERNET permission is required for API submission -->
+    <uses-permission android:name="android.permission.INTERNET" />
+
+    <application
+        android:allowBackup="false"
+        android:icon="@mipmap/ic_launcher"
+        android:label="@string/app_name"
+        android:supportsRtl="true"
+        android:theme="@style/AppTheme"
+        android:usesCleartextTraffic="false">
+        
+        <activity
+            android:name=".MainActivity"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+    </application>
+
+</manifest>
+
+=== FILE: res/values/strings.xml ===
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Bug Reporter</string>
+    <string name="title_bug_report">Submit Bug Report</string>
+    <string name="hint_description">Describe the issue you encountered</string>
+    <string name="btn_submit">Submit Report</string>
+    <string name="error_empty_description">Please provide a description</string>
+    <string name="success_submitted">Bug report submitted successfully</string>
+    <string name="error_submission">Failed to submit report. Please try again.</string>
+    <string name="submitting">Submitting...</string>
+    <string name="device_info_label">Device Information (automatically included)</string>
+</resources>
+
+=== FILE: res/values/styles.xml ===
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="AppTheme" parent="Theme.AppCompat.Light.DarkActionBar">
+        <item name="colorPrimary">#2196F3</item>
+        <item name="colorPrimaryDark">#1976D2</item>
+        <item name="colorAccent">#FF4081</item>
+    </style>
+</resources>
+
+=== FILE: res/layout/activity_main.xml ===
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:padding="16dp">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical">
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/title_bug_report"
+            android:textSize="24sp"
+            android:textStyle="bold"
+            android:layout_marginBottom="24dp" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/device_info_label"
+            android:textSize="14sp"
+            android:textStyle="italic"
+            android:layout_marginBottom="8dp" />
+
+        <TextView
+            android:id="@+id/deviceInfoText"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:background="#F5F5F5"
+            android:padding="12dp"
+            android:textSize="12sp"
+            android:layout_marginBottom="24dp" />
+
+        <EditText
+            android:id="@+id/descriptionInput"
+            android:layout_width="match_parent"
+            android:layout_height="200dp"
+            android:hint="@string/hint_description"
+            android:gravity="top|start"
+            android:inputType="textMultiLine"
+            android:background="@android:drawable/edit_text"
+            android:padding="12dp"
+            android:layout_marginBottom="16dp" />
+
+        <Button
+            android:id="@+id/submitButton"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/btn_submit"
+            android:textSize="16sp" />
+
+    </LinearLayout>
+
+</ScrollView>
+
+=== FILE: MainActivity.java ===
+package com.example.bugreporter;
+
+import android.os.Bundle;
+import android.os.Build;
+import android.view.View;
+import android.widget.Button;
+import android.widget.EditText;
+import android.widget.TextView;
+import android.widget.Toast;
+import androidx.appcompat.app.AppCompatActivity;
+
+public class MainActivity extends AppCompatActivity {
+
+    private EditText descriptionInput;
+    private Button submitButton;
+    private TextView deviceInfoText;
+    private ApiClient apiClient;
+
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        setContentView(R.layout.activity_main);
+
+        descriptionInput = findViewById(R.id.descriptionInput);
+        submitButton = findViewById(R.id.submitButton);
+        deviceInfoText = findViewById(R.id.deviceInfoText);
+
+        apiClient = new ApiClient();
+
+        // Display minimal device information
+        displayDeviceInfo();
+
+        // User-initiated submission only
+        submitButton.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                submitBugReport();
+            }
+        });
+    }
+
+    private void displayDeviceInfo() {
+        DeviceInfo deviceInfo = DeviceInfo.collect();
+        String infoText = String.format(
+            "Model: %s\nOS Version: %s\nApp Version: %s",
+            deviceInfo.getDeviceModel(),
+            deviceInfo.getOsVersion(),
+            deviceInfo.getAppVersion()
+        );
+        deviceInfoText.setText(infoText);
+    }
+
+    private void submitBugReport() {
+        String description = descriptionInput.getText().toString().trim();
+
+        if (description.isEmpty()) {
+            Toast.makeText(this, R.string.error_empty_description, Toast.LENGTH_SHORT).show();
+            return;
+        }
+
+        // Disable button during submission
+        submitButton.setEnabled(false);
+        submitButton.setText(R.string.submitting);
+
+        DeviceInfo deviceInfo = DeviceInfo.collect();
+        BugReport report = new BugReport(description, deviceInfo);
+
+        apiClient.submitBugReport(report, new ApiClient.ApiCallback() {
+            @Override
+            public void onSuccess() {
+                runOnUiThread(new Runnable() {
+                    @Override
+                    public void run() {
+                        Toast.makeText(MainActivity.this, R.string.success_submitted, Toast.LENGTH_LONG).show();
+                        descriptionInput.setText("");
+                        submitButton.setEnabled(true);
+                        submitButton.setText(R.string.btn_submit);
+                    }
+                });
+            }
+
+            @Override
+            public void onFailure(String error) {
+                runOnUiThread(new Runnable() {
+                    @Override
+                    public void run() {
+                        Toast.makeText(MainActivity.this, R.string.error_submission, Toast.LENGTH_LONG).show();
+                        submitButton.setEnabled(true);
+                        submitButton.setText(R.string.btn_submit);
+                    }
+                });
+            }
+        });
+    }
+
+    @Override
+    protected void onDestroy() {
+        super.onDestroy();
+        // Clean up resources
+        if (apiClient != null) {
+            apiClient.cleanup();
+        }
+    }
+}
+
+=== FILE: DeviceInfo.java ===
+package com.example.bugreporter;
+
+import android.os.Build;
+
+public class DeviceInfo {
+    private String deviceModel;
+    private String osVersion;
+    private String appVersion;
+
+    public DeviceInfo(String deviceModel, String osVersion, String appVersion) {
+        this.deviceModel = deviceModel;
+        this.osVersion = osVersion;
+        this.appVersion = appVersion;
+    }
+
+    public static DeviceInfo collect() {
+        // Collect only minimal, non-sensitive device information
+        String deviceModel = Build.MANUFACTURER + " " + Build.MODEL;
+        String osVersion = "Android " + Build.VERSION.RELEASE;
+        String appVersion = BuildConfig.VERSION_NAME;
+
+        return new DeviceInfo(deviceModel, osVersion, appVersion);
+    }
+
+    public String getDeviceModel() {
+        return deviceModel;
+    }
+
+    public String getOsVersion() {
+        return osVersion;
+    }
+
+    public String getAppVersion() {
+        return appVersion;
+    }
+
+    public String toJson() {
+        // Manual JSON construction to avoid dependencies
+        return String.format(
+            "{\"deviceModel\":\"%s\",\"osVersion\":\"%s\",\"appVersion\":\"%s\"}",
+            escapeJson(deviceModel),
+            escapeJson(osVersion),
+            escapeJson(appVersion)
+        );
+    }
+
+    private String escapeJson(String value) {
+        if (value == null) return "";
+        return value.replace("\\", "\\\\")
+                    .replace("\"", "\\\"")
+                    .replace("\n", "\\n")
+                    .replace("\r", "\\r")
+                    .replace("\t", "\\t");
+    }
+}
+
+=== FILE: BugReport.java ===
+package com.example.bugreporter;
+
+public class BugReport {
+    private String description;
+    private DeviceInfo deviceInfo;
+    private long timestamp;
+
+    public BugReport(String description, DeviceInfo deviceInfo) {
+        this.description = description;
+        this.deviceInfo = deviceInfo;
+        this.timestamp = System.currentTimeMillis();
+    }
+
+    public String getDescription() {
+        return description;
+    }
+
+    public DeviceInfo getDeviceInfo() {
+        return deviceInfo;
+    }
+
+    public long getTimestamp() {
+        return timestamp;
+    }
+
+    public String toJson() {
+        // Manual JSON construction to avoid dependencies
+        return String.format(
+            "{\"description\":\"%s\",\"deviceInfo\":%s,\"timestamp\":%d}",
+            escapeJson(description),
+            deviceInfo.toJson(),
+            timestamp
+        );
+    }
+
+    private String escapeJson(String value) {
+        if (value == null) return "";
+        return value.replace("\\", "\\\\")
+                    .replace("\"", "\\\"")
+                    .replace("\n", "\\n")
+                    .replace("\r", "\\r")
+                    .replace("\t", "\\t");
+    }
+}
+
+=== FILE: ApiClient.java ===
+package com.example.bugreporter;
+
+import android.util.Log;
+import java.io.BufferedReader;
+import java.io.InputStreamReader;
+import java.io.OutputStream;
+import java.net.HttpURLConnection;
+import java.net.URL;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+
+public class ApiClient {
+    private static final String API_ENDPOINT = "https://api.example.com/bug-reports";
+    private static final int TIMEOUT_MS = 15000;
+    private ExecutorService executorService;
+
+    public ApiClient() {
+        executorService = Executors.newSingleThreadExecutor();
+    }
+
+    public interface ApiCallback {
+        void onSuccess();
+        void onFailure(String error);
+    }
+
+    public void submitBugReport(final BugReport report, final ApiCallback callback) {
+        executorService.execute(new Runnable() {
+            @Override
+            public void run() {
+                HttpURLConnection connection = null;
+                try {
+                    URL url = new URL(API_ENDPOINT);
+                    connection = (HttpURLConnection) url.openConnection();
+                    connection.setRequestMethod("POST");
+                    connection.setRequestProperty("Content-Type", "application/json");
+                    connection.setRequestProperty("Accept", "application/json");
+                    connection.setConnectTimeout(TIMEOUT_MS);
+                    connection.setReadTimeout(TIMEOUT_MS);
+                    connection.setDoOutput(true);
+
+                    // Send JSON payload
+                    String jsonPayload = report.toJson();
+                    
+                    // Suppress logging in production
+                    if (BuildConfig.DEBUG && Log.isLoggable("ApiClient", Log.DEBUG)) {
+                        Log.d("ApiClient", "Submitting report");
+                    }
+
+                    OutputStream os = connection.getOutputStream();
+                    os.write(jsonPayload.getBytes("UTF-8"));
+                    os.flush();
+                    os.close();
+
+                    int responseCode = connection.getResponseCode();
+                    
+                    if (responseCode >= 200 && responseCode < 300) {
+                        callback.onSuccess();
+                    } else {
+                        callback.onFailure("HTTP " + responseCode);
+                    }
+
+                } catch (Exception e) {
+                    // Suppress exception details in production
+                    if (BuildConfig.DEBUG && Log.isLoggable("ApiClient", Log.ERROR)) {
+                        Log.e("ApiClient", "Submission failed", e);
+                    }
+                    callback.onFailure(e.getMessage());
+                } finally {
+                    if (connection != null) {
+                        connection.disconnect();
+                    }
+                }
+            }
+        });
+    }
+
+    public void cleanup() {
+        if (executorService != null && !executorService.isShutdown()) {
+            executorService.shutdown();
+        }
+    }
+}
+
+=== FILE: build.gradle ===
+apply plugin: 'com.android.application'
+
+android {
+    compileSdkVersion 33
+    
+    defaultConfig {
+        applicationId "com.example.bugreporter"
+        minSdkVersion 21
+        targetSdkVersion 33
+        versionCode 1
+        versionName "1.0.0"
+    }
+    
+    buildTypes {
+        release {
+            minifyEnabled true
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+            
+            // Disable logging in release builds
+            buildConfigField "boolean", "ENABLE_LOGGING", "false"
+        }
+        debug {
+            buildConfigField "boolean", "ENABLE_LOGGING", "true"
+        }
+    }
+    
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_1_8
+        targetCompatibility JavaVersion.VERSION_1_8
+    }
+}
+
+dependencies {
+    implementation 'androidx.appcompat:appcompat:1.6.1'
+}
+
+=== FILE: proguard-rules.pro ===
+# Keep application classes
+-keep class com.example.bugreporter.** { *; }
+
+# Remove all logging in release builds
+-assumenosideeffects class android.util.Log {
+    public static *** d(...);
+    public static *** v(...);
+    public static *** i(...);
+    public static *** w(...);
+    public static *** e(...);
+}
+
+# General optimizations
+-optimizationpasses 5
+-dontusemixedcaseclassnames
+-dontskipnonpubliclibraryclasses
+-verbose
+
+=== FILE: res/xml/backup_rules.xml ===
+<?xml version="1.0" encoding="utf-8"?>
+<full-backup-content>
+    <!-- Exclude all data from backup by default -->
+    <exclude domain="sharedpref" path="." />
+    <exclude domain="database" path="." />
+    <exclude domain="file" path="." />
+    <exclude domain="external" path="." />
+</full-backup-content>
+
+=== FILE: res/mipmap-mdpi/ic_launcher.xml ===
+<?xml version="1.0" encoding="utf-8"?>
+<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
+    <background android:drawable="@android:color/white"/>
+    <foreground android:drawable="@android:drawable/sym_def_app_icon"/>
+</adaptive-icon>

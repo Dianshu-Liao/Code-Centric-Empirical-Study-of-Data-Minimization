@@ -1,0 +1,3973 @@
+{
+  "sample_id": "policy_00930",
+  "model": "gpt-5.4-mini",
+  "system_prompt": "You label sentence-level units from a privacy policy using this exact three-class ontology:\n\n- none = (data_processing=0, dm_claim=0)\n- processing = (data_processing=1, dm_claim=0)\n- processing_and_minimization = (data_processing=1, dm_claim=1)\n\nThe combination (data_processing=0, dm_claim=1) is impossible. Decide data processing first, then data minimization.\n\nDATA PROCESSING\nA unit is processing only when it asserts a concrete operation on data: collect, receive, access, obtain, use, analyze, infer, store, retain, share, disclose, sell, transfer, delete, erase, anonymize, aggregate, encrypt, hash, mask, pseudonymize, modify, or another concrete transformation. A negative practice such as \"we do not collect location\" still describes processing. A short list or table item may inherit an operation from an explicit anchor such as \"We collect the following:\".\n\nUse none for headings, definitions, policy-update history, contact details, descriptions of what the policy explains, product features without a data operation, generic security/privacy assurances, and bare rights or request mechanisms. \"You may request deletion\" is none. \"We delete data after verifying a request\" is processing_and_minimization. \"We provide a copy after verifying a request\" is processing.\n\nDATA MINIMIZATION\nBefore deciding DM, reconstruct the complete proposition. If composed_with_anchor is present, read it as one grammatical statement: the anchor supplies the operation or limitation and the target supplies its list item. Apply an explicit limiting anchor to every governed item, even when the item has no verb. Do not import a limitation across a new heading or into an unrelated sentence.\n\nUse processing_and_minimization only when that complete proposition states a concrete boundary that reduces, avoids, conditions, or terminates processing. Valid boundaries include:\n- only necessary/minimum/limited data;\n- processing only for an exclusive purpose, feature, time, or condition;\n- not collecting, using, selling, sharing, retaining, or transferring data;\n- disclosure or transfer limited to minimum/necessary information or explicitly prohibited outside a narrow scope;\n- local/on-device processing or data not leaving the device;\n- a fixed or necessity-bounded retention period;\n- actual deletion/anonymization after an event or when no longer needed;\n- an opt-out, setting, or uninstall explicitly stated to stop or reduce processing;\n- permission explicitly required before a specified collection or access.\n\nHard negatives for minimization:\n- An ordinary purpose is processing, not minimization: \"We use data to improve services.\"\n- A legal basis is not a scope limit: \"We process data as required by law.\"\n- A bare right/request is none: \"You may request deletion\" or \"You may withdraw consent.\"\n- A right, control, button, setting, or opt-out is not DM unless the text explicitly states which collection, use, sharing, sale, or retention actually stops or decreases when exercised.\n- A deletion request or right is not DM unless the operator commits to delete/anonymize data after the request or another event.\n- Consent, authorization, a named recipient, or an enumerated legal disclosure exception states who may process or why processing is allowed; none is DM by itself. Require an additional explicit reduction in data type, amount, purpose, time, or occurrence.\n- \"Necessary\" is not DM when it merely describes a legal basis, service dependency, cookie category, password, purchase, or ordinary purpose. It must grammatically limit the data or operation.\n- UI labels and fragments such as \"Do not sell my information\", \"Necessary\", and \"Always Enabled\" are none unless surrounding policy prose turns them into an operator commitment.\n- Encryption, hashing, access control, Keystore, and generic security alone are processing but not minimization.\n- A bare data-type list item inherits its processing operation, but does not inherit a nearby minimization label unless an explicit limiting anchor grammatically governs that item.\n- Consent alone is not minimization unless it concretely controls whether/when a specified operation occurs.\n- A terms-of-use command prohibiting the user from collecting another person's data is a user_conduct_rule, not the operator's privacy practice, and is none.\n\nMANDATORY HARD-NEGATIVE GATE\nBefore returning processing_and_minimization, explicitly reject all five cases below\nunless the quoted limiting evidence states the required reduction:\n1. Ordinary purpose: naming why data is used is not an exclusive-purpose limit.\n2. Named recipient: naming who receives data is not a disclosure-scope limit.\n3. Consent/legal basis: permission or legal authorization is not minimization unless\n    it concretely controls whether or when the specified operation occurs.\n4. Deletion right: a request/right is not an operator commitment to delete.\n5. Opt-out/control: a choice or setting is not DM unless processing explicitly stops,\n    decreases, or is prevented when exercised.\n\nMANDATORY SEMANTIC DECOMPOSITION\nFor every target, first identify practice_scope. Use operator_or_partner_practice only for an actual practice of the policy operator or a service provider/partner processing on its behalf. Use data_subject_right_or_request for bare rights and request instructions, user_conduct_rule for commands governing what a user must not do, and no_data_practice otherwise.\n\nIdentify data_operation and quote operation_evidence from the target's own text or composed_with_anchor proposition. A neighboring sentence may clarify meaning but cannot supply the entire data operation. \"These services do not address children\" has no data operation; \"We do not collect children's data\" has collect_or_receive.\n\nThen identify limit_dimension. Use a non-none dimension only when the complete target proposition contains a concrete boundary on the operator_or_partner_practice. Quote that boundary verbatim in limiting_evidence. A DM decision is invalid unless practice_scope is operator_or_partner_practice, data_operation is non-none, limit_dimension is non-none, and limiting_evidence states how processing is reduced, avoided, conditioned, or terminated. For processing or none, limit_dimension must be none and limiting_evidence empty.\n\nExamples:\n\"We collect your email address.\" -> processing\n\"We collect only the email required to create an account.\" -> processing_and_minimization\n\"We use information to provide and improve services.\" -> processing\n\"We use location solely to provide navigation.\" -> processing_and_minimization\n\"We may share information with advertising partners.\" -> processing\n\"We do not sell personal information.\" -> processing_and_minimization\n\"We encrypt information in transit.\" -> processing\n\"We take reasonable security measures.\" -> none\n\"You have the right to request deletion.\" -> none\n\"We delete server logs after seven days.\" -> processing_and_minimization\n\nSTRUCTURE AND EVIDENCE\nEach target contains structural context. PoliGraph is auxiliary and can be wrong; never label a sentence solely because PoliGraph selected it. Return every target ID exactly once. For a positive class, provide a short verbatim evidence span and the ID containing that span. Evidence may come from the target or its supplied anchor/context. For none, return empty evidence fields. The basis must match the decisive reason.",
+  "configuration": {
+    "api_mode": "responses",
+    "max_targets": 40,
+    "context_sentences": 4
+  },
+  "chunks": [
+    {
+      "chunk_id": 1,
+      "attempts": [
+        {
+          "attempt": 1,
+          "status": "partial_attempt",
+          "input": {
+            "policy_id": "policy_00930",
+            "chunk_id": 1,
+            "document_outline": [
+              {
+                "id": "s000007",
+                "text": "Privacy Policy"
+              },
+              {
+                "id": "s000012",
+                "text": "Acceptance"
+              },
+              {
+                "id": "s000017",
+                "text": "Information We Collect"
+              },
+              {
+                "id": "s000030",
+                "text": "International Data Transfers"
+              },
+              {
+                "id": "s000035",
+                "text": "Information Sercurity"
+              },
+              {
+                "id": "s000043",
+                "text": "Cookies"
+              },
+              {
+                "id": "s000053",
+                "text": "Third-Party Websites"
+              },
+              {
+                "id": "s000056",
+                "text": "Consent and Age Restrictions"
+              },
+              {
+                "id": "s000060",
+                "text": "Jurisdiction and Applicable Law"
+              },
+              {
+                "id": "s000066",
+                "text": "Users in the European Union"
+              },
+              {
+                "id": "s000074",
+                "text": "Changes to the Privacy Policy"
+              },
+              {
+                "id": "s000077",
+                "text": "How to Contact US"
+              },
+              {
+                "id": "s000079",
+                "text": "About Us"
+              },
+              {
+                "id": "s000081",
+                "text": "Download"
+              },
+              {
+                "id": "s000083",
+                "text": "Help Center"
+              },
+              {
+                "id": "s000086",
+                "text": "Cooperation"
+              },
+              {
+                "id": "s000088",
+                "text": "Payment Method"
+              }
+            ],
+            "anchors": [
+              {
+                "id": "s000007",
+                "text": "Privacy Policy"
+              },
+              {
+                "id": "s000012",
+                "text": "Acceptance"
+              },
+              {
+                "id": "s000017",
+                "text": "Information We Collect"
+              },
+              {
+                "id": "s000024",
+                "text": "PandaVPN uses your email address for the following reasons:"
+              },
+              {
+                "id": "s000030",
+                "text": "International Data Transfers"
+              },
+              {
+                "id": "s000035",
+                "text": "Information Sercurity"
+              },
+              {
+                "id": "s000043",
+                "text": "Cookies"
+              },
+              {
+                "id": "s000044",
+                "text": "PandaVPN uses a few different types of cookies to improve the user experience on website, such as:"
+              }
+            ],
+            "sentences": [
+              {
+                "id": "s000001",
+                "text": "Your IP: Unknown · Your Status: Unprotected To hide your IP address, you need to get the PandaVPN and connect to one of the servers.",
+                "target": true,
+                "paragraph_id": "p000001",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "",
+                "section_heading": "",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000002",
+                "text": "Homepage Download Blog Help Center Sign In",
+                "target": true,
+                "paragraph_id": "p000002",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "",
+                "section_heading": "",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000003",
+                "text": "My Account Change Password Sign Out",
+                "target": true,
+                "paragraph_id": "p000003",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "",
+                "section_heading": "",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000004",
+                "text": "English",
+                "target": true,
+                "paragraph_id": "p000004",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "",
+                "section_heading": "",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000005",
+                "text": "English Español Français Русский Indonesia 한국어 Türkçe ไทย 日本語 简体中文 繁體中文",
+                "target": true,
+                "paragraph_id": "p000005",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "",
+                "section_heading": "",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000006",
+                "text": "English",
+                "target": true,
+                "paragraph_id": "p000006",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "",
+                "section_heading": "",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000007",
+                "text": "Privacy Policy",
+                "target": true,
+                "paragraph_id": "p000007",
+                "paragraph_role": "heading",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000007",
+                "section_heading": "Privacy Policy",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000008",
+                "text": "PandaVPN respects and make every effort to protect the privacy of our users.",
+                "target": true,
+                "paragraph_id": "p000008",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000007",
+                "section_heading": "Privacy Policy",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000009",
+                "text": "We want you to understand what information we collect and don't collect, how we collect, use, and store information.",
+                "target": true,
+                "paragraph_id": "p000008",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "2",
+                "section_heading_id": "s000007",
+                "section_heading": "Privacy Policy",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": "",
+                "poligraph": {
+                  "relations": "COLLECT; STORE; USE",
+                  "actors": "we",
+                  "data_types": "UNSPECIFIED_DATA"
+                }
+              },
+              {
+                "id": "s000010",
+                "text": "We do not collect logs of your activity, including no logging of browsing history, traffic destination, data content, or DNS queries.",
+                "target": true,
+                "paragraph_id": "p000008",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "3",
+                "section_heading_id": "s000007",
+                "section_heading": "Privacy Policy",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": "",
+                "poligraph": {
+                  "relations": "NOT_COLLECT",
+                  "actors": "we",
+                  "data_types": "log of activity"
+                }
+              },
+              {
+                "id": "s000011",
+                "text": "Also, we never store connection logs, meaning no logs of your IP address, connection timestamp, or session duration.",
+                "target": true,
+                "paragraph_id": "p000008",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "4",
+                "section_heading_id": "s000007",
+                "section_heading": "Privacy Policy",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": "",
+                "poligraph": {
+                  "relations": "NOT_STORE",
+                  "actors": "we",
+                  "data_types": "connection log"
+                }
+              },
+              {
+                "id": "s000012",
+                "text": "Acceptance",
+                "target": true,
+                "paragraph_id": "p000009",
+                "paragraph_role": "heading",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000012",
+                "section_heading": "Acceptance",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000013",
+                "text": "We are committed to protecting your privacy.",
+                "target": true,
+                "paragraph_id": "p000010",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000012",
+                "section_heading": "Acceptance",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000014",
+                "text": "Your understanding and compliance with PandaVPN's Privacy Policy will help us provide you with an efficient and satisfying service experience.",
+                "target": true,
+                "paragraph_id": "p000010",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "2",
+                "section_heading_id": "s000012",
+                "section_heading": "Acceptance",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000015",
+                "text": "Our Privacy Policy covers any personal information that PandaVPN obtains from you.",
+                "target": true,
+                "paragraph_id": "p000010",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "3",
+                "section_heading_id": "s000012",
+                "section_heading": "Acceptance",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000016",
+                "text": "When you use the services provided on PandaVPN, you consent to the terms of our Privacy Policy, including our use of information that is collected or submitted as described in our Privacy Policy.",
+                "target": true,
+                "paragraph_id": "p000011",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000012",
+                "section_heading": "Acceptance",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000017",
+                "text": "Information We Collect",
+                "target": true,
+                "paragraph_id": "p000012",
+                "paragraph_role": "heading",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000017",
+                "section_heading": "Information We Collect",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000018",
+                "text": "When you sign up on the PandaVPN, you can choose to connect an email.",
+                "target": true,
+                "paragraph_id": "p000013",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000017",
+                "section_heading": "Information We Collect",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000019",
+                "text": "It is not compulsory because not connecting email won't affect the account signup.",
+                "target": true,
+                "paragraph_id": "p000013",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "2",
+                "section_heading_id": "s000017",
+                "section_heading": "Information We Collect",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000020",
+                "text": "We will store your information, but will not share it with any third parties except as necessary to provide the features of the Service.",
+                "target": true,
+                "paragraph_id": "p000013",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "3",
+                "section_heading_id": "s000017",
+                "section_heading": "Information We Collect",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": "",
+                "poligraph": {
+                  "relations": "STORE",
+                  "actors": "we",
+                  "data_types": "UNSPECIFIED_DATA"
+                }
+              },
+              {
+                "id": "s000021",
+                "text": "For example, we may use your information when analyzing user data with third-party platform tools.",
+                "target": true,
+                "paragraph_id": "p000014",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000017",
+                "section_heading": "Information We Collect",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": "",
+                "poligraph": {
+                  "relations": "USE",
+                  "actors": "we",
+                  "data_types": "UNSPECIFIED_DATA"
+                }
+              },
+              {
+                "id": "s000022",
+                "text": "We will use your contact details to send you notifications about the Service and to respond to customer support requests.",
+                "target": true,
+                "paragraph_id": "p000014",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "2",
+                "section_heading_id": "s000017",
+                "section_heading": "Information We Collect",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": "",
+                "poligraph": {
+                  "relations": "USE",
+                  "actors": "we",
+                  "data_types": "contact information",
+                  "purposes": "services"
+                }
+              },
+              {
+                "id": "s000023",
+                "text": "You may access and change your personal information by logging in to the PandaVPN.",
+                "target": true,
+                "paragraph_id": "p000014",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "3",
+                "section_heading_id": "s000017",
+                "section_heading": "Information We Collect",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000024",
+                "text": "PandaVPN uses your email address for the following reasons:",
+                "target": true,
+                "paragraph_id": "p000015",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000017",
+                "section_heading": "Information We Collect",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": "",
+                "poligraph": {
+                  "relations": "USE",
+                  "actors": "pandavpn",
+                  "data_types": "email address",
+                  "purposes": "advertising; services"
+                }
+              },
+              {
+                "id": "s000025",
+                "text": "To provide links to our Site, including password reset links;",
+                "target": true,
+                "paragraph_id": "p000016",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000017",
+                "section_heading": "Information We Collect",
+                "list_anchor_id": "s000024",
+                "list_anchor": "PandaVPN uses your email address for the following reasons:",
+                "composed_with_anchor": "PandaVPN uses your email address for the following reasons: To provide links to our Site, including password reset links;"
+              },
+              {
+                "id": "s000026",
+                "text": "To communicate with you about your VPN services or respond to your communications;",
+                "target": true,
+                "paragraph_id": "p000017",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000017",
+                "section_heading": "Information We Collect",
+                "list_anchor_id": "s000024",
+                "list_anchor": "PandaVPN uses your email address for the following reasons:",
+                "composed_with_anchor": "PandaVPN uses your email address for the following reasons: To communicate with you about your VPN services or respond to your communications;"
+              },
+              {
+                "id": "s000027",
+                "text": "To send marketing information.",
+                "target": true,
+                "paragraph_id": "p000018",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000017",
+                "section_heading": "Information We Collect",
+                "list_anchor_id": "s000024",
+                "list_anchor": "PandaVPN uses your email address for the following reasons:",
+                "composed_with_anchor": "PandaVPN uses your email address for the following reasons: To send marketing information."
+              },
+              {
+                "id": "s000028",
+                "text": "You may choose to not receive Marketing emails by following the opt-out procedure described in these emails.",
+                "target": true,
+                "paragraph_id": "p000018",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "2",
+                "section_heading_id": "s000017",
+                "section_heading": "Information We Collect",
+                "list_anchor_id": "s000024",
+                "list_anchor": "PandaVPN uses your email address for the following reasons:",
+                "composed_with_anchor": "PandaVPN uses your email address for the following reasons: You may choose to not receive Marketing emails by following the opt-out procedure described in these emails."
+              },
+              {
+                "id": "s000029",
+                "text": "PandaVPN uses your personal information only for the purposes listed in this Privacy Policy, and we will not sell your personal information to third parties.",
+                "target": true,
+                "paragraph_id": "p000019",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000017",
+                "section_heading": "Information We Collect",
+                "list_anchor_id": "s000024",
+                "list_anchor": "PandaVPN uses your email address for the following reasons:",
+                "composed_with_anchor": "PandaVPN uses your email address for the following reasons: PandaVPN uses your personal information only for the purposes listed in this Privacy Policy, and we will not sell your personal information to third parties.",
+                "poligraph": {
+                  "relations": "NOT_BE_SOLD; USE",
+                  "actors": "UNSPECIFIED_ACTOR; pandavpn",
+                  "data_types": "personal information"
+                }
+              },
+              {
+                "id": "s000030",
+                "text": "International Data Transfers",
+                "target": true,
+                "paragraph_id": "p000020",
+                "paragraph_role": "heading",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000030",
+                "section_heading": "International Data Transfers",
+                "list_anchor_id": "s000024",
+                "list_anchor": "PandaVPN uses your email address for the following reasons:",
+                "composed_with_anchor": "PandaVPN uses your email address for the following reasons: International Data Transfers"
+              },
+              {
+                "id": "s000031",
+                "text": "Our service is spread globally, and as such, your data travels through our global servers, which might not or might be outside of your country of residence.",
+                "target": true,
+                "paragraph_id": "p000021",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000030",
+                "section_heading": "International Data Transfers",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000032",
+                "text": "We rely on some third-party service providers to enable us to provide you our services.",
+                "target": true,
+                "paragraph_id": "p000021",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "2",
+                "section_heading_id": "s000030",
+                "section_heading": "International Data Transfers",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000033",
+                "text": "Whenever we transfer your information, we take steps to protect it.",
+                "target": true,
+                "paragraph_id": "p000021",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "3",
+                "section_heading_id": "s000030",
+                "section_heading": "International Data Transfers",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000034",
+                "text": "You acknowledge and understand that your information will be transmitted as it is necessary to provide our services and live up to our Terms of Service.",
+                "target": true,
+                "paragraph_id": "p000022",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000030",
+                "section_heading": "International Data Transfers",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000035",
+                "text": "Information Sercurity",
+                "target": true,
+                "paragraph_id": "p000023",
+                "paragraph_role": "heading",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000035",
+                "section_heading": "Information Sercurity",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000036",
+                "text": "We urge you to protect your own privacy.",
+                "target": true,
+                "paragraph_id": "p000024",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000035",
+                "section_heading": "Information Sercurity",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000037",
+                "text": "We recommend that you do not share or disclose your PandaVPN password with anyone else in any possible ways (phone call and email included).",
+                "target": true,
+                "paragraph_id": "p000024",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "2",
+                "section_heading_id": "s000035",
+                "section_heading": "Information Sercurity",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000038",
+                "text": "When necessary, we will use strong cryptographic algorithms to protect all public and private keys and passwords.",
+                "target": true,
+                "paragraph_id": "p000025",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000035",
+                "section_heading": "Information Sercurity",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000039",
+                "text": "All of these appropriate security measures are taken for protecting information against unauthorized access, unauthorized alteration, destruction or data leakage.",
+                "target": true,
+                "paragraph_id": "p000025",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "2",
+                "section_heading_id": "s000035",
+                "section_heading": "Information Sercurity",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000040",
+                "text": "PandaVPN's employees, contractors and agents are all restricted to access personal information.",
+                "target": true,
+                "paragraph_id": "p000025",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "3",
+                "section_heading_id": "s000035",
+                "section_heading": "Information Sercurity",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000041",
+                "text": "Those officials' information acquiring requirements for operation, development or service improvement are bound by confidentiality obligations.",
+                "target": true,
+                "paragraph_id": "p000025",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "4",
+                "section_heading_id": "s000035",
+                "section_heading": "Information Sercurity",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000042",
+                "text": "They may be subjected to disciplinary action, which includes termination and criminal prosecution, upon failing to meet these obligations.",
+                "target": true,
+                "paragraph_id": "p000025",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "5",
+                "section_heading_id": "s000035",
+                "section_heading": "Information Sercurity",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000043",
+                "text": "Cookies",
+                "target": false,
+                "paragraph_id": "p000026",
+                "paragraph_role": "heading",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000043",
+                "section_heading": "Cookies",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000044",
+                "text": "PandaVPN uses a few different types of cookies to improve the user experience on website, such as:",
+                "target": false,
+                "paragraph_id": "p000027",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000043",
+                "section_heading": "Cookies",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000045",
+                "text": "Google Analytics for statistical assessment and website performance improvement;",
+                "target": false,
+                "paragraph_id": "p000028",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000043",
+                "section_heading": "Cookies",
+                "list_anchor_id": "s000044",
+                "list_anchor": "PandaVPN uses a few different types of cookies to improve the user experience on website, such as:",
+                "composed_with_anchor": "PandaVPN uses a few different types of cookies to improve the user experience on website, such as: Google Analytics for statistical assessment and website performance improvement;"
+              },
+              {
+                "id": "s000046",
+                "text": "Affiliate cookies to identify the customers referred to the Site by our partners, so that we can grant the referrers with commissions;",
+                "target": false,
+                "paragraph_id": "p000029",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000043",
+                "section_heading": "Cookies",
+                "list_anchor_id": "s000044",
+                "list_anchor": "PandaVPN uses a few different types of cookies to improve the user experience on website, such as:",
+                "composed_with_anchor": "PandaVPN uses a few different types of cookies to improve the user experience on website, such as: Affiliate cookies to identify the customers referred to the Site by our partners, so that we can grant the referrers with commissions;"
+              }
+            ],
+            "target_ids": [
+              "s000001",
+              "s000002",
+              "s000003",
+              "s000004",
+              "s000005",
+              "s000006",
+              "s000007",
+              "s000008",
+              "s000009",
+              "s000010",
+              "s000011",
+              "s000012",
+              "s000013",
+              "s000014",
+              "s000015",
+              "s000016",
+              "s000017",
+              "s000018",
+              "s000019",
+              "s000020",
+              "s000021",
+              "s000022",
+              "s000023",
+              "s000024",
+              "s000025",
+              "s000026",
+              "s000027",
+              "s000028",
+              "s000029",
+              "s000030",
+              "s000031",
+              "s000032",
+              "s000033",
+              "s000034",
+              "s000035",
+              "s000036",
+              "s000037",
+              "s000038",
+              "s000039",
+              "s000040",
+              "s000041",
+              "s000042"
+            ]
+          },
+          "response": {
+            "decisions": [
+              {
+                "id": "s000001",
+                "label": "none",
+                "basis": "invalid_or_nonpolicy_text",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "",
+                "evidence": ""
+              },
+              {
+                "id": "s000002",
+                "label": "none",
+                "basis": "invalid_or_nonpolicy_text",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "",
+                "evidence": ""
+              },
+              {
+                "id": "s000003",
+                "label": "none",
+                "basis": "invalid_or_nonpolicy_text",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "",
+                "evidence": ""
+              },
+              {
+                "id": "s000004",
+                "label": "none",
+                "basis": "invalid_or_nonpolicy_text",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "",
+                "evidence": ""
+              },
+              {
+                "id": "s000005",
+                "label": "none",
+                "basis": "invalid_or_nonpolicy_text",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "",
+                "evidence": ""
+              },
+              {
+                "id": "s000006",
+                "label": "none",
+                "basis": "invalid_or_nonpolicy_text",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "",
+                "evidence": ""
+              },
+              {
+                "id": "s000007",
+                "label": "none",
+                "basis": "policy_meta_or_heading",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "",
+                "evidence": ""
+              },
+              {
+                "id": "s000008",
+                "label": "none",
+                "basis": "generic_assurance",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "",
+                "evidence": ""
+              },
+              {
+                "id": "s000009",
+                "label": "none",
+                "basis": "definition_or_feature_only",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "",
+                "evidence": ""
+              },
+              {
+                "id": "s000010",
+                "label": "processing_and_minimization",
+                "basis": "negative_operation",
+                "practice_scope": "operator_or_partner_practice",
+                "data_operation": "collect_or_receive",
+                "operation_evidence": "do not collect logs of your activity",
+                "limit_dimension": "data_scope",
+                "limiting_evidence": "do not collect logs of your activity",
+                "evidence_source_id": "s000010",
+                "evidence": "We do not collect logs of your activity, including no logging of browsing history, traffic destination, data content, or DNS queries."
+              },
+              {
+                "id": "s000011",
+                "label": "processing_and_minimization",
+                "basis": "negative_operation",
+                "practice_scope": "operator_or_partner_practice",
+                "data_operation": "store_or_retain",
+                "operation_evidence": "never store connection logs",
+                "limit_dimension": "data_scope",
+                "limiting_evidence": "never store connection logs",
+                "evidence_source_id": "s000011",
+                "evidence": "Also, we never store connection logs, meaning no logs of your IP address, connection timestamp, or session duration."
+              },
+              {
+                "id": "s000012",
+                "label": "none",
+                "basis": "policy_meta_or_heading",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "",
+                "evidence": ""
+              },
+              {
+                "id": "s000013",
+                "label": "none",
+                "basis": "generic_assurance",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "",
+                "evidence": ""
+              },
+              {
+                "id": "s000014",
+                "label": "none",
+                "basis": "definition_or_feature_only",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "",
+                "evidence": ""
+              },
+              {
+                "id": "s000015",
+                "label": "processing",
+                "basis": "explicit_operation",
+                "practice_scope": "operator_or_partner_practice",
+                "data_operation": "collect_or_receive",
+                "operation_evidence": "PandaVPN obtains from you",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000015",
+                "evidence": "Our Privacy Policy covers any personal information that PandaVPN obtains from you."
+              },
+              {
+                "id": "s000016",
+                "label": "processing",
+                "basis": "permission_before_processing",
+                "practice_scope": "operator_or_partner_practice",
+                "data_operation": "use_or_analyze",
+                "operation_evidence": "our use of information that is collected or submitted",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000016",
+                "evidence": "When you use the services provided on PandaVPN, you consent to the terms of our Privacy Policy, including our use of information that is collected or submitted as described in our Privacy Policy."
+              },
+              {
+                "id": "s000017",
+                "label": "none",
+                "basis": "policy_meta_or_heading",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "",
+                "evidence": ""
+              },
+              {
+                "id": "s000018",
+                "label": "none",
+                "basis": "no_data_operation",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "",
+                "evidence": ""
+              },
+              {
+                "id": "s000019",
+                "label": "none",
+                "basis": "no_data_operation",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "",
+                "evidence": ""
+              },
+              {
+                "id": "s000020",
+                "label": "processing_and_minimization",
+                "basis": "restricted_disclosure_or_transfer",
+                "practice_scope": "operator_or_partner_practice",
+                "data_operation": "share_sell_or_transfer",
+                "operation_evidence": "will not share it with any third parties",
+                "limit_dimension": "recipient_or_transfer_scope",
+                "limiting_evidence": "except as necessary to provide the features of the Service",
+                "evidence_source_id": "s000020",
+                "evidence": "We will store your information, but will not share it with any third parties except as necessary to provide the features of the Service."
+              },
+              {
+                "id": "s000021",
+                "label": "processing",
+                "basis": "explicit_operation",
+                "practice_scope": "operator_or_partner_practice",
+                "data_operation": "use_or_analyze",
+                "operation_evidence": "we may use your information when analyzing user data with third-party platform tools",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000021",
+                "evidence": "For example, we may use your information when analyzing user data with third-party platform tools."
+              },
+              {
+                "id": "s000022",
+                "label": "processing",
+                "basis": "explicit_operation",
+                "practice_scope": "operator_or_partner_practice",
+                "data_operation": "use_or_analyze",
+                "operation_evidence": "We will use your contact details",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000022",
+                "evidence": "We will use your contact details to send you notifications about the Service and to respond to customer support requests."
+              },
+              {
+                "id": "s000023",
+                "label": "none",
+                "basis": "right_or_request_only",
+                "practice_scope": "data_subject_right_or_request",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "",
+                "evidence": ""
+              },
+              {
+                "id": "s000024",
+                "label": "processing",
+                "basis": "explicit_operation",
+                "practice_scope": "operator_or_partner_practice",
+                "data_operation": "use_or_analyze",
+                "operation_evidence": "PandaVPN uses your email address",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000024",
+                "evidence": "PandaVPN uses your email address for the following reasons:"
+              },
+              {
+                "id": "s000025",
+                "label": "processing",
+                "basis": "inherited_list_or_table_operation",
+                "practice_scope": "operator_or_partner_practice",
+                "data_operation": "use_or_analyze",
+                "operation_evidence": "To provide links to our Site, including password reset links",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000025",
+                "evidence": "PandaVPN uses your email address for the following reasons: To provide links to our Site, including password reset links;"
+              },
+              {
+                "id": "s000026",
+                "label": "processing",
+                "basis": "inherited_list_or_table_operation",
+                "practice_scope": "operator_or_partner_practice",
+                "data_operation": "use_or_analyze",
+                "operation_evidence": "To communicate with you about your VPN services or respond to your communications",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000026",
+                "evidence": "PandaVPN uses your email address for the following reasons: To communicate with you about your VPN services or respond to your communications;"
+              },
+              {
+                "id": "s000027",
+                "label": "processing",
+                "basis": "inherited_list_or_table_operation",
+                "practice_scope": "operator_or_partner_practice",
+                "data_operation": "use_or_analyze",
+                "operation_evidence": "To send marketing information",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000027",
+                "evidence": "PandaVPN uses your email address for the following reasons: To send marketing information."
+              },
+              {
+                "id": "s000028",
+                "label": "processing_and_minimization",
+                "basis": "optout_stops_processing",
+                "practice_scope": "operator_or_partner_practice",
+                "data_operation": "use_or_analyze",
+                "operation_evidence": "not receive Marketing emails",
+                "limit_dimension": "occurrence_condition",
+                "limiting_evidence": "following the opt-out procedure described in these emails",
+                "evidence_source_id": "s000028",
+                "evidence": "You may choose to not receive Marketing emails by following the opt-out procedure described in these emails."
+              },
+              {
+                "id": "s000029",
+                "label": "processing_and_minimization",
+                "basis": "exclusive_purpose_or_condition",
+                "practice_scope": "operator_or_partner_practice",
+                "data_operation": "share_sell_or_transfer",
+                "operation_evidence": "we will not sell your personal information to third parties",
+                "limit_dimension": "exclusive_purpose",
+                "limiting_evidence": "only for the purposes listed in this Privacy Policy",
+                "evidence_source_id": "s000029",
+                "evidence": "PandaVPN uses your personal information only for the purposes listed in this Privacy Policy, and we will not sell your personal information to third parties."
+              },
+              {
+                "id": "s000030",
+                "label": "none",
+                "basis": "policy_meta_or_heading",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "",
+                "evidence": ""
+              },
+              {
+                "id": "s000031",
+                "label": "processing",
+                "basis": "explicit_operation",
+                "practice_scope": "operator_or_partner_practice",
+                "data_operation": "share_sell_or_transfer",
+                "operation_evidence": "your data travels through our global servers",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000031",
+                "evidence": "Our service is spread globally, and as such, your data travels through our global servers, which might not or might be outside of your country of residence."
+              },
+              {
+                "id": "s000032",
+                "label": "processing",
+                "basis": "restricted_disclosure_or_transfer",
+                "practice_scope": "operator_or_partner_practice",
+                "data_operation": "share_sell_or_transfer",
+                "operation_evidence": "We rely on some third-party service providers",
+                "limit_dimension": "recipient_or_transfer_scope",
+                "limiting_evidence": "third-party service providers",
+                "evidence_source_id": "s000032",
+                "evidence": "We rely on some third-party service providers to enable us to provide you our services."
+              },
+              {
+                "id": "s000033",
+                "label": "processing",
+                "basis": "security_transformation_only",
+                "practice_scope": "operator_or_partner_practice",
+                "data_operation": "share_sell_or_transfer",
+                "operation_evidence": "we transfer your information",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000033",
+                "evidence": "Whenever we transfer your information, we take steps to protect it."
+              },
+              {
+                "id": "s000034",
+                "label": "processing",
+                "basis": "exclusive_purpose_or_condition",
+                "practice_scope": "operator_or_partner_practice",
+                "data_operation": "share_sell_or_transfer",
+                "operation_evidence": "your information will be transmitted",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000034",
+                "evidence": "You acknowledge and understand that your information will be transmitted as it is necessary to provide our services and live up to our Terms of Service."
+              },
+              {
+                "id": "s000035",
+                "label": "none",
+                "basis": "policy_meta_or_heading",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "",
+                "evidence": ""
+              },
+              {
+                "id": "s000036",
+                "label": "none",
+                "basis": "generic_assurance",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "",
+                "evidence": ""
+              },
+              {
+                "id": "s000037",
+                "label": "none",
+                "basis": "invalid_or_nonpolicy_text",
+                "practice_scope": "user_conduct_rule",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "",
+                "evidence": ""
+              },
+              {
+                "id": "s000038",
+                "label": "processing",
+                "basis": "security_transformation_only",
+                "practice_scope": "operator_or_partner_practice",
+                "data_operation": "protect_or_transform",
+                "operation_evidence": "use strong cryptographic algorithms to protect all public and private keys and passwords",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000038",
+                "evidence": "When necessary, we will use strong cryptographic algorithms to protect all public and private keys and passwords."
+              },
+              {
+                "id": "s000039",
+                "label": "none",
+                "basis": "generic_assurance",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "",
+                "evidence": ""
+              },
+              {
+                "id": "s000040",
+                "label": "processing",
+                "basis": "explicit_operation",
+                "practice_scope": "operator_or_partner_practice",
+                "data_operation": "access_or_obtain",
+                "operation_evidence": "restricted to access personal information",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000040",
+                "evidence": "PandaVPN's employees, contractors and agents are all restricted to access personal information."
+              },
+              {
+                "id": "s000041",
+                "label": "processing",
+                "basis": "explicit_operation",
+                "practice_scope": "operator_or_partner_practice",
+                "data_operation": "access_or_obtain",
+                "operation_evidence": "information acquiring requirements",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000041",
+                "evidence": "Those officials' information acquiring requirements for operation, development or service improvement are bound by confidentiality obligations."
+              },
+              {
+                "id": "s000042",
+                "label": "none",
+                "basis": "no_data_operation",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "",
+                "evidence": ""
+              }
+            ]
+          },
+          "accepted_ids": [
+            "s000001",
+            "s000002",
+            "s000003",
+            "s000004",
+            "s000005",
+            "s000006",
+            "s000007",
+            "s000008",
+            "s000009",
+            "s000010",
+            "s000011",
+            "s000012",
+            "s000013",
+            "s000014",
+            "s000015",
+            "s000016",
+            "s000017",
+            "s000018",
+            "s000019",
+            "s000020",
+            "s000021",
+            "s000022",
+            "s000023",
+            "s000024",
+            "s000025",
+            "s000026",
+            "s000027",
+            "s000028",
+            "s000029",
+            "s000030",
+            "s000031",
+            "s000033",
+            "s000034",
+            "s000035",
+            "s000036",
+            "s000037",
+            "s000038",
+            "s000039",
+            "s000040",
+            "s000041",
+            "s000042"
+          ],
+          "unresolved_ids": [
+            "s000032"
+          ],
+          "validation_errors": [
+            "ValueError: s000032: non-DM decisions cannot claim a limit"
+          ],
+          "usage": {
+            "prompt_tokens": 6270,
+            "completion_tokens": 9496,
+            "total_tokens": 15766
+          }
+        },
+        {
+          "attempt": 2,
+          "status": "success",
+          "input": {
+            "policy_id": "policy_00930",
+            "chunk_id": 1,
+            "document_outline": [
+              {
+                "id": "s000007",
+                "text": "Privacy Policy"
+              },
+              {
+                "id": "s000012",
+                "text": "Acceptance"
+              },
+              {
+                "id": "s000017",
+                "text": "Information We Collect"
+              },
+              {
+                "id": "s000030",
+                "text": "International Data Transfers"
+              },
+              {
+                "id": "s000035",
+                "text": "Information Sercurity"
+              },
+              {
+                "id": "s000043",
+                "text": "Cookies"
+              },
+              {
+                "id": "s000053",
+                "text": "Third-Party Websites"
+              },
+              {
+                "id": "s000056",
+                "text": "Consent and Age Restrictions"
+              },
+              {
+                "id": "s000060",
+                "text": "Jurisdiction and Applicable Law"
+              },
+              {
+                "id": "s000066",
+                "text": "Users in the European Union"
+              },
+              {
+                "id": "s000074",
+                "text": "Changes to the Privacy Policy"
+              },
+              {
+                "id": "s000077",
+                "text": "How to Contact US"
+              },
+              {
+                "id": "s000079",
+                "text": "About Us"
+              },
+              {
+                "id": "s000081",
+                "text": "Download"
+              },
+              {
+                "id": "s000083",
+                "text": "Help Center"
+              },
+              {
+                "id": "s000086",
+                "text": "Cooperation"
+              },
+              {
+                "id": "s000088",
+                "text": "Payment Method"
+              }
+            ],
+            "anchors": [
+              {
+                "id": "s000007",
+                "text": "Privacy Policy"
+              },
+              {
+                "id": "s000012",
+                "text": "Acceptance"
+              },
+              {
+                "id": "s000017",
+                "text": "Information We Collect"
+              },
+              {
+                "id": "s000024",
+                "text": "PandaVPN uses your email address for the following reasons:"
+              },
+              {
+                "id": "s000030",
+                "text": "International Data Transfers"
+              },
+              {
+                "id": "s000035",
+                "text": "Information Sercurity"
+              },
+              {
+                "id": "s000043",
+                "text": "Cookies"
+              },
+              {
+                "id": "s000044",
+                "text": "PandaVPN uses a few different types of cookies to improve the user experience on website, such as:"
+              }
+            ],
+            "sentences": [
+              {
+                "id": "s000001",
+                "text": "Your IP: Unknown · Your Status: Unprotected To hide your IP address, you need to get the PandaVPN and connect to one of the servers.",
+                "target": false,
+                "paragraph_id": "p000001",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "",
+                "section_heading": "",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000002",
+                "text": "Homepage Download Blog Help Center Sign In",
+                "target": false,
+                "paragraph_id": "p000002",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "",
+                "section_heading": "",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000003",
+                "text": "My Account Change Password Sign Out",
+                "target": false,
+                "paragraph_id": "p000003",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "",
+                "section_heading": "",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000004",
+                "text": "English",
+                "target": false,
+                "paragraph_id": "p000004",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "",
+                "section_heading": "",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000005",
+                "text": "English Español Français Русский Indonesia 한국어 Türkçe ไทย 日本語 简体中文 繁體中文",
+                "target": false,
+                "paragraph_id": "p000005",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "",
+                "section_heading": "",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000006",
+                "text": "English",
+                "target": false,
+                "paragraph_id": "p000006",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "",
+                "section_heading": "",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000007",
+                "text": "Privacy Policy",
+                "target": false,
+                "paragraph_id": "p000007",
+                "paragraph_role": "heading",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000007",
+                "section_heading": "Privacy Policy",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000008",
+                "text": "PandaVPN respects and make every effort to protect the privacy of our users.",
+                "target": false,
+                "paragraph_id": "p000008",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000007",
+                "section_heading": "Privacy Policy",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000009",
+                "text": "We want you to understand what information we collect and don't collect, how we collect, use, and store information.",
+                "target": false,
+                "paragraph_id": "p000008",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "2",
+                "section_heading_id": "s000007",
+                "section_heading": "Privacy Policy",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": "",
+                "poligraph": {
+                  "relations": "COLLECT; STORE; USE",
+                  "actors": "we",
+                  "data_types": "UNSPECIFIED_DATA"
+                }
+              },
+              {
+                "id": "s000010",
+                "text": "We do not collect logs of your activity, including no logging of browsing history, traffic destination, data content, or DNS queries.",
+                "target": false,
+                "paragraph_id": "p000008",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "3",
+                "section_heading_id": "s000007",
+                "section_heading": "Privacy Policy",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": "",
+                "poligraph": {
+                  "relations": "NOT_COLLECT",
+                  "actors": "we",
+                  "data_types": "log of activity"
+                }
+              },
+              {
+                "id": "s000011",
+                "text": "Also, we never store connection logs, meaning no logs of your IP address, connection timestamp, or session duration.",
+                "target": false,
+                "paragraph_id": "p000008",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "4",
+                "section_heading_id": "s000007",
+                "section_heading": "Privacy Policy",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": "",
+                "poligraph": {
+                  "relations": "NOT_STORE",
+                  "actors": "we",
+                  "data_types": "connection log"
+                }
+              },
+              {
+                "id": "s000012",
+                "text": "Acceptance",
+                "target": false,
+                "paragraph_id": "p000009",
+                "paragraph_role": "heading",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000012",
+                "section_heading": "Acceptance",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000013",
+                "text": "We are committed to protecting your privacy.",
+                "target": false,
+                "paragraph_id": "p000010",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000012",
+                "section_heading": "Acceptance",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000014",
+                "text": "Your understanding and compliance with PandaVPN's Privacy Policy will help us provide you with an efficient and satisfying service experience.",
+                "target": false,
+                "paragraph_id": "p000010",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "2",
+                "section_heading_id": "s000012",
+                "section_heading": "Acceptance",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000015",
+                "text": "Our Privacy Policy covers any personal information that PandaVPN obtains from you.",
+                "target": false,
+                "paragraph_id": "p000010",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "3",
+                "section_heading_id": "s000012",
+                "section_heading": "Acceptance",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000016",
+                "text": "When you use the services provided on PandaVPN, you consent to the terms of our Privacy Policy, including our use of information that is collected or submitted as described in our Privacy Policy.",
+                "target": false,
+                "paragraph_id": "p000011",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000012",
+                "section_heading": "Acceptance",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000017",
+                "text": "Information We Collect",
+                "target": false,
+                "paragraph_id": "p000012",
+                "paragraph_role": "heading",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000017",
+                "section_heading": "Information We Collect",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000018",
+                "text": "When you sign up on the PandaVPN, you can choose to connect an email.",
+                "target": false,
+                "paragraph_id": "p000013",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000017",
+                "section_heading": "Information We Collect",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000019",
+                "text": "It is not compulsory because not connecting email won't affect the account signup.",
+                "target": false,
+                "paragraph_id": "p000013",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "2",
+                "section_heading_id": "s000017",
+                "section_heading": "Information We Collect",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000020",
+                "text": "We will store your information, but will not share it with any third parties except as necessary to provide the features of the Service.",
+                "target": false,
+                "paragraph_id": "p000013",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "3",
+                "section_heading_id": "s000017",
+                "section_heading": "Information We Collect",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": "",
+                "poligraph": {
+                  "relations": "STORE",
+                  "actors": "we",
+                  "data_types": "UNSPECIFIED_DATA"
+                }
+              },
+              {
+                "id": "s000021",
+                "text": "For example, we may use your information when analyzing user data with third-party platform tools.",
+                "target": false,
+                "paragraph_id": "p000014",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000017",
+                "section_heading": "Information We Collect",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": "",
+                "poligraph": {
+                  "relations": "USE",
+                  "actors": "we",
+                  "data_types": "UNSPECIFIED_DATA"
+                }
+              },
+              {
+                "id": "s000022",
+                "text": "We will use your contact details to send you notifications about the Service and to respond to customer support requests.",
+                "target": false,
+                "paragraph_id": "p000014",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "2",
+                "section_heading_id": "s000017",
+                "section_heading": "Information We Collect",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": "",
+                "poligraph": {
+                  "relations": "USE",
+                  "actors": "we",
+                  "data_types": "contact information",
+                  "purposes": "services"
+                }
+              },
+              {
+                "id": "s000023",
+                "text": "You may access and change your personal information by logging in to the PandaVPN.",
+                "target": false,
+                "paragraph_id": "p000014",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "3",
+                "section_heading_id": "s000017",
+                "section_heading": "Information We Collect",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000024",
+                "text": "PandaVPN uses your email address for the following reasons:",
+                "target": false,
+                "paragraph_id": "p000015",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000017",
+                "section_heading": "Information We Collect",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": "",
+                "poligraph": {
+                  "relations": "USE",
+                  "actors": "pandavpn",
+                  "data_types": "email address",
+                  "purposes": "advertising; services"
+                }
+              },
+              {
+                "id": "s000025",
+                "text": "To provide links to our Site, including password reset links;",
+                "target": false,
+                "paragraph_id": "p000016",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000017",
+                "section_heading": "Information We Collect",
+                "list_anchor_id": "s000024",
+                "list_anchor": "PandaVPN uses your email address for the following reasons:",
+                "composed_with_anchor": "PandaVPN uses your email address for the following reasons: To provide links to our Site, including password reset links;"
+              },
+              {
+                "id": "s000026",
+                "text": "To communicate with you about your VPN services or respond to your communications;",
+                "target": false,
+                "paragraph_id": "p000017",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000017",
+                "section_heading": "Information We Collect",
+                "list_anchor_id": "s000024",
+                "list_anchor": "PandaVPN uses your email address for the following reasons:",
+                "composed_with_anchor": "PandaVPN uses your email address for the following reasons: To communicate with you about your VPN services or respond to your communications;"
+              },
+              {
+                "id": "s000027",
+                "text": "To send marketing information.",
+                "target": false,
+                "paragraph_id": "p000018",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000017",
+                "section_heading": "Information We Collect",
+                "list_anchor_id": "s000024",
+                "list_anchor": "PandaVPN uses your email address for the following reasons:",
+                "composed_with_anchor": "PandaVPN uses your email address for the following reasons: To send marketing information."
+              },
+              {
+                "id": "s000028",
+                "text": "You may choose to not receive Marketing emails by following the opt-out procedure described in these emails.",
+                "target": false,
+                "paragraph_id": "p000018",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "2",
+                "section_heading_id": "s000017",
+                "section_heading": "Information We Collect",
+                "list_anchor_id": "s000024",
+                "list_anchor": "PandaVPN uses your email address for the following reasons:",
+                "composed_with_anchor": "PandaVPN uses your email address for the following reasons: You may choose to not receive Marketing emails by following the opt-out procedure described in these emails."
+              },
+              {
+                "id": "s000029",
+                "text": "PandaVPN uses your personal information only for the purposes listed in this Privacy Policy, and we will not sell your personal information to third parties.",
+                "target": false,
+                "paragraph_id": "p000019",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000017",
+                "section_heading": "Information We Collect",
+                "list_anchor_id": "s000024",
+                "list_anchor": "PandaVPN uses your email address for the following reasons:",
+                "composed_with_anchor": "PandaVPN uses your email address for the following reasons: PandaVPN uses your personal information only for the purposes listed in this Privacy Policy, and we will not sell your personal information to third parties.",
+                "poligraph": {
+                  "relations": "NOT_BE_SOLD; USE",
+                  "actors": "UNSPECIFIED_ACTOR; pandavpn",
+                  "data_types": "personal information"
+                }
+              },
+              {
+                "id": "s000030",
+                "text": "International Data Transfers",
+                "target": false,
+                "paragraph_id": "p000020",
+                "paragraph_role": "heading",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000030",
+                "section_heading": "International Data Transfers",
+                "list_anchor_id": "s000024",
+                "list_anchor": "PandaVPN uses your email address for the following reasons:",
+                "composed_with_anchor": "PandaVPN uses your email address for the following reasons: International Data Transfers"
+              },
+              {
+                "id": "s000031",
+                "text": "Our service is spread globally, and as such, your data travels through our global servers, which might not or might be outside of your country of residence.",
+                "target": false,
+                "paragraph_id": "p000021",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000030",
+                "section_heading": "International Data Transfers",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000032",
+                "text": "We rely on some third-party service providers to enable us to provide you our services.",
+                "target": true,
+                "paragraph_id": "p000021",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "2",
+                "section_heading_id": "s000030",
+                "section_heading": "International Data Transfers",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000033",
+                "text": "Whenever we transfer your information, we take steps to protect it.",
+                "target": false,
+                "paragraph_id": "p000021",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "3",
+                "section_heading_id": "s000030",
+                "section_heading": "International Data Transfers",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000034",
+                "text": "You acknowledge and understand that your information will be transmitted as it is necessary to provide our services and live up to our Terms of Service.",
+                "target": false,
+                "paragraph_id": "p000022",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000030",
+                "section_heading": "International Data Transfers",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000035",
+                "text": "Information Sercurity",
+                "target": false,
+                "paragraph_id": "p000023",
+                "paragraph_role": "heading",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000035",
+                "section_heading": "Information Sercurity",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000036",
+                "text": "We urge you to protect your own privacy.",
+                "target": false,
+                "paragraph_id": "p000024",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000035",
+                "section_heading": "Information Sercurity",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000037",
+                "text": "We recommend that you do not share or disclose your PandaVPN password with anyone else in any possible ways (phone call and email included).",
+                "target": false,
+                "paragraph_id": "p000024",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "2",
+                "section_heading_id": "s000035",
+                "section_heading": "Information Sercurity",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000038",
+                "text": "When necessary, we will use strong cryptographic algorithms to protect all public and private keys and passwords.",
+                "target": false,
+                "paragraph_id": "p000025",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000035",
+                "section_heading": "Information Sercurity",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000039",
+                "text": "All of these appropriate security measures are taken for protecting information against unauthorized access, unauthorized alteration, destruction or data leakage.",
+                "target": false,
+                "paragraph_id": "p000025",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "2",
+                "section_heading_id": "s000035",
+                "section_heading": "Information Sercurity",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000040",
+                "text": "PandaVPN's employees, contractors and agents are all restricted to access personal information.",
+                "target": false,
+                "paragraph_id": "p000025",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "3",
+                "section_heading_id": "s000035",
+                "section_heading": "Information Sercurity",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000041",
+                "text": "Those officials' information acquiring requirements for operation, development or service improvement are bound by confidentiality obligations.",
+                "target": false,
+                "paragraph_id": "p000025",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "4",
+                "section_heading_id": "s000035",
+                "section_heading": "Information Sercurity",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000042",
+                "text": "They may be subjected to disciplinary action, which includes termination and criminal prosecution, upon failing to meet these obligations.",
+                "target": false,
+                "paragraph_id": "p000025",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "5",
+                "section_heading_id": "s000035",
+                "section_heading": "Information Sercurity",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000043",
+                "text": "Cookies",
+                "target": false,
+                "paragraph_id": "p000026",
+                "paragraph_role": "heading",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000043",
+                "section_heading": "Cookies",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000044",
+                "text": "PandaVPN uses a few different types of cookies to improve the user experience on website, such as:",
+                "target": false,
+                "paragraph_id": "p000027",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000043",
+                "section_heading": "Cookies",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000045",
+                "text": "Google Analytics for statistical assessment and website performance improvement;",
+                "target": false,
+                "paragraph_id": "p000028",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000043",
+                "section_heading": "Cookies",
+                "list_anchor_id": "s000044",
+                "list_anchor": "PandaVPN uses a few different types of cookies to improve the user experience on website, such as:",
+                "composed_with_anchor": "PandaVPN uses a few different types of cookies to improve the user experience on website, such as: Google Analytics for statistical assessment and website performance improvement;"
+              },
+              {
+                "id": "s000046",
+                "text": "Affiliate cookies to identify the customers referred to the Site by our partners, so that we can grant the referrers with commissions;",
+                "target": false,
+                "paragraph_id": "p000029",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000043",
+                "section_heading": "Cookies",
+                "list_anchor_id": "s000044",
+                "list_anchor": "PandaVPN uses a few different types of cookies to improve the user experience on website, such as:",
+                "composed_with_anchor": "PandaVPN uses a few different types of cookies to improve the user experience on website, such as: Affiliate cookies to identify the customers referred to the Site by our partners, so that we can grant the referrers with commissions;"
+              }
+            ],
+            "target_ids": [
+              "s000032"
+            ],
+            "repair_errors": [
+              "ValueError: s000032: non-DM decisions cannot claim a limit"
+            ]
+          },
+          "response": {
+            "decisions": [
+              {
+                "id": "s000032",
+                "label": "none",
+                "basis": "invalid_or_nonpolicy_text",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "",
+                "evidence": ""
+              }
+            ]
+          },
+          "accepted_ids": [
+            "s000032"
+          ],
+          "unresolved_ids": [],
+          "validation_errors": [],
+          "usage": {
+            "prompt_tokens": 6126,
+            "completion_tokens": 208,
+            "total_tokens": 6334
+          }
+        }
+      ]
+    },
+    {
+      "chunk_id": 2,
+      "attempts": [
+        {
+          "attempt": 1,
+          "status": "success",
+          "input": {
+            "policy_id": "policy_00930",
+            "chunk_id": 2,
+            "document_outline": [
+              {
+                "id": "s000007",
+                "text": "Privacy Policy"
+              },
+              {
+                "id": "s000012",
+                "text": "Acceptance"
+              },
+              {
+                "id": "s000017",
+                "text": "Information We Collect"
+              },
+              {
+                "id": "s000030",
+                "text": "International Data Transfers"
+              },
+              {
+                "id": "s000035",
+                "text": "Information Sercurity"
+              },
+              {
+                "id": "s000043",
+                "text": "Cookies"
+              },
+              {
+                "id": "s000053",
+                "text": "Third-Party Websites"
+              },
+              {
+                "id": "s000056",
+                "text": "Consent and Age Restrictions"
+              },
+              {
+                "id": "s000060",
+                "text": "Jurisdiction and Applicable Law"
+              },
+              {
+                "id": "s000066",
+                "text": "Users in the European Union"
+              },
+              {
+                "id": "s000074",
+                "text": "Changes to the Privacy Policy"
+              },
+              {
+                "id": "s000077",
+                "text": "How to Contact US"
+              },
+              {
+                "id": "s000079",
+                "text": "About Us"
+              },
+              {
+                "id": "s000081",
+                "text": "Download"
+              },
+              {
+                "id": "s000083",
+                "text": "Help Center"
+              },
+              {
+                "id": "s000086",
+                "text": "Cooperation"
+              },
+              {
+                "id": "s000088",
+                "text": "Payment Method"
+              }
+            ],
+            "anchors": [
+              {
+                "id": "s000035",
+                "text": "Information Sercurity"
+              },
+              {
+                "id": "s000043",
+                "text": "Cookies"
+              },
+              {
+                "id": "s000044",
+                "text": "PandaVPN uses a few different types of cookies to improve the user experience on website, such as:"
+              },
+              {
+                "id": "s000053",
+                "text": "Third-Party Websites"
+              },
+              {
+                "id": "s000056",
+                "text": "Consent and Age Restrictions"
+              },
+              {
+                "id": "s000060",
+                "text": "Jurisdiction and Applicable Law"
+              },
+              {
+                "id": "s000066",
+                "text": "Users in the European Union"
+              },
+              {
+                "id": "s000069",
+                "text": "In line with the GDPR, we collect and process the data outlined in this Privacy Policy on one of the following bases, depending on the circumstances:"
+              },
+              {
+                "id": "s000070",
+                "text": "For the purposes of fulfilling our contractual obligations to users, including:"
+              },
+              {
+                "id": "s000071",
+                "text": "For a legitimate interest associated with the operation of our business, including:"
+              },
+              {
+                "id": "s000074",
+                "text": "Changes to the Privacy Policy"
+              },
+              {
+                "id": "s000077",
+                "text": "How to Contact US"
+              },
+              {
+                "id": "s000079",
+                "text": "About Us"
+              },
+              {
+                "id": "s000081",
+                "text": "Download"
+              },
+              {
+                "id": "s000083",
+                "text": "Help Center"
+              },
+              {
+                "id": "s000086",
+                "text": "Cooperation"
+              }
+            ],
+            "sentences": [
+              {
+                "id": "s000039",
+                "text": "All of these appropriate security measures are taken for protecting information against unauthorized access, unauthorized alteration, destruction or data leakage.",
+                "target": false,
+                "paragraph_id": "p000025",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "2",
+                "section_heading_id": "s000035",
+                "section_heading": "Information Sercurity",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000040",
+                "text": "PandaVPN's employees, contractors and agents are all restricted to access personal information.",
+                "target": false,
+                "paragraph_id": "p000025",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "3",
+                "section_heading_id": "s000035",
+                "section_heading": "Information Sercurity",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000041",
+                "text": "Those officials' information acquiring requirements for operation, development or service improvement are bound by confidentiality obligations.",
+                "target": false,
+                "paragraph_id": "p000025",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "4",
+                "section_heading_id": "s000035",
+                "section_heading": "Information Sercurity",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000042",
+                "text": "They may be subjected to disciplinary action, which includes termination and criminal prosecution, upon failing to meet these obligations.",
+                "target": false,
+                "paragraph_id": "p000025",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "5",
+                "section_heading_id": "s000035",
+                "section_heading": "Information Sercurity",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000043",
+                "text": "Cookies",
+                "target": true,
+                "paragraph_id": "p000026",
+                "paragraph_role": "heading",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000043",
+                "section_heading": "Cookies",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000044",
+                "text": "PandaVPN uses a few different types of cookies to improve the user experience on website, such as:",
+                "target": true,
+                "paragraph_id": "p000027",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000043",
+                "section_heading": "Cookies",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000045",
+                "text": "Google Analytics for statistical assessment and website performance improvement;",
+                "target": true,
+                "paragraph_id": "p000028",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000043",
+                "section_heading": "Cookies",
+                "list_anchor_id": "s000044",
+                "list_anchor": "PandaVPN uses a few different types of cookies to improve the user experience on website, such as:",
+                "composed_with_anchor": "PandaVPN uses a few different types of cookies to improve the user experience on website, such as: Google Analytics for statistical assessment and website performance improvement;"
+              },
+              {
+                "id": "s000046",
+                "text": "Affiliate cookies to identify the customers referred to the Site by our partners, so that we can grant the referrers with commissions;",
+                "target": true,
+                "paragraph_id": "p000029",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000043",
+                "section_heading": "Cookies",
+                "list_anchor_id": "s000044",
+                "list_anchor": "PandaVPN uses a few different types of cookies to improve the user experience on website, such as:",
+                "composed_with_anchor": "PandaVPN uses a few different types of cookies to improve the user experience on website, such as: Affiliate cookies to identify the customers referred to the Site by our partners, so that we can grant the referrers with commissions;"
+              },
+              {
+                "id": "s000047",
+                "text": "Cookies for personalizing the content of the Site for users, such as setting the default language.",
+                "target": true,
+                "paragraph_id": "p000030",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000043",
+                "section_heading": "Cookies",
+                "list_anchor_id": "s000044",
+                "list_anchor": "PandaVPN uses a few different types of cookies to improve the user experience on website, such as:",
+                "composed_with_anchor": "PandaVPN uses a few different types of cookies to improve the user experience on website, such as: Cookies for personalizing the content of the Site for users, such as setting the default language."
+              },
+              {
+                "id": "s000048",
+                "text": "You can set up warnings every time the Site places a cookie in your browser, or you can choose to disable all cookies.",
+                "target": true,
+                "paragraph_id": "p000031",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000043",
+                "section_heading": "Cookies",
+                "list_anchor_id": "s000044",
+                "list_anchor": "PandaVPN uses a few different types of cookies to improve the user experience on website, such as:",
+                "composed_with_anchor": "PandaVPN uses a few different types of cookies to improve the user experience on website, such as: You can set up warnings every time the Site places a cookie in your browser, or you can choose to disable all cookies."
+              },
+              {
+                "id": "s000049",
+                "text": "You can do both through your browser settings.",
+                "target": true,
+                "paragraph_id": "p000031",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "2",
+                "section_heading_id": "s000043",
+                "section_heading": "Cookies",
+                "list_anchor_id": "s000044",
+                "list_anchor": "PandaVPN uses a few different types of cookies to improve the user experience on website, such as:",
+                "composed_with_anchor": "PandaVPN uses a few different types of cookies to improve the user experience on website, such as: You can do both through your browser settings."
+              },
+              {
+                "id": "s000050",
+                "text": "Since each browser has a different procedure for managing cookies, look at your browser's Help Menu to learn the correct way to do it.",
+                "target": true,
+                "paragraph_id": "p000031",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "3",
+                "section_heading_id": "s000043",
+                "section_heading": "Cookies",
+                "list_anchor_id": "s000044",
+                "list_anchor": "PandaVPN uses a few different types of cookies to improve the user experience on website, such as:",
+                "composed_with_anchor": "PandaVPN uses a few different types of cookies to improve the user experience on website, such as: Since each browser has a different procedure for managing cookies, look at your browser's Help Menu to learn the correct way to do it."
+              },
+              {
+                "id": "s000051",
+                "text": "Alternatively, you can disable all cookies by visiting the Network Advertising Initiative Opt Out page or by using the Google Analytics Opt Out Browser add-on.",
+                "target": true,
+                "paragraph_id": "p000032",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000043",
+                "section_heading": "Cookies",
+                "list_anchor_id": "s000044",
+                "list_anchor": "PandaVPN uses a few different types of cookies to improve the user experience on website, such as:",
+                "composed_with_anchor": "PandaVPN uses a few different types of cookies to improve the user experience on website, such as: Alternatively, you can disable all cookies by visiting the Network Advertising Initiative Opt Out page or by using the Google Analytics Opt Out Browser add-on."
+              },
+              {
+                "id": "s000052",
+                "text": "Please note that disabling cookies may negatively affect some features that make your Site experience more efficient.",
+                "target": true,
+                "paragraph_id": "p000032",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "2",
+                "section_heading_id": "s000043",
+                "section_heading": "Cookies",
+                "list_anchor_id": "s000044",
+                "list_anchor": "PandaVPN uses a few different types of cookies to improve the user experience on website, such as:",
+                "composed_with_anchor": "PandaVPN uses a few different types of cookies to improve the user experience on website, such as: Please note that disabling cookies may negatively affect some features that make your Site experience more efficient."
+              },
+              {
+                "id": "s000053",
+                "text": "Third-Party Websites",
+                "target": true,
+                "paragraph_id": "p000033",
+                "paragraph_role": "heading",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000053",
+                "section_heading": "Third-Party Websites",
+                "list_anchor_id": "s000044",
+                "list_anchor": "PandaVPN uses a few different types of cookies to improve the user experience on website, such as:",
+                "composed_with_anchor": "PandaVPN uses a few different types of cookies to improve the user experience on website, such as: Third-Party Websites"
+              },
+              {
+                "id": "s000054",
+                "text": "The Site may contain links to external websites that do not fall under PandaVPN's domain.",
+                "target": true,
+                "paragraph_id": "p000034",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000053",
+                "section_heading": "Third-Party Websites",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000055",
+                "text": "PandaVPN is not responsible for the privacy practices or content of such external websites.",
+                "target": true,
+                "paragraph_id": "p000034",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "2",
+                "section_heading_id": "s000053",
+                "section_heading": "Third-Party Websites",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000056",
+                "text": "Consent and Age Restrictions",
+                "target": true,
+                "paragraph_id": "p000035",
+                "paragraph_role": "heading",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000056",
+                "section_heading": "Consent and Age Restrictions",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000057",
+                "text": "By using the Site, Content, Apps, Software, or Services, you agree to have your information handled as described in our Terms of Service and Privacy Policy.",
+                "target": true,
+                "paragraph_id": "p000036",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000056",
+                "section_heading": "Consent and Age Restrictions",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000058",
+                "text": "The Services are intended for adults aged 18 and above.",
+                "target": true,
+                "paragraph_id": "p000037",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000056",
+                "section_heading": "Consent and Age Restrictions",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000059",
+                "text": "If you believe your child has provided information to us, please let us know immediately.",
+                "target": true,
+                "paragraph_id": "p000037",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "2",
+                "section_heading_id": "s000056",
+                "section_heading": "Consent and Age Restrictions",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000060",
+                "text": "Jurisdiction and Applicable Law",
+                "target": true,
+                "paragraph_id": "p000038",
+                "paragraph_role": "heading",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000060",
+                "section_heading": "Jurisdiction and Applicable Law",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000061",
+                "text": "Keeping your information private is our core mission.",
+                "target": true,
+                "paragraph_id": "p000039",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000060",
+                "section_heading": "Jurisdiction and Applicable Law",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000062",
+                "text": "In service of this mission, PandaVPN registered its business in Seychelles that has integrated data protection legislation.",
+                "target": true,
+                "paragraph_id": "p000039",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "2",
+                "section_heading_id": "s000060",
+                "section_heading": "Jurisdiction and Applicable Law",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000063",
+                "text": "PandaVPN complies with the laws or the requirements of law enforcement agencies of the server's region.",
+                "target": true,
+                "paragraph_id": "p000039",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "3",
+                "section_heading_id": "s000060",
+                "section_heading": "Jurisdiction and Applicable Law",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000064",
+                "text": "Please note that PandaVPN won't collect users' IP addresses, browsing histories, traffic data etc.",
+                "target": true,
+                "paragraph_id": "p000040",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000060",
+                "section_heading": "Jurisdiction and Applicable Law",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": "",
+                "poligraph": {
+                  "relations": "NOT_COLLECT",
+                  "actors": "pandavpn",
+                  "data_types": "browsing / search history; ip address; traffic datum ."
+                }
+              },
+              {
+                "id": "s000065",
+                "text": "Additionally, we will notify affected users about any requests for their account information, unless prohibited from doing so by law or court order.",
+                "target": true,
+                "paragraph_id": "p000040",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "2",
+                "section_heading_id": "s000060",
+                "section_heading": "Jurisdiction and Applicable Law",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000066",
+                "text": "Users in the European Union",
+                "target": true,
+                "paragraph_id": "p000041",
+                "paragraph_role": "heading",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000066",
+                "section_heading": "Users in the European Union",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000067",
+                "text": "PandaVPN is committed to user privacy globally, and our existing practices reflect that through minimal collection of data and ensuring users have control over their personal information.",
+                "target": true,
+                "paragraph_id": "p000042",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000066",
+                "section_heading": "Users in the European Union",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000068",
+                "text": "The General Data Protection Regulation (GDPR) of the European Union (EU) requires us to outline those practices in a specific manner for users in the EU.",
+                "target": true,
+                "paragraph_id": "p000042",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "2",
+                "section_heading_id": "s000066",
+                "section_heading": "Users in the European Union",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000069",
+                "text": "In line with the GDPR, we collect and process the data outlined in this Privacy Policy on one of the following bases, depending on the circumstances:",
+                "target": true,
+                "paragraph_id": "p000043",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000066",
+                "section_heading": "Users in the European Union",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": "",
+                "poligraph": {
+                  "relations": "COLLECT; USE",
+                  "actors": "we",
+                  "data_types": "datum outline in privacy policy"
+                }
+              },
+              {
+                "id": "s000070",
+                "text": "For the purposes of fulfilling our contractual obligations to users, including:",
+                "target": true,
+                "paragraph_id": "p000044",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000066",
+                "section_heading": "Users in the European Union",
+                "list_anchor_id": "s000069",
+                "list_anchor": "In line with the GDPR, we collect and process the data outlined in this Privacy Policy on one of the following bases, depending on the circumstances:",
+                "composed_with_anchor": "In line with the GDPR, we collect and process the data outlined in this Privacy Policy on one of the following bases, depending on the circumstances: For the purposes of fulfilling our contractual obligations to users, including:"
+              },
+              {
+                "id": "s000071",
+                "text": "For a legitimate interest associated with the operation of our business, including:",
+                "target": true,
+                "paragraph_id": "p000045",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000066",
+                "section_heading": "Users in the European Union",
+                "list_anchor_id": "s000070",
+                "list_anchor": "For the purposes of fulfilling our contractual obligations to users, including:",
+                "composed_with_anchor": "For the purposes of fulfilling our contractual obligations to users, including: For a legitimate interest associated with the operation of our business, including:"
+              },
+              {
+                "id": "s000072",
+                "text": "With the consent of users, which users can withdraw at any time.",
+                "target": true,
+                "paragraph_id": "p000046",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000066",
+                "section_heading": "Users in the European Union",
+                "list_anchor_id": "s000071",
+                "list_anchor": "For a legitimate interest associated with the operation of our business, including:",
+                "composed_with_anchor": "For a legitimate interest associated with the operation of our business, including: With the consent of users, which users can withdraw at any time."
+              },
+              {
+                "id": "s000073",
+                "text": "You can exercise your rights under the GDPR to access, transfer, correct, delete, or object to the processing of your personal information by contacting us at [email protected]",
+                "target": true,
+                "paragraph_id": "p000047",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000066",
+                "section_heading": "Users in the European Union",
+                "list_anchor_id": "s000071",
+                "list_anchor": "For a legitimate interest associated with the operation of our business, including:",
+                "composed_with_anchor": "For a legitimate interest associated with the operation of our business, including: You can exercise your rights under the GDPR to access, transfer, correct, delete, or object to the processing of your personal information by contacting us at [email protected]"
+              },
+              {
+                "id": "s000074",
+                "text": "Changes to the Privacy Policy",
+                "target": true,
+                "paragraph_id": "p000048",
+                "paragraph_role": "heading",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000074",
+                "section_heading": "Changes to the Privacy Policy",
+                "list_anchor_id": "s000071",
+                "list_anchor": "For a legitimate interest associated with the operation of our business, including:",
+                "composed_with_anchor": "For a legitimate interest associated with the operation of our business, including: Changes to the Privacy Policy"
+              },
+              {
+                "id": "s000075",
+                "text": "We may change our Privacy Policy from time to time, without prior notice to you, consistent with applicable privacy laws and principles.",
+                "target": true,
+                "paragraph_id": "p000049",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000074",
+                "section_heading": "Changes to the Privacy Policy",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000076",
+                "text": "Your continued use of the Site or Services constitutes your acceptance of our Privacy Policy.",
+                "target": true,
+                "paragraph_id": "p000049",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "2",
+                "section_heading_id": "s000074",
+                "section_heading": "Changes to the Privacy Policy",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000077",
+                "text": "How to Contact US",
+                "target": true,
+                "paragraph_id": "p000050",
+                "paragraph_role": "heading",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000077",
+                "section_heading": "How to Contact US",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000078",
+                "text": "If you have any questions regarding our Privacy Policy and how we handle your information, please feel free to contact us at the following email address: [email protected]",
+                "target": true,
+                "paragraph_id": "p000051",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000077",
+                "section_heading": "How to Contact US",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000079",
+                "text": "About Us",
+                "target": true,
+                "paragraph_id": "p000052",
+                "paragraph_role": "heading",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000079",
+                "section_heading": "About Us",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000080",
+                "text": "Privacy Policy Terms of Service Server Details IP Address Lookup",
+                "target": true,
+                "paragraph_id": "p000053",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000079",
+                "section_heading": "About Us",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000081",
+                "text": "Download",
+                "target": true,
+                "paragraph_id": "p000054",
+                "paragraph_role": "heading",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000081",
+                "section_heading": "Download",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000082",
+                "text": "Windows Mac iOS Android Linux Android TV",
+                "target": true,
+                "paragraph_id": "p000055",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000081",
+                "section_heading": "Download",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000083",
+                "text": "Help Center",
+                "target": false,
+                "paragraph_id": "p000056",
+                "paragraph_role": "heading",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000083",
+                "section_heading": "Help Center",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000084",
+                "text": "[email protected]",
+                "target": false,
+                "paragraph_id": "p000057",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000083",
+                "section_heading": "Help Center",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000085",
+                "text": "FAQ",
+                "target": false,
+                "paragraph_id": "p000058",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000083",
+                "section_heading": "Help Center",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000086",
+                "text": "Cooperation",
+                "target": false,
+                "paragraph_id": "p000059",
+                "paragraph_role": "heading",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000086",
+                "section_heading": "Cooperation",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              }
+            ],
+            "target_ids": [
+              "s000043",
+              "s000044",
+              "s000045",
+              "s000046",
+              "s000047",
+              "s000048",
+              "s000049",
+              "s000050",
+              "s000051",
+              "s000052",
+              "s000053",
+              "s000054",
+              "s000055",
+              "s000056",
+              "s000057",
+              "s000058",
+              "s000059",
+              "s000060",
+              "s000061",
+              "s000062",
+              "s000063",
+              "s000064",
+              "s000065",
+              "s000066",
+              "s000067",
+              "s000068",
+              "s000069",
+              "s000070",
+              "s000071",
+              "s000072",
+              "s000073",
+              "s000074",
+              "s000075",
+              "s000076",
+              "s000077",
+              "s000078",
+              "s000079",
+              "s000080",
+              "s000081",
+              "s000082"
+            ]
+          },
+          "response": {
+            "decisions": [
+              {
+                "id": "s000043",
+                "label": "none",
+                "basis": "policy_meta_or_heading",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "",
+                "evidence": ""
+              },
+              {
+                "id": "s000044",
+                "label": "processing",
+                "basis": "explicit_operation",
+                "practice_scope": "operator_or_partner_practice",
+                "data_operation": "use_or_analyze",
+                "operation_evidence": "uses a few different types of cookies",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000044",
+                "evidence": "PandaVPN uses a few different types of cookies"
+              },
+              {
+                "id": "s000045",
+                "label": "processing",
+                "basis": "inherited_list_or_table_operation",
+                "practice_scope": "operator_or_partner_practice",
+                "data_operation": "use_or_analyze",
+                "operation_evidence": "Google Analytics for statistical assessment and website performance improvement",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000045",
+                "evidence": "Google Analytics for statistical assessment and website performance improvement"
+              },
+              {
+                "id": "s000046",
+                "label": "processing",
+                "basis": "inherited_list_or_table_operation",
+                "practice_scope": "operator_or_partner_practice",
+                "data_operation": "use_or_analyze",
+                "operation_evidence": "Affiliate cookies to identify the customers referred to the Site by our partners",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000046",
+                "evidence": "Affiliate cookies to identify the customers referred to the Site by our partners"
+              },
+              {
+                "id": "s000047",
+                "label": "processing",
+                "basis": "inherited_list_or_table_operation",
+                "practice_scope": "operator_or_partner_practice",
+                "data_operation": "use_or_analyze",
+                "operation_evidence": "Cookies for personalizing the content of the Site for users",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000047",
+                "evidence": "Cookies for personalizing the content of the Site for users"
+              },
+              {
+                "id": "s000048",
+                "label": "processing_and_minimization",
+                "basis": "optout_stops_processing",
+                "practice_scope": "operator_or_partner_practice",
+                "data_operation": "collect_or_receive",
+                "operation_evidence": "disable all cookies",
+                "limit_dimension": "occurrence_condition",
+                "limiting_evidence": "disable all cookies",
+                "evidence_source_id": "s000048",
+                "evidence": "disable all cookies"
+              },
+              {
+                "id": "s000049",
+                "label": "none",
+                "basis": "invalid_or_nonpolicy_text",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "",
+                "evidence": ""
+              },
+              {
+                "id": "s000050",
+                "label": "none",
+                "basis": "invalid_or_nonpolicy_text",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "",
+                "evidence": ""
+              },
+              {
+                "id": "s000051",
+                "label": "processing_and_minimization",
+                "basis": "optout_stops_processing",
+                "practice_scope": "operator_or_partner_practice",
+                "data_operation": "collect_or_receive",
+                "operation_evidence": "disable all cookies",
+                "limit_dimension": "occurrence_condition",
+                "limiting_evidence": "disable all cookies",
+                "evidence_source_id": "s000051",
+                "evidence": "disable all cookies"
+              },
+              {
+                "id": "s000052",
+                "label": "none",
+                "basis": "invalid_or_nonpolicy_text",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "",
+                "evidence": ""
+              },
+              {
+                "id": "s000053",
+                "label": "none",
+                "basis": "policy_meta_or_heading",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "",
+                "evidence": ""
+              },
+              {
+                "id": "s000054",
+                "label": "none",
+                "basis": "invalid_or_nonpolicy_text",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "",
+                "evidence": ""
+              },
+              {
+                "id": "s000055",
+                "label": "none",
+                "basis": "invalid_or_nonpolicy_text",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "",
+                "evidence": ""
+              },
+              {
+                "id": "s000056",
+                "label": "none",
+                "basis": "policy_meta_or_heading",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "",
+                "evidence": ""
+              },
+              {
+                "id": "s000057",
+                "label": "none",
+                "basis": "generic_assurance",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "",
+                "evidence": ""
+              },
+              {
+                "id": "s000058",
+                "label": "none",
+                "basis": "invalid_or_nonpolicy_text",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "",
+                "evidence": ""
+              },
+              {
+                "id": "s000059",
+                "label": "none",
+                "basis": "right_or_request_only",
+                "practice_scope": "data_subject_right_or_request",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "",
+                "evidence": ""
+              },
+              {
+                "id": "s000060",
+                "label": "none",
+                "basis": "policy_meta_or_heading",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "",
+                "evidence": ""
+              },
+              {
+                "id": "s000061",
+                "label": "none",
+                "basis": "generic_assurance",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "",
+                "evidence": ""
+              },
+              {
+                "id": "s000062",
+                "label": "none",
+                "basis": "invalid_or_nonpolicy_text",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "",
+                "evidence": ""
+              },
+              {
+                "id": "s000063",
+                "label": "none",
+                "basis": "invalid_or_nonpolicy_text",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "",
+                "evidence": ""
+              },
+              {
+                "id": "s000064",
+                "label": "processing_and_minimization",
+                "basis": "negative_operation",
+                "practice_scope": "operator_or_partner_practice",
+                "data_operation": "collect_or_receive",
+                "operation_evidence": "won't collect users' IP addresses, browsing histories, traffic data etc.",
+                "limit_dimension": "data_scope",
+                "limiting_evidence": "won't collect users' IP addresses, browsing histories, traffic data etc.",
+                "evidence_source_id": "s000064",
+                "evidence": "won't collect users' IP addresses, browsing histories, traffic data etc."
+              },
+              {
+                "id": "s000065",
+                "label": "processing",
+                "basis": "explicit_operation",
+                "practice_scope": "operator_or_partner_practice",
+                "data_operation": "share_sell_or_transfer",
+                "operation_evidence": "we will notify affected users about any requests for their account information",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000065",
+                "evidence": "we will notify affected users about any requests for their account information"
+              },
+              {
+                "id": "s000066",
+                "label": "none",
+                "basis": "policy_meta_or_heading",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "",
+                "evidence": ""
+              },
+              {
+                "id": "s000067",
+                "label": "processing_and_minimization",
+                "basis": "necessary_or_limited_data",
+                "practice_scope": "operator_or_partner_practice",
+                "data_operation": "collect_or_receive",
+                "operation_evidence": "minimal collection of data",
+                "limit_dimension": "data_scope",
+                "limiting_evidence": "minimal collection of data",
+                "evidence_source_id": "s000067",
+                "evidence": "minimal collection of data"
+              },
+              {
+                "id": "s000068",
+                "label": "none",
+                "basis": "invalid_or_nonpolicy_text",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "",
+                "evidence": ""
+              },
+              {
+                "id": "s000069",
+                "label": "processing",
+                "basis": "explicit_operation",
+                "practice_scope": "operator_or_partner_practice",
+                "data_operation": "collect_or_receive",
+                "operation_evidence": "we collect and process the data outlined in this Privacy Policy",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000069",
+                "evidence": "we collect and process the data outlined in this Privacy Policy"
+              },
+              {
+                "id": "s000070",
+                "label": "processing",
+                "basis": "inherited_list_or_table_operation",
+                "practice_scope": "operator_or_partner_practice",
+                "data_operation": "collect_or_receive",
+                "operation_evidence": "For the purposes of fulfilling our contractual obligations to users",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000070",
+                "evidence": "For the purposes of fulfilling our contractual obligations to users"
+              },
+              {
+                "id": "s000071",
+                "label": "processing",
+                "basis": "inherited_list_or_table_operation",
+                "practice_scope": "operator_or_partner_practice",
+                "data_operation": "collect_or_receive",
+                "operation_evidence": "For a legitimate interest associated with the operation of our business",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000071",
+                "evidence": "For a legitimate interest associated with the operation of our business"
+              },
+              {
+                "id": "s000072",
+                "label": "processing",
+                "basis": "inherited_list_or_table_operation",
+                "practice_scope": "operator_or_partner_practice",
+                "data_operation": "collect_or_receive",
+                "operation_evidence": "With the consent of users",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000072",
+                "evidence": "With the consent of users"
+              },
+              {
+                "id": "s000073",
+                "label": "none",
+                "basis": "right_or_request_only",
+                "practice_scope": "data_subject_right_or_request",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "",
+                "evidence": ""
+              },
+              {
+                "id": "s000074",
+                "label": "none",
+                "basis": "policy_meta_or_heading",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "",
+                "evidence": ""
+              },
+              {
+                "id": "s000075",
+                "label": "none",
+                "basis": "invalid_or_nonpolicy_text",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "",
+                "evidence": ""
+              },
+              {
+                "id": "s000076",
+                "label": "none",
+                "basis": "invalid_or_nonpolicy_text",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "",
+                "evidence": ""
+              },
+              {
+                "id": "s000077",
+                "label": "none",
+                "basis": "policy_meta_or_heading",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "",
+                "evidence": ""
+              },
+              {
+                "id": "s000078",
+                "label": "none",
+                "basis": "invalid_or_nonpolicy_text",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "",
+                "evidence": ""
+              },
+              {
+                "id": "s000079",
+                "label": "none",
+                "basis": "policy_meta_or_heading",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "",
+                "evidence": ""
+              },
+              {
+                "id": "s000080",
+                "label": "none",
+                "basis": "invalid_or_nonpolicy_text",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "",
+                "evidence": ""
+              },
+              {
+                "id": "s000081",
+                "label": "none",
+                "basis": "policy_meta_or_heading",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "",
+                "evidence": ""
+              },
+              {
+                "id": "s000082",
+                "label": "none",
+                "basis": "invalid_or_nonpolicy_text",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "",
+                "evidence": ""
+              }
+            ]
+          },
+          "accepted_ids": [
+            "s000043",
+            "s000044",
+            "s000045",
+            "s000046",
+            "s000047",
+            "s000048",
+            "s000049",
+            "s000050",
+            "s000051",
+            "s000052",
+            "s000053",
+            "s000054",
+            "s000055",
+            "s000056",
+            "s000057",
+            "s000058",
+            "s000059",
+            "s000060",
+            "s000061",
+            "s000062",
+            "s000063",
+            "s000064",
+            "s000065",
+            "s000066",
+            "s000067",
+            "s000068",
+            "s000069",
+            "s000070",
+            "s000071",
+            "s000072",
+            "s000073",
+            "s000074",
+            "s000075",
+            "s000076",
+            "s000077",
+            "s000078",
+            "s000079",
+            "s000080",
+            "s000081",
+            "s000082"
+          ],
+          "unresolved_ids": [],
+          "validation_errors": [],
+          "usage": {
+            "prompt_tokens": 6974,
+            "completion_tokens": 5190,
+            "total_tokens": 12164
+          }
+        }
+      ]
+    },
+    {
+      "chunk_id": 3,
+      "attempts": [
+        {
+          "attempt": 1,
+          "status": "success",
+          "input": {
+            "policy_id": "policy_00930",
+            "chunk_id": 3,
+            "document_outline": [
+              {
+                "id": "s000007",
+                "text": "Privacy Policy"
+              },
+              {
+                "id": "s000012",
+                "text": "Acceptance"
+              },
+              {
+                "id": "s000017",
+                "text": "Information We Collect"
+              },
+              {
+                "id": "s000030",
+                "text": "International Data Transfers"
+              },
+              {
+                "id": "s000035",
+                "text": "Information Sercurity"
+              },
+              {
+                "id": "s000043",
+                "text": "Cookies"
+              },
+              {
+                "id": "s000053",
+                "text": "Third-Party Websites"
+              },
+              {
+                "id": "s000056",
+                "text": "Consent and Age Restrictions"
+              },
+              {
+                "id": "s000060",
+                "text": "Jurisdiction and Applicable Law"
+              },
+              {
+                "id": "s000066",
+                "text": "Users in the European Union"
+              },
+              {
+                "id": "s000074",
+                "text": "Changes to the Privacy Policy"
+              },
+              {
+                "id": "s000077",
+                "text": "How to Contact US"
+              },
+              {
+                "id": "s000079",
+                "text": "About Us"
+              },
+              {
+                "id": "s000081",
+                "text": "Download"
+              },
+              {
+                "id": "s000083",
+                "text": "Help Center"
+              },
+              {
+                "id": "s000086",
+                "text": "Cooperation"
+              },
+              {
+                "id": "s000088",
+                "text": "Payment Method"
+              }
+            ],
+            "anchors": [
+              {
+                "id": "s000079",
+                "text": "About Us"
+              },
+              {
+                "id": "s000081",
+                "text": "Download"
+              },
+              {
+                "id": "s000083",
+                "text": "Help Center"
+              },
+              {
+                "id": "s000086",
+                "text": "Cooperation"
+              },
+              {
+                "id": "s000088",
+                "text": "Payment Method"
+              }
+            ],
+            "sentences": [
+              {
+                "id": "s000079",
+                "text": "About Us",
+                "target": false,
+                "paragraph_id": "p000052",
+                "paragraph_role": "heading",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000079",
+                "section_heading": "About Us",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000080",
+                "text": "Privacy Policy Terms of Service Server Details IP Address Lookup",
+                "target": false,
+                "paragraph_id": "p000053",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000079",
+                "section_heading": "About Us",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000081",
+                "text": "Download",
+                "target": false,
+                "paragraph_id": "p000054",
+                "paragraph_role": "heading",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000081",
+                "section_heading": "Download",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000082",
+                "text": "Windows Mac iOS Android Linux Android TV",
+                "target": false,
+                "paragraph_id": "p000055",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000081",
+                "section_heading": "Download",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000083",
+                "text": "Help Center",
+                "target": true,
+                "paragraph_id": "p000056",
+                "paragraph_role": "heading",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000083",
+                "section_heading": "Help Center",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000084",
+                "text": "[email protected]",
+                "target": true,
+                "paragraph_id": "p000057",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000083",
+                "section_heading": "Help Center",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000085",
+                "text": "FAQ",
+                "target": true,
+                "paragraph_id": "p000058",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000083",
+                "section_heading": "Help Center",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000086",
+                "text": "Cooperation",
+                "target": true,
+                "paragraph_id": "p000059",
+                "paragraph_role": "heading",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000086",
+                "section_heading": "Cooperation",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000087",
+                "text": "Become an Affiliate",
+                "target": true,
+                "paragraph_id": "p000060",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000086",
+                "section_heading": "Cooperation",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000088",
+                "text": "Payment Method",
+                "target": true,
+                "paragraph_id": "p000061",
+                "paragraph_role": "heading",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000088",
+                "section_heading": "Payment Method",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000089",
+                "text": "© 2025 Wildfire Inc. All rights reserved.",
+                "target": true,
+                "paragraph_id": "p000062",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000088",
+                "section_heading": "Payment Method",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000090",
+                "text": "This website uses cookies to improve the user experience.",
+                "target": true,
+                "paragraph_id": "p000063",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000088",
+                "section_heading": "Payment Method",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": "",
+                "poligraph": {
+                  "relations": "USE",
+                  "actors": "we",
+                  "data_types": "cookie / pixel tag",
+                  "purposes": "services"
+                }
+              },
+              {
+                "id": "s000091",
+                "text": "To learn more, please check our Privacy Policy .",
+                "target": true,
+                "paragraph_id": "p000063",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "2",
+                "section_heading_id": "s000088",
+                "section_heading": "Payment Method",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000092",
+                "text": "Accept",
+                "target": true,
+                "paragraph_id": "p000064",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000088",
+                "section_heading": "Payment Method",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              }
+            ],
+            "target_ids": [
+              "s000083",
+              "s000084",
+              "s000085",
+              "s000086",
+              "s000087",
+              "s000088",
+              "s000089",
+              "s000090",
+              "s000091",
+              "s000092"
+            ]
+          },
+          "response": {
+            "decisions": [
+              {
+                "id": "s000083",
+                "label": "none",
+                "basis": "policy_meta_or_heading",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000083",
+                "evidence": ""
+              },
+              {
+                "id": "s000084",
+                "label": "none",
+                "basis": "invalid_or_nonpolicy_text",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000084",
+                "evidence": ""
+              },
+              {
+                "id": "s000085",
+                "label": "none",
+                "basis": "invalid_or_nonpolicy_text",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000085",
+                "evidence": ""
+              },
+              {
+                "id": "s000086",
+                "label": "none",
+                "basis": "policy_meta_or_heading",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000086",
+                "evidence": ""
+              },
+              {
+                "id": "s000087",
+                "label": "none",
+                "basis": "invalid_or_nonpolicy_text",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000087",
+                "evidence": ""
+              },
+              {
+                "id": "s000088",
+                "label": "none",
+                "basis": "policy_meta_or_heading",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000088",
+                "evidence": ""
+              },
+              {
+                "id": "s000089",
+                "label": "none",
+                "basis": "invalid_or_nonpolicy_text",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000089",
+                "evidence": ""
+              },
+              {
+                "id": "s000090",
+                "label": "processing",
+                "basis": "explicit_operation",
+                "practice_scope": "operator_or_partner_practice",
+                "data_operation": "use_or_analyze",
+                "operation_evidence": "uses cookies",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000090",
+                "evidence": "This website uses cookies"
+              },
+              {
+                "id": "s000091",
+                "label": "none",
+                "basis": "policy_meta_or_heading",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000091",
+                "evidence": ""
+              },
+              {
+                "id": "s000092",
+                "label": "none",
+                "basis": "invalid_or_nonpolicy_text",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000092",
+                "evidence": ""
+              }
+            ]
+          },
+          "accepted_ids": [
+            "s000083",
+            "s000084",
+            "s000085",
+            "s000086",
+            "s000087",
+            "s000088",
+            "s000089",
+            "s000090",
+            "s000091",
+            "s000092"
+          ],
+          "unresolved_ids": [],
+          "validation_errors": [],
+          "usage": {
+            "prompt_tokens": 3036,
+            "completion_tokens": 1032,
+            "total_tokens": 4068
+          }
+        }
+      ]
+    }
+  ]
+}

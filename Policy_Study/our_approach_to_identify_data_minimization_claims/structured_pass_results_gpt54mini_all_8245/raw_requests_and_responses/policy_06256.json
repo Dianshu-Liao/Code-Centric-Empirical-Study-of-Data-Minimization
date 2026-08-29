@@ -1,0 +1,2371 @@
+{
+  "sample_id": "policy_06256",
+  "model": "gpt-5.4-mini",
+  "system_prompt": "You label sentence-level units from a privacy policy using this exact three-class ontology:\n\n- none = (data_processing=0, dm_claim=0)\n- processing = (data_processing=1, dm_claim=0)\n- processing_and_minimization = (data_processing=1, dm_claim=1)\n\nThe combination (data_processing=0, dm_claim=1) is impossible. Decide data processing first, then data minimization.\n\nDATA PROCESSING\nA unit is processing only when it asserts a concrete operation on data: collect, receive, access, obtain, use, analyze, infer, store, retain, share, disclose, sell, transfer, delete, erase, anonymize, aggregate, encrypt, hash, mask, pseudonymize, modify, or another concrete transformation. A negative practice such as \"we do not collect location\" still describes processing. A short list or table item may inherit an operation from an explicit anchor such as \"We collect the following:\".\n\nUse none for headings, definitions, policy-update history, contact details, descriptions of what the policy explains, product features without a data operation, generic security/privacy assurances, and bare rights or request mechanisms. \"You may request deletion\" is none. \"We delete data after verifying a request\" is processing_and_minimization. \"We provide a copy after verifying a request\" is processing.\n\nDATA MINIMIZATION\nBefore deciding DM, reconstruct the complete proposition. If composed_with_anchor is present, read it as one grammatical statement: the anchor supplies the operation or limitation and the target supplies its list item. Apply an explicit limiting anchor to every governed item, even when the item has no verb. Do not import a limitation across a new heading or into an unrelated sentence.\n\nUse processing_and_minimization only when that complete proposition states a concrete boundary that reduces, avoids, conditions, or terminates processing. Valid boundaries include:\n- only necessary/minimum/limited data;\n- processing only for an exclusive purpose, feature, time, or condition;\n- not collecting, using, selling, sharing, retaining, or transferring data;\n- disclosure or transfer limited to minimum/necessary information or explicitly prohibited outside a narrow scope;\n- local/on-device processing or data not leaving the device;\n- a fixed or necessity-bounded retention period;\n- actual deletion/anonymization after an event or when no longer needed;\n- an opt-out, setting, or uninstall explicitly stated to stop or reduce processing;\n- permission explicitly required before a specified collection or access.\n\nHard negatives for minimization:\n- An ordinary purpose is processing, not minimization: \"We use data to improve services.\"\n- A legal basis is not a scope limit: \"We process data as required by law.\"\n- A bare right/request is none: \"You may request deletion\" or \"You may withdraw consent.\"\n- A right, control, button, setting, or opt-out is not DM unless the text explicitly states which collection, use, sharing, sale, or retention actually stops or decreases when exercised.\n- A deletion request or right is not DM unless the operator commits to delete/anonymize data after the request or another event.\n- Consent, authorization, a named recipient, or an enumerated legal disclosure exception states who may process or why processing is allowed; none is DM by itself. Require an additional explicit reduction in data type, amount, purpose, time, or occurrence.\n- \"Necessary\" is not DM when it merely describes a legal basis, service dependency, cookie category, password, purchase, or ordinary purpose. It must grammatically limit the data or operation.\n- UI labels and fragments such as \"Do not sell my information\", \"Necessary\", and \"Always Enabled\" are none unless surrounding policy prose turns them into an operator commitment.\n- Encryption, hashing, access control, Keystore, and generic security alone are processing but not minimization.\n- A bare data-type list item inherits its processing operation, but does not inherit a nearby minimization label unless an explicit limiting anchor grammatically governs that item.\n- Consent alone is not minimization unless it concretely controls whether/when a specified operation occurs.\n- A terms-of-use command prohibiting the user from collecting another person's data is a user_conduct_rule, not the operator's privacy practice, and is none.\n\nMANDATORY HARD-NEGATIVE GATE\nBefore returning processing_and_minimization, explicitly reject all five cases below\nunless the quoted limiting evidence states the required reduction:\n1. Ordinary purpose: naming why data is used is not an exclusive-purpose limit.\n2. Named recipient: naming who receives data is not a disclosure-scope limit.\n3. Consent/legal basis: permission or legal authorization is not minimization unless\n    it concretely controls whether or when the specified operation occurs.\n4. Deletion right: a request/right is not an operator commitment to delete.\n5. Opt-out/control: a choice or setting is not DM unless processing explicitly stops,\n    decreases, or is prevented when exercised.\n\nMANDATORY SEMANTIC DECOMPOSITION\nFor every target, first identify practice_scope. Use operator_or_partner_practice only for an actual practice of the policy operator or a service provider/partner processing on its behalf. Use data_subject_right_or_request for bare rights and request instructions, user_conduct_rule for commands governing what a user must not do, and no_data_practice otherwise.\n\nIdentify data_operation and quote operation_evidence from the target's own text or composed_with_anchor proposition. A neighboring sentence may clarify meaning but cannot supply the entire data operation. \"These services do not address children\" has no data operation; \"We do not collect children's data\" has collect_or_receive.\n\nThen identify limit_dimension. Use a non-none dimension only when the complete target proposition contains a concrete boundary on the operator_or_partner_practice. Quote that boundary verbatim in limiting_evidence. A DM decision is invalid unless practice_scope is operator_or_partner_practice, data_operation is non-none, limit_dimension is non-none, and limiting_evidence states how processing is reduced, avoided, conditioned, or terminated. For processing or none, limit_dimension must be none and limiting_evidence empty.\n\nExamples:\n\"We collect your email address.\" -> processing\n\"We collect only the email required to create an account.\" -> processing_and_minimization\n\"We use information to provide and improve services.\" -> processing\n\"We use location solely to provide navigation.\" -> processing_and_minimization\n\"We may share information with advertising partners.\" -> processing\n\"We do not sell personal information.\" -> processing_and_minimization\n\"We encrypt information in transit.\" -> processing\n\"We take reasonable security measures.\" -> none\n\"You have the right to request deletion.\" -> none\n\"We delete server logs after seven days.\" -> processing_and_minimization\n\nSTRUCTURE AND EVIDENCE\nEach target contains structural context. PoliGraph is auxiliary and can be wrong; never label a sentence solely because PoliGraph selected it. Return every target ID exactly once. For a positive class, provide a short verbatim evidence span and the ID containing that span. Evidence may come from the target or its supplied anchor/context. For none, return empty evidence fields. The basis must match the decisive reason.",
+  "configuration": {
+    "api_mode": "responses",
+    "max_targets": 40,
+    "context_sentences": 4
+  },
+  "chunks": [
+    {
+      "chunk_id": 1,
+      "attempts": [
+        {
+          "attempt": 1,
+          "status": "success",
+          "input": {
+            "policy_id": "policy_06256",
+            "chunk_id": 1,
+            "document_outline": [
+              {
+                "id": "s000002",
+                "text": "プ ライバシーポリシー"
+              },
+              {
+                "id": "s000004",
+                "text": "個人情報の定義"
+              },
+              {
+                "id": "s000006",
+                "text": "取得情報と利用目的"
+              },
+              {
+                "id": "s000017",
+                "text": "Cookieの利用"
+              },
+              {
+                "id": "s000021",
+                "text": "個人データの安全管理"
+              },
+              {
+                "id": "s000025",
+                "text": "個人情報の利用目的"
+              },
+              {
+                "id": "s000027",
+                "text": "個人データの第三者提供"
+              },
+              {
+                "id": "s000029",
+                "text": "第三者が収集する個人データ"
+              },
+              {
+                "id": "s000032",
+                "text": "認証サービスから受け取る情報"
+              },
+              {
+                "id": "s000037",
+                "text": "リンク先等の個人情報の取扱い"
+              },
+              {
+                "id": "s000039",
+                "text": "保有個人データの開示等"
+              },
+              {
+                "id": "s000043",
+                "text": "データの削除"
+              },
+              {
+                "id": "s000047",
+                "text": "未成年者の個人情報"
+              },
+              {
+                "id": "s000049",
+                "text": "退会者の情報"
+              },
+              {
+                "id": "s000051",
+                "text": "プライバシーポリシーの更新"
+              },
+              {
+                "id": "s000055",
+                "text": "お問い合わせ"
+              }
+            ],
+            "anchors": [
+              {
+                "id": "s000002",
+                "text": "プ ライバシーポリシー"
+              },
+              {
+                "id": "s000004",
+                "text": "個人情報の定義"
+              },
+              {
+                "id": "s000006",
+                "text": "取得情報と利用目的"
+              },
+              {
+                "id": "s000017",
+                "text": "Cookieの利用"
+              },
+              {
+                "id": "s000021",
+                "text": "個人データの安全管理"
+              },
+              {
+                "id": "s000025",
+                "text": "個人情報の利用目的"
+              },
+              {
+                "id": "s000027",
+                "text": "個人データの第三者提供"
+              },
+              {
+                "id": "s000029",
+                "text": "第三者が収集する個人データ"
+              },
+              {
+                "id": "s000032",
+                "text": "認証サービスから受け取る情報"
+              },
+              {
+                "id": "s000037",
+                "text": "リンク先等の個人情報の取扱い"
+              },
+              {
+                "id": "s000039",
+                "text": "保有個人データの開示等"
+              }
+            ],
+            "sentences": [
+              {
+                "id": "s000001",
+                "text": "privacy",
+                "target": true,
+                "paragraph_id": "p000001",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "",
+                "section_heading": "",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000002",
+                "text": "プ ライバシーポリシー",
+                "target": true,
+                "paragraph_id": "p000002",
+                "paragraph_role": "heading",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000002",
+                "section_heading": "プ ライバシーポリシー",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000003",
+                "text": "株式会社クロスフィールド（以下「当社」といいます）では、個人情報の保護に関する法律を遵守するとともに、提供するサービスに関する個人情報の取扱いについて以下の通りプライバシーポリシーを定め、お客様からお預かりした情報の適切な取扱いに努めてまいります。",
+                "target": true,
+                "paragraph_id": "p000003",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000002",
+                "section_heading": "プ ライバシーポリシー",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000004",
+                "text": "個人情報の定義",
+                "target": true,
+                "paragraph_id": "p000004",
+                "paragraph_role": "heading",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000004",
+                "section_heading": "個人情報の定義",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000005",
+                "text": "本プライバシーポリシーにおいて、個人情報とは、個人に関する情報であり当該情報に含まれる氏名、生年月日その他の記述等により特定の個人を識別することができるもの、又は他の情報と容易に照合することができ、それにより特定の個人を識別することができることとなるものを含む情報をいいます。",
+                "target": true,
+                "paragraph_id": "p000005",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000004",
+                "section_heading": "個人情報の定義",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000006",
+                "text": "取得情報と利用目的",
+                "target": true,
+                "paragraph_id": "p000006",
+                "paragraph_role": "heading",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000006",
+                "section_heading": "取得情報と利用目的",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000007",
+                "text": "当社は、以下に定める目的を遂行するために、取得された情報を利用します。",
+                "target": true,
+                "paragraph_id": "p000007",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000006",
+                "section_heading": "取得情報と利用目的",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000008",
+                "text": "以下の目的の範囲を超えて個人情報を利用する場合には、あらかじめ利用目的を定めご本人様にお知らせするとともに、その目的の達成に必要な範囲内で適正な方法により収集、利用いたします。",
+                "target": true,
+                "paragraph_id": "p000007",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "2",
+                "section_heading_id": "s000006",
+                "section_heading": "取得情報と利用目的",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000009",
+                "text": "ただし、法令に基づく場合はこの限りではありません。",
+                "target": true,
+                "paragraph_id": "p000007",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "3",
+                "section_heading_id": "s000006",
+                "section_heading": "取得情報と利用目的",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000010",
+                "text": "(1)端末情報（電話の発信と管理など電話番号に関わる情報の許可にて取得）",
+                "target": true,
+                "paragraph_id": "p000008",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000006",
+                "section_heading": "取得情報と利用目的",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000011",
+                "text": "取得情報：利用者の端末を識別するIDやOSのバージョン、端末モデル名などの端末に依存する情報 利用目的：利用者の認証、データの保存･引き継ぎ、通知、お問い合わせに対する対応 電話番号の取得は行っておりません。",
+                "target": true,
+                "paragraph_id": "p000009",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000006",
+                "section_heading": "取得情報と利用目的",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000012",
+                "text": "(2)データ保存先へのアクセス（写真、メディアファイルなどへのアクセス許可にて取得）",
+                "target": true,
+                "paragraph_id": "p000010",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000006",
+                "section_heading": "取得情報と利用目的",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000013",
+                "text": "取得情報：データ保存先へのアクセス許可を取得 利用目的：当社サービス用に取得した端末情報の保存",
+                "target": true,
+                "paragraph_id": "p000011",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000006",
+                "section_heading": "取得情報と利用目的",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000014",
+                "text": "(3)ゲームのプレイ時等に第三者から収集される情報",
+                "target": true,
+                "paragraph_id": "p000012",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000006",
+                "section_heading": "取得情報と利用目的",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000015",
+                "text": "利用者が、当社の提供するサービスをFacebookなどのソーシャルネットワーキングサイト（「SNS」）等第三者アプリケーションとアカウント連携をした場合、当社は該当の第三者アプリケーションのプロバイダーから利用者に関する特定の情報を受け取る場合があります。",
+                "target": true,
+                "paragraph_id": "p000013",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000006",
+                "section_heading": "取得情報と利用目的",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000016",
+                "text": "受け取る情報は、第三者アプリケーション、お客様のプライバシー設定、および該当する場合、その第三者アプリケーションにおけるお客様の友人のプライバシー設定によって異なります。",
+                "target": true,
+                "paragraph_id": "p000013",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "2",
+                "section_heading_id": "s000006",
+                "section_heading": "取得情報と利用目的",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000017",
+                "text": "Cookieの利用",
+                "target": true,
+                "paragraph_id": "p000014",
+                "paragraph_role": "heading",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000017",
+                "section_heading": "Cookieの利用",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000018",
+                "text": "当社はお客様が便利に本サービスを利用できるようにするため、Cookieを取得することがあります。",
+                "target": true,
+                "paragraph_id": "p000015",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000017",
+                "section_heading": "Cookieの利用",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000019",
+                "text": "なお、Cookie情報から、お客様の個人情報を特定することは出来ません。",
+                "target": true,
+                "paragraph_id": "p000015",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "2",
+                "section_heading_id": "s000017",
+                "section_heading": "Cookieの利用",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000020",
+                "text": "お客様はブラウザーの設定を変更することによりCookieを拒否することができますが、Cookieを無効にした場合、お客様は本アプリの全部または一部の機能を利用できなくなる場合があります。",
+                "target": true,
+                "paragraph_id": "p000015",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "3",
+                "section_heading_id": "s000017",
+                "section_heading": "Cookieの利用",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000021",
+                "text": "個人データの安全管理",
+                "target": true,
+                "paragraph_id": "p000016",
+                "paragraph_role": "heading",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000021",
+                "section_heading": "個人データの安全管理",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000022",
+                "text": "個人データとは、個人情報データベース等（個人情報を含む情報の集合物であって、特定の個人情報を電子計算機を用いて検索することができるように体系的に構成したもの、又は、個人情報を一定の規則に従って整理することにより、特定の個人情報を容易に検索することができるように体系的に構成した情報の集合物であって、目次、索引その他検索を容易にするためのものを有するものをいいます。）を構成する個人情報をいいます。",
+                "target": true,
+                "paragraph_id": "p000017",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000021",
+                "section_heading": "個人データの安全管理",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000023",
+                "text": "当社は、取扱う個人データの漏えい、滅失または毀損等を防止するため、適切な安全管理措置を講じます。",
+                "target": true,
+                "paragraph_id": "p000017",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "2",
+                "section_heading_id": "s000021",
+                "section_heading": "個人データの安全管理",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000024",
+                "text": "Facebook、Apple、Google、Amazonなど第三者アプリケーションまたはプラットフォームから当社が受け取る利用者に関する情報を管理するには、第三者アプリケーションの指示に従って利用者自身がプライバシー設定を変更する必要があります。",
+                "target": true,
+                "paragraph_id": "p000017",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "3",
+                "section_heading_id": "s000021",
+                "section_heading": "個人データの安全管理",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000025",
+                "text": "個人情報の利用目的",
+                "target": true,
+                "paragraph_id": "p000018",
+                "paragraph_role": "heading",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000025",
+                "section_heading": "個人情報の利用目的",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000026",
+                "text": "当社は、取得した個人情報を以下の目的で利用いたします。",
+                "target": true,
+                "paragraph_id": "p000019",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000025",
+                "section_heading": "個人情報の利用目的",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000027",
+                "text": "個人データの第三者提供",
+                "target": true,
+                "paragraph_id": "p000020",
+                "paragraph_role": "heading",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000027",
+                "section_heading": "個人データの第三者提供",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000028",
+                "text": "当社は、個人情報保護法その他の法令に基づき開示が認められる場合を除くほか、あらかじめユーザーの同意を得ない個人データを第三者に提供しません。但し、以下に定める場合はこの限りではありません。",
+                "target": true,
+                "paragraph_id": "p000021",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000027",
+                "section_heading": "個人データの第三者提供",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000029",
+                "text": "第三者が収集する個人データ",
+                "target": true,
+                "paragraph_id": "p000022",
+                "paragraph_role": "heading",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000029",
+                "section_heading": "第三者が収集する個人データ",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000030",
+                "text": "当社のサービスにおいて、SNS（Facebook、Google、X（旧Twitter）など）を通じて当社との交流を行った場合、SNSに許可した共有情報が当社に送信されることがあります。",
+                "target": true,
+                "paragraph_id": "p000023",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000029",
+                "section_heading": "第三者が収集する個人データ",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000031",
+                "text": "受け取るデータは、各SNSのプライバシー設定に依存し、名前、プロフィール画像、フレンドリストなどが含まれることもあります。",
+                "target": true,
+                "paragraph_id": "p000023",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "2",
+                "section_heading_id": "s000029",
+                "section_heading": "第三者が収集する個人データ",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000032",
+                "text": "認証サービスから受け取る情報",
+                "target": true,
+                "paragraph_id": "p000024",
+                "paragraph_role": "heading",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000032",
+                "section_heading": "認証サービスから受け取る情報",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000033",
+                "text": "当社のサービスの一部では、Facebookなどの第三者のSNSまたは認証サービス経由でのログインが許可されている場合があります。",
+                "target": true,
+                "paragraph_id": "p000025",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000032",
+                "section_heading": "認証サービスから受け取る情報",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000034",
+                "text": "これらのサービスはお客様のIDを認証し、特定の個人データの当社との共有に関する選択肢をお客様に提示します。",
+                "target": true,
+                "paragraph_id": "p000025",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "2",
+                "section_heading_id": "s000032",
+                "section_heading": "認証サービスから受け取る情報",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000035",
+                "text": "個人データにはお客様のお名前、電子メールアドレス、当該第三者企業と関連付けられたユーザーID、プロフィール画面、すでに当社のゲームをプレイしているお客様のフレンドリストの名前とアバターが含まれる可能性があります。",
+                "target": true,
+                "paragraph_id": "p000025",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "3",
+                "section_heading_id": "s000032",
+                "section_heading": "認証サービスから受け取る情報",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000036",
+                "text": "各SNSのプライバシーポリシーをお読みの上、各SNSデータの共有状況を把握いただくことをお勧め致します。",
+                "target": true,
+                "paragraph_id": "p000025",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "4",
+                "section_heading_id": "s000032",
+                "section_heading": "認証サービスから受け取る情報",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000037",
+                "text": "リンク先等の個人情報の取扱い",
+                "target": true,
+                "paragraph_id": "p000026",
+                "paragraph_role": "heading",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000037",
+                "section_heading": "リンク先等の個人情報の取扱い",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000038",
+                "text": "当社のサービスに関して、当社が外部のサイトへのリンクを表示する場合がありますが、当社は、本サイトからリンクを張っている当社以外の外部ウェブサイトにおける個人情報の扱いや保護状況、掲載内容に関して一切の責任を負いません。",
+                "target": true,
+                "paragraph_id": "p000027",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000037",
+                "section_heading": "リンク先等の個人情報の取扱い",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000039",
+                "text": "保有個人データの開示等",
+                "target": false,
+                "paragraph_id": "p000028",
+                "paragraph_role": "heading",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000039",
+                "section_heading": "保有個人データの開示等",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000040",
+                "text": "保有個人データとは、当社が開示、内容の訂正、追加又は削除、利用の停止、消去及び第三者への提供の停止を行うことのできる権限を有する個人データであり、その存否が明らかになることにより公益その他の利益が害されるものをいいます。",
+                "target": false,
+                "paragraph_id": "p000029",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000039",
+                "section_heading": "保有個人データの開示等",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000041",
+                "text": "当社は、本人から保有個人データの開示を求められた場合には、当社が定める手続きに従って開示（開示を求められた保有個人データが存在しないことを知らせることを含みます）いたします。",
+                "target": false,
+                "paragraph_id": "p000029",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "2",
+                "section_heading_id": "s000039",
+                "section_heading": "保有個人データの開示等",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000042",
+                "text": "但し、以下に定める場合はこの限りではありません。",
+                "target": false,
+                "paragraph_id": "p000029",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "3",
+                "section_heading_id": "s000039",
+                "section_heading": "保有個人データの開示等",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              }
+            ],
+            "target_ids": [
+              "s000001",
+              "s000002",
+              "s000003",
+              "s000004",
+              "s000005",
+              "s000006",
+              "s000007",
+              "s000008",
+              "s000009",
+              "s000010",
+              "s000011",
+              "s000012",
+              "s000013",
+              "s000014",
+              "s000015",
+              "s000016",
+              "s000017",
+              "s000018",
+              "s000019",
+              "s000020",
+              "s000021",
+              "s000022",
+              "s000023",
+              "s000024",
+              "s000025",
+              "s000026",
+              "s000027",
+              "s000028",
+              "s000029",
+              "s000030",
+              "s000031",
+              "s000032",
+              "s000033",
+              "s000034",
+              "s000035",
+              "s000036",
+              "s000037",
+              "s000038"
+            ]
+          },
+          "response": {
+            "decisions": [
+              {
+                "id": "s000001",
+                "label": "none",
+                "basis": "invalid_or_nonpolicy_text",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000001",
+                "evidence": ""
+              },
+              {
+                "id": "s000002",
+                "label": "none",
+                "basis": "policy_meta_or_heading",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000002",
+                "evidence": ""
+              },
+              {
+                "id": "s000003",
+                "label": "none",
+                "basis": "generic_assurance",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000003",
+                "evidence": ""
+              },
+              {
+                "id": "s000004",
+                "label": "none",
+                "basis": "policy_meta_or_heading",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000004",
+                "evidence": ""
+              },
+              {
+                "id": "s000005",
+                "label": "none",
+                "basis": "definition_or_feature_only",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000005",
+                "evidence": ""
+              },
+              {
+                "id": "s000006",
+                "label": "none",
+                "basis": "policy_meta_or_heading",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000006",
+                "evidence": ""
+              },
+              {
+                "id": "s000007",
+                "label": "processing",
+                "basis": "explicit_operation",
+                "practice_scope": "operator_or_partner_practice",
+                "data_operation": "use_or_analyze",
+                "operation_evidence": "取得された情報を利用します",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000007",
+                "evidence": "取得された情報を利用します"
+              },
+              {
+                "id": "s000008",
+                "label": "processing_and_minimization",
+                "basis": "necessary_or_limited_data",
+                "practice_scope": "operator_or_partner_practice",
+                "data_operation": "collect_or_receive",
+                "operation_evidence": "収集、利用いたします",
+                "limit_dimension": "data_scope",
+                "limiting_evidence": "その目的の達成に必要な範囲内で",
+                "evidence_source_id": "s000008",
+                "evidence": "その目的の達成に必要な範囲内で"
+              },
+              {
+                "id": "s000009",
+                "label": "none",
+                "basis": "invalid_or_nonpolicy_text",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000009",
+                "evidence": ""
+              },
+              {
+                "id": "s000010",
+                "label": "processing_and_minimization",
+                "basis": "permission_before_processing",
+                "practice_scope": "operator_or_partner_practice",
+                "data_operation": "collect_or_receive",
+                "operation_evidence": "端末情報",
+                "limit_dimension": "occurrence_condition",
+                "limiting_evidence": "電話番号に関わる情報の許可にて取得",
+                "evidence_source_id": "s000010",
+                "evidence": "電話番号に関わる情報の許可にて取得"
+              },
+              {
+                "id": "s000011",
+                "label": "processing_and_minimization",
+                "basis": "negative_operation",
+                "practice_scope": "operator_or_partner_practice",
+                "data_operation": "collect_or_receive",
+                "operation_evidence": "電話番号の取得",
+                "limit_dimension": "data_scope",
+                "limiting_evidence": "電話番号の取得は行っておりません",
+                "evidence_source_id": "s000011",
+                "evidence": "電話番号の取得は行っておりません"
+              },
+              {
+                "id": "s000012",
+                "label": "processing_and_minimization",
+                "basis": "permission_before_processing",
+                "practice_scope": "operator_or_partner_practice",
+                "data_operation": "access_or_obtain",
+                "operation_evidence": "データ保存先へのアクセス",
+                "limit_dimension": "occurrence_condition",
+                "limiting_evidence": "アクセス許可にて取得",
+                "evidence_source_id": "s000012",
+                "evidence": "アクセス許可にて取得"
+              },
+              {
+                "id": "s000013",
+                "label": "processing_and_minimization",
+                "basis": "permission_before_processing",
+                "practice_scope": "operator_or_partner_practice",
+                "data_operation": "store_or_retain",
+                "operation_evidence": "端末情報の保存",
+                "limit_dimension": "occurrence_condition",
+                "limiting_evidence": "データ保存先へのアクセス許可を取得",
+                "evidence_source_id": "s000013",
+                "evidence": "データ保存先へのアクセス許可を取得"
+              },
+              {
+                "id": "s000014",
+                "label": "none",
+                "basis": "policy_meta_or_heading",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000014",
+                "evidence": ""
+              },
+              {
+                "id": "s000015",
+                "label": "processing",
+                "basis": "explicit_operation",
+                "practice_scope": "operator_or_partner_practice",
+                "data_operation": "access_or_obtain",
+                "operation_evidence": "情報を受け取る場合があります",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000015",
+                "evidence": "情報を受け取る場合があります"
+              },
+              {
+                "id": "s000016",
+                "label": "none",
+                "basis": "invalid_or_nonpolicy_text",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000016",
+                "evidence": ""
+              },
+              {
+                "id": "s000017",
+                "label": "none",
+                "basis": "policy_meta_or_heading",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000017",
+                "evidence": ""
+              },
+              {
+                "id": "s000018",
+                "label": "processing",
+                "basis": "explicit_operation",
+                "practice_scope": "operator_or_partner_practice",
+                "data_operation": "collect_or_receive",
+                "operation_evidence": "Cookieを取得することがあります",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000018",
+                "evidence": "Cookieを取得することがあります"
+              },
+              {
+                "id": "s000019",
+                "label": "none",
+                "basis": "definition_or_feature_only",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000019",
+                "evidence": ""
+              },
+              {
+                "id": "s000020",
+                "label": "processing_and_minimization",
+                "basis": "optout_stops_processing",
+                "practice_scope": "operator_or_partner_practice",
+                "data_operation": "collect_or_receive",
+                "operation_evidence": "Cookieを拒否することができます",
+                "limit_dimension": "occurrence_condition",
+                "limiting_evidence": "Cookieを拒否することができます",
+                "evidence_source_id": "s000020",
+                "evidence": "Cookieを拒否することができます"
+              },
+              {
+                "id": "s000021",
+                "label": "none",
+                "basis": "policy_meta_or_heading",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000021",
+                "evidence": ""
+              },
+              {
+                "id": "s000022",
+                "label": "none",
+                "basis": "definition_or_feature_only",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000022",
+                "evidence": ""
+              },
+              {
+                "id": "s000023",
+                "label": "none",
+                "basis": "generic_assurance",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000023",
+                "evidence": ""
+              },
+              {
+                "id": "s000024",
+                "label": "none",
+                "basis": "invalid_or_nonpolicy_text",
+                "practice_scope": "user_conduct_rule",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000024",
+                "evidence": ""
+              },
+              {
+                "id": "s000025",
+                "label": "none",
+                "basis": "policy_meta_or_heading",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000025",
+                "evidence": ""
+              },
+              {
+                "id": "s000026",
+                "label": "processing",
+                "basis": "explicit_operation",
+                "practice_scope": "operator_or_partner_practice",
+                "data_operation": "use_or_analyze",
+                "operation_evidence": "取得した個人情報を以下の目的で利用いたします",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000026",
+                "evidence": "取得した個人情報を以下の目的で利用いたします"
+              },
+              {
+                "id": "s000027",
+                "label": "none",
+                "basis": "policy_meta_or_heading",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000027",
+                "evidence": ""
+              },
+              {
+                "id": "s000028",
+                "label": "processing_and_minimization",
+                "basis": "permission_before_processing",
+                "practice_scope": "operator_or_partner_practice",
+                "data_operation": "share_sell_or_transfer",
+                "operation_evidence": "個人データを第三者に提供しません",
+                "limit_dimension": "occurrence_condition",
+                "limiting_evidence": "あらかじめユーザーの同意を得ない",
+                "evidence_source_id": "s000028",
+                "evidence": "あらかじめユーザーの同意を得ない"
+              },
+              {
+                "id": "s000029",
+                "label": "none",
+                "basis": "policy_meta_or_heading",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000029",
+                "evidence": ""
+              },
+              {
+                "id": "s000030",
+                "label": "processing",
+                "basis": "explicit_operation",
+                "practice_scope": "operator_or_partner_practice",
+                "data_operation": "collect_or_receive",
+                "operation_evidence": "当社に送信されることがあります",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000030",
+                "evidence": "当社に送信されることがあります"
+              },
+              {
+                "id": "s000031",
+                "label": "none",
+                "basis": "definition_or_feature_only",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000031",
+                "evidence": ""
+              },
+              {
+                "id": "s000032",
+                "label": "none",
+                "basis": "policy_meta_or_heading",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000032",
+                "evidence": ""
+              },
+              {
+                "id": "s000033",
+                "label": "none",
+                "basis": "definition_or_feature_only",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000033",
+                "evidence": ""
+              },
+              {
+                "id": "s000034",
+                "label": "processing",
+                "basis": "explicit_operation",
+                "practice_scope": "operator_or_partner_practice",
+                "data_operation": "use_or_analyze",
+                "operation_evidence": "認証し",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000034",
+                "evidence": "認証し"
+              },
+              {
+                "id": "s000035",
+                "label": "none",
+                "basis": "definition_or_feature_only",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000035",
+                "evidence": ""
+              },
+              {
+                "id": "s000036",
+                "label": "none",
+                "basis": "invalid_or_nonpolicy_text",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000036",
+                "evidence": ""
+              },
+              {
+                "id": "s000037",
+                "label": "none",
+                "basis": "policy_meta_or_heading",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000037",
+                "evidence": ""
+              },
+              {
+                "id": "s000038",
+                "label": "none",
+                "basis": "invalid_or_nonpolicy_text",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000038",
+                "evidence": ""
+              }
+            ]
+          },
+          "accepted_ids": [
+            "s000001",
+            "s000002",
+            "s000003",
+            "s000004",
+            "s000005",
+            "s000006",
+            "s000007",
+            "s000008",
+            "s000009",
+            "s000010",
+            "s000011",
+            "s000012",
+            "s000013",
+            "s000014",
+            "s000015",
+            "s000016",
+            "s000017",
+            "s000018",
+            "s000019",
+            "s000020",
+            "s000021",
+            "s000022",
+            "s000023",
+            "s000024",
+            "s000025",
+            "s000026",
+            "s000027",
+            "s000028",
+            "s000029",
+            "s000030",
+            "s000031",
+            "s000032",
+            "s000033",
+            "s000034",
+            "s000035",
+            "s000036",
+            "s000037",
+            "s000038"
+          ],
+          "unresolved_ids": [],
+          "validation_errors": [],
+          "usage": {
+            "prompt_tokens": 6758,
+            "completion_tokens": 8795,
+            "total_tokens": 15553
+          }
+        }
+      ]
+    },
+    {
+      "chunk_id": 2,
+      "attempts": [
+        {
+          "attempt": 1,
+          "status": "partial_attempt",
+          "input": {
+            "policy_id": "policy_06256",
+            "chunk_id": 2,
+            "document_outline": [
+              {
+                "id": "s000002",
+                "text": "プ ライバシーポリシー"
+              },
+              {
+                "id": "s000004",
+                "text": "個人情報の定義"
+              },
+              {
+                "id": "s000006",
+                "text": "取得情報と利用目的"
+              },
+              {
+                "id": "s000017",
+                "text": "Cookieの利用"
+              },
+              {
+                "id": "s000021",
+                "text": "個人データの安全管理"
+              },
+              {
+                "id": "s000025",
+                "text": "個人情報の利用目的"
+              },
+              {
+                "id": "s000027",
+                "text": "個人データの第三者提供"
+              },
+              {
+                "id": "s000029",
+                "text": "第三者が収集する個人データ"
+              },
+              {
+                "id": "s000032",
+                "text": "認証サービスから受け取る情報"
+              },
+              {
+                "id": "s000037",
+                "text": "リンク先等の個人情報の取扱い"
+              },
+              {
+                "id": "s000039",
+                "text": "保有個人データの開示等"
+              },
+              {
+                "id": "s000043",
+                "text": "データの削除"
+              },
+              {
+                "id": "s000047",
+                "text": "未成年者の個人情報"
+              },
+              {
+                "id": "s000049",
+                "text": "退会者の情報"
+              },
+              {
+                "id": "s000051",
+                "text": "プライバシーポリシーの更新"
+              },
+              {
+                "id": "s000055",
+                "text": "お問い合わせ"
+              }
+            ],
+            "anchors": [
+              {
+                "id": "s000032",
+                "text": "認証サービスから受け取る情報"
+              },
+              {
+                "id": "s000037",
+                "text": "リンク先等の個人情報の取扱い"
+              },
+              {
+                "id": "s000039",
+                "text": "保有個人データの開示等"
+              },
+              {
+                "id": "s000043",
+                "text": "データの削除"
+              },
+              {
+                "id": "s000047",
+                "text": "未成年者の個人情報"
+              },
+              {
+                "id": "s000049",
+                "text": "退会者の情報"
+              },
+              {
+                "id": "s000051",
+                "text": "プライバシーポリシーの更新"
+              },
+              {
+                "id": "s000055",
+                "text": "お問い合わせ"
+              }
+            ],
+            "sentences": [
+              {
+                "id": "s000035",
+                "text": "個人データにはお客様のお名前、電子メールアドレス、当該第三者企業と関連付けられたユーザーID、プロフィール画面、すでに当社のゲームをプレイしているお客様のフレンドリストの名前とアバターが含まれる可能性があります。",
+                "target": false,
+                "paragraph_id": "p000025",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "3",
+                "section_heading_id": "s000032",
+                "section_heading": "認証サービスから受け取る情報",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000036",
+                "text": "各SNSのプライバシーポリシーをお読みの上、各SNSデータの共有状況を把握いただくことをお勧め致します。",
+                "target": false,
+                "paragraph_id": "p000025",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "4",
+                "section_heading_id": "s000032",
+                "section_heading": "認証サービスから受け取る情報",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000037",
+                "text": "リンク先等の個人情報の取扱い",
+                "target": false,
+                "paragraph_id": "p000026",
+                "paragraph_role": "heading",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000037",
+                "section_heading": "リンク先等の個人情報の取扱い",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000038",
+                "text": "当社のサービスに関して、当社が外部のサイトへのリンクを表示する場合がありますが、当社は、本サイトからリンクを張っている当社以外の外部ウェブサイトにおける個人情報の扱いや保護状況、掲載内容に関して一切の責任を負いません。",
+                "target": false,
+                "paragraph_id": "p000027",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000037",
+                "section_heading": "リンク先等の個人情報の取扱い",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000039",
+                "text": "保有個人データの開示等",
+                "target": true,
+                "paragraph_id": "p000028",
+                "paragraph_role": "heading",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000039",
+                "section_heading": "保有個人データの開示等",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000040",
+                "text": "保有個人データとは、当社が開示、内容の訂正、追加又は削除、利用の停止、消去及び第三者への提供の停止を行うことのできる権限を有する個人データであり、その存否が明らかになることにより公益その他の利益が害されるものをいいます。",
+                "target": true,
+                "paragraph_id": "p000029",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000039",
+                "section_heading": "保有個人データの開示等",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000041",
+                "text": "当社は、本人から保有個人データの開示を求められた場合には、当社が定める手続きに従って開示（開示を求められた保有個人データが存在しないことを知らせることを含みます）いたします。",
+                "target": true,
+                "paragraph_id": "p000029",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "2",
+                "section_heading_id": "s000039",
+                "section_heading": "保有個人データの開示等",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000042",
+                "text": "但し、以下に定める場合はこの限りではありません。",
+                "target": true,
+                "paragraph_id": "p000029",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "3",
+                "section_heading_id": "s000039",
+                "section_heading": "保有個人データの開示等",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000043",
+                "text": "データの削除",
+                "target": true,
+                "paragraph_id": "p000030",
+                "paragraph_role": "heading",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000043",
+                "section_heading": "データの削除",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000044",
+                "text": "個人データの削除をご希望の場合は、該当のサービス内の設定機能、「お問い合わせ」よりメールでご連絡ください。",
+                "target": true,
+                "paragraph_id": "p000031",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000043",
+                "section_heading": "データの削除",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000045",
+                "text": "当社は、法的義務の遵守、紛争の解決、契約の履行など、当社の正当なビジネス上の利益のために必要に応じてお客様のデータを保持する場合があります。",
+                "target": true,
+                "paragraph_id": "p000031",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "2",
+                "section_heading_id": "s000043",
+                "section_heading": "データの削除",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000046",
+                "text": "該当のサービスを利用者が削除した状態、または当社の判断によりサービスの提供を終了してしまっている場合においては「crossfield3@gmail.com」宛に該当サービス名を明記しデータの削除希望をご連絡ください。",
+                "target": true,
+                "paragraph_id": "p000031",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "3",
+                "section_heading_id": "s000043",
+                "section_heading": "データの削除",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000047",
+                "text": "未成年者の個人情報",
+                "target": true,
+                "paragraph_id": "p000032",
+                "paragraph_role": "heading",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000047",
+                "section_heading": "未成年者の個人情報",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000048",
+                "text": "未成年者が本サービスを利用し当社に個人情報を提供するに際して、親権者その他の法定代理人の同意を得るものとし、当社は、親権者その他の法定代理人から未成年者の保有個人データについて利用の停止又は消去を請求された場合には、これに応じるものとします。",
+                "target": true,
+                "paragraph_id": "p000033",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000047",
+                "section_heading": "未成年者の個人情報",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000049",
+                "text": "退会者の情報",
+                "target": true,
+                "paragraph_id": "p000034",
+                "paragraph_role": "heading",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000049",
+                "section_heading": "退会者の情報",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000050",
+                "text": "ユーザが当社の提供する各サービスのアカウントを削除した場合、利用者情報は関連法規および当社が別に定めるところに従って適切に処理いたします。",
+                "target": true,
+                "paragraph_id": "p000035",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000049",
+                "section_heading": "退会者の情報",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000051",
+                "text": "プライバシーポリシーの更新",
+                "target": true,
+                "paragraph_id": "p000036",
+                "paragraph_role": "heading",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000051",
+                "section_heading": "プライバシーポリシーの更新",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000052",
+                "text": "本プライバシーポリシーは改定されることがあります。この場合、本サービス上で改定後のプライバシーポリシーを閲覧可能な状態にすることで、改定内容を告知いたします。",
+                "target": true,
+                "paragraph_id": "p000037",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000051",
+                "section_heading": "プライバシーポリシーの更新",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000053",
+                "text": "本ページを都度ご確認の上、最新のプライバシーポリシーをご理解いただくようお願いいたします。",
+                "target": true,
+                "paragraph_id": "p000037",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "2",
+                "section_heading_id": "s000051",
+                "section_heading": "プライバシーポリシーの更新",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000054",
+                "text": "2023年9月1日 改定",
+                "target": true,
+                "paragraph_id": "p000037",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "3",
+                "section_heading_id": "s000051",
+                "section_heading": "プライバシーポリシーの更新",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000055",
+                "text": "お問い合わせ",
+                "target": true,
+                "paragraph_id": "p000038",
+                "paragraph_role": "heading",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000055",
+                "section_heading": "お問い合わせ",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000056",
+                "text": "本プライバシーポリシーに関してご不明な点がある場合、コーポレートサイトのお問い合わせフォーム（https://crossfd.co.jp/contact/）を利用してご連絡ください。",
+                "target": true,
+                "paragraph_id": "p000039",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000055",
+                "section_heading": "お問い合わせ",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000057",
+                "text": "Copyright (C) Cross Field Inc. All Rights Reserved.",
+                "target": true,
+                "paragraph_id": "p000040",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000055",
+                "section_heading": "お問い合わせ",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              }
+            ],
+            "target_ids": [
+              "s000039",
+              "s000040",
+              "s000041",
+              "s000042",
+              "s000043",
+              "s000044",
+              "s000045",
+              "s000046",
+              "s000047",
+              "s000048",
+              "s000049",
+              "s000050",
+              "s000051",
+              "s000052",
+              "s000053",
+              "s000054",
+              "s000055",
+              "s000056",
+              "s000057"
+            ]
+          },
+          "response": {
+            "decisions": [
+              {
+                "id": "s000039",
+                "label": "none",
+                "basis": "policy_meta_or_heading",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "",
+                "evidence": ""
+              },
+              {
+                "id": "s000040",
+                "label": "none",
+                "basis": "definition_or_feature_only",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "",
+                "evidence": ""
+              },
+              {
+                "id": "s000041",
+                "label": "processing",
+                "basis": "explicit_operation",
+                "practice_scope": "operator_or_partner_practice",
+                "data_operation": "access_or_obtain",
+                "operation_evidence": "開示いたします",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000041",
+                "evidence": "開示いたします"
+              },
+              {
+                "id": "s000042",
+                "label": "none",
+                "basis": "policy_meta_or_heading",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "",
+                "evidence": ""
+              },
+              {
+                "id": "s000043",
+                "label": "none",
+                "basis": "policy_meta_or_heading",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "",
+                "evidence": ""
+              },
+              {
+                "id": "s000044",
+                "label": "none",
+                "basis": "right_or_request_only",
+                "practice_scope": "data_subject_right_or_request",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "",
+                "evidence": ""
+              },
+              {
+                "id": "s000045",
+                "label": "processing",
+                "basis": "explicit_operation",
+                "practice_scope": "operator_or_partner_practice",
+                "data_operation": "store_or_retain",
+                "operation_evidence": "お客様のデータを保持する場合があります",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000045",
+                "evidence": "お客様のデータを保持する場合があります"
+              },
+              {
+                "id": "s000046",
+                "label": "none",
+                "basis": "right_or_request_only",
+                "practice_scope": "data_subject_right_or_request",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "",
+                "evidence": ""
+              },
+              {
+                "id": "s000047",
+                "label": "none",
+                "basis": "policy_meta_or_heading",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "",
+                "evidence": ""
+              },
+              {
+                "id": "s000048",
+                "label": "processing_and_minimization",
+                "basis": "permission_before_processing",
+                "practice_scope": "operator_or_partner_practice",
+                "data_operation": "collect_or_receive",
+                "operation_evidence": "当社に個人情報を提供する",
+                "limit_dimension": "occurrence_condition",
+                "limiting_evidence": "親権者その他の法定代理人の同意を得るものとし",
+                "evidence_source_id": "s000048",
+                "evidence": "当社に個人情報を提供するに際して、親権者その他の法定代理人の同意を得るものとし"
+              },
+              {
+                "id": "s000049",
+                "label": "none",
+                "basis": "policy_meta_or_heading",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "",
+                "evidence": ""
+              },
+              {
+                "id": "s000050",
+                "label": "none",
+                "basis": "generic_assurance",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "",
+                "evidence": ""
+              },
+              {
+                "id": "s000051",
+                "label": "none",
+                "basis": "policy_meta_or_heading",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "",
+                "evidence": ""
+              },
+              {
+                "id": "s000052",
+                "label": "none",
+                "basis": "policy_meta_or_heading",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "",
+                "evidence": ""
+              },
+              {
+                "id": "s000053",
+                "label": "none",
+                "basis": "policy_meta_or_heading",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "",
+                "evidence": ""
+              },
+              {
+                "id": "s000054",
+                "label": "none",
+                "basis": "policy_meta_or_heading",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "",
+                "evidence": ""
+              },
+              {
+                "id": "s000055",
+                "label": "none",
+                "basis": "policy_meta_or_heading",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "",
+                "evidence": ""
+              },
+              {
+                "id": "s000056",
+                "label": "none",
+                "basis": "invalid_or_nonpolicy_text",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "",
+                "evidence": ""
+              },
+              {
+                "id": "s000057",
+                "label": "none",
+                "basis": "invalid_or_nonpolicy_text",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "",
+                "evidence": ""
+              }
+            ]
+          },
+          "accepted_ids": [
+            "s000039",
+            "s000040",
+            "s000042",
+            "s000043",
+            "s000044",
+            "s000045",
+            "s000046",
+            "s000047",
+            "s000048",
+            "s000049",
+            "s000050",
+            "s000051",
+            "s000052",
+            "s000053",
+            "s000054",
+            "s000055",
+            "s000056",
+            "s000057"
+          ],
+          "unresolved_ids": [
+            "s000041"
+          ],
+          "validation_errors": [
+            "ValueError: s000041: operation evidence must be in the target proposition"
+          ],
+          "usage": {
+            "prompt_tokens": 4620,
+            "completion_tokens": 3539,
+            "total_tokens": 8159
+          }
+        },
+        {
+          "attempt": 2,
+          "status": "success",
+          "input": {
+            "policy_id": "policy_06256",
+            "chunk_id": 2,
+            "document_outline": [
+              {
+                "id": "s000002",
+                "text": "プ ライバシーポリシー"
+              },
+              {
+                "id": "s000004",
+                "text": "個人情報の定義"
+              },
+              {
+                "id": "s000006",
+                "text": "取得情報と利用目的"
+              },
+              {
+                "id": "s000017",
+                "text": "Cookieの利用"
+              },
+              {
+                "id": "s000021",
+                "text": "個人データの安全管理"
+              },
+              {
+                "id": "s000025",
+                "text": "個人情報の利用目的"
+              },
+              {
+                "id": "s000027",
+                "text": "個人データの第三者提供"
+              },
+              {
+                "id": "s000029",
+                "text": "第三者が収集する個人データ"
+              },
+              {
+                "id": "s000032",
+                "text": "認証サービスから受け取る情報"
+              },
+              {
+                "id": "s000037",
+                "text": "リンク先等の個人情報の取扱い"
+              },
+              {
+                "id": "s000039",
+                "text": "保有個人データの開示等"
+              },
+              {
+                "id": "s000043",
+                "text": "データの削除"
+              },
+              {
+                "id": "s000047",
+                "text": "未成年者の個人情報"
+              },
+              {
+                "id": "s000049",
+                "text": "退会者の情報"
+              },
+              {
+                "id": "s000051",
+                "text": "プライバシーポリシーの更新"
+              },
+              {
+                "id": "s000055",
+                "text": "お問い合わせ"
+              }
+            ],
+            "anchors": [
+              {
+                "id": "s000032",
+                "text": "認証サービスから受け取る情報"
+              },
+              {
+                "id": "s000037",
+                "text": "リンク先等の個人情報の取扱い"
+              },
+              {
+                "id": "s000039",
+                "text": "保有個人データの開示等"
+              },
+              {
+                "id": "s000043",
+                "text": "データの削除"
+              },
+              {
+                "id": "s000047",
+                "text": "未成年者の個人情報"
+              },
+              {
+                "id": "s000049",
+                "text": "退会者の情報"
+              },
+              {
+                "id": "s000051",
+                "text": "プライバシーポリシーの更新"
+              },
+              {
+                "id": "s000055",
+                "text": "お問い合わせ"
+              }
+            ],
+            "sentences": [
+              {
+                "id": "s000035",
+                "text": "個人データにはお客様のお名前、電子メールアドレス、当該第三者企業と関連付けられたユーザーID、プロフィール画面、すでに当社のゲームをプレイしているお客様のフレンドリストの名前とアバターが含まれる可能性があります。",
+                "target": false,
+                "paragraph_id": "p000025",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "3",
+                "section_heading_id": "s000032",
+                "section_heading": "認証サービスから受け取る情報",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000036",
+                "text": "各SNSのプライバシーポリシーをお読みの上、各SNSデータの共有状況を把握いただくことをお勧め致します。",
+                "target": false,
+                "paragraph_id": "p000025",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "4",
+                "section_heading_id": "s000032",
+                "section_heading": "認証サービスから受け取る情報",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000037",
+                "text": "リンク先等の個人情報の取扱い",
+                "target": false,
+                "paragraph_id": "p000026",
+                "paragraph_role": "heading",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000037",
+                "section_heading": "リンク先等の個人情報の取扱い",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000038",
+                "text": "当社のサービスに関して、当社が外部のサイトへのリンクを表示する場合がありますが、当社は、本サイトからリンクを張っている当社以外の外部ウェブサイトにおける個人情報の扱いや保護状況、掲載内容に関して一切の責任を負いません。",
+                "target": false,
+                "paragraph_id": "p000027",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000037",
+                "section_heading": "リンク先等の個人情報の取扱い",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000039",
+                "text": "保有個人データの開示等",
+                "target": false,
+                "paragraph_id": "p000028",
+                "paragraph_role": "heading",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000039",
+                "section_heading": "保有個人データの開示等",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000040",
+                "text": "保有個人データとは、当社が開示、内容の訂正、追加又は削除、利用の停止、消去及び第三者への提供の停止を行うことのできる権限を有する個人データであり、その存否が明らかになることにより公益その他の利益が害されるものをいいます。",
+                "target": false,
+                "paragraph_id": "p000029",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000039",
+                "section_heading": "保有個人データの開示等",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000041",
+                "text": "当社は、本人から保有個人データの開示を求められた場合には、当社が定める手続きに従って開示（開示を求められた保有個人データが存在しないことを知らせることを含みます）いたします。",
+                "target": true,
+                "paragraph_id": "p000029",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "2",
+                "section_heading_id": "s000039",
+                "section_heading": "保有個人データの開示等",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000042",
+                "text": "但し、以下に定める場合はこの限りではありません。",
+                "target": false,
+                "paragraph_id": "p000029",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "3",
+                "section_heading_id": "s000039",
+                "section_heading": "保有個人データの開示等",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000043",
+                "text": "データの削除",
+                "target": false,
+                "paragraph_id": "p000030",
+                "paragraph_role": "heading",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000043",
+                "section_heading": "データの削除",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000044",
+                "text": "個人データの削除をご希望の場合は、該当のサービス内の設定機能、「お問い合わせ」よりメールでご連絡ください。",
+                "target": false,
+                "paragraph_id": "p000031",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000043",
+                "section_heading": "データの削除",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000045",
+                "text": "当社は、法的義務の遵守、紛争の解決、契約の履行など、当社の正当なビジネス上の利益のために必要に応じてお客様のデータを保持する場合があります。",
+                "target": false,
+                "paragraph_id": "p000031",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "2",
+                "section_heading_id": "s000043",
+                "section_heading": "データの削除",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000046",
+                "text": "該当のサービスを利用者が削除した状態、または当社の判断によりサービスの提供を終了してしまっている場合においては「crossfield3@gmail.com」宛に該当サービス名を明記しデータの削除希望をご連絡ください。",
+                "target": false,
+                "paragraph_id": "p000031",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "3",
+                "section_heading_id": "s000043",
+                "section_heading": "データの削除",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000047",
+                "text": "未成年者の個人情報",
+                "target": false,
+                "paragraph_id": "p000032",
+                "paragraph_role": "heading",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000047",
+                "section_heading": "未成年者の個人情報",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000048",
+                "text": "未成年者が本サービスを利用し当社に個人情報を提供するに際して、親権者その他の法定代理人の同意を得るものとし、当社は、親権者その他の法定代理人から未成年者の保有個人データについて利用の停止又は消去を請求された場合には、これに応じるものとします。",
+                "target": false,
+                "paragraph_id": "p000033",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000047",
+                "section_heading": "未成年者の個人情報",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000049",
+                "text": "退会者の情報",
+                "target": false,
+                "paragraph_id": "p000034",
+                "paragraph_role": "heading",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000049",
+                "section_heading": "退会者の情報",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000050",
+                "text": "ユーザが当社の提供する各サービスのアカウントを削除した場合、利用者情報は関連法規および当社が別に定めるところに従って適切に処理いたします。",
+                "target": false,
+                "paragraph_id": "p000035",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000049",
+                "section_heading": "退会者の情報",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000051",
+                "text": "プライバシーポリシーの更新",
+                "target": false,
+                "paragraph_id": "p000036",
+                "paragraph_role": "heading",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000051",
+                "section_heading": "プライバシーポリシーの更新",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000052",
+                "text": "本プライバシーポリシーは改定されることがあります。この場合、本サービス上で改定後のプライバシーポリシーを閲覧可能な状態にすることで、改定内容を告知いたします。",
+                "target": false,
+                "paragraph_id": "p000037",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000051",
+                "section_heading": "プライバシーポリシーの更新",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000053",
+                "text": "本ページを都度ご確認の上、最新のプライバシーポリシーをご理解いただくようお願いいたします。",
+                "target": false,
+                "paragraph_id": "p000037",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "2",
+                "section_heading_id": "s000051",
+                "section_heading": "プライバシーポリシーの更新",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000054",
+                "text": "2023年9月1日 改定",
+                "target": false,
+                "paragraph_id": "p000037",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "3",
+                "section_heading_id": "s000051",
+                "section_heading": "プライバシーポリシーの更新",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000055",
+                "text": "お問い合わせ",
+                "target": false,
+                "paragraph_id": "p000038",
+                "paragraph_role": "heading",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000055",
+                "section_heading": "お問い合わせ",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000056",
+                "text": "本プライバシーポリシーに関してご不明な点がある場合、コーポレートサイトのお問い合わせフォーム（https://crossfd.co.jp/contact/）を利用してご連絡ください。",
+                "target": false,
+                "paragraph_id": "p000039",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000055",
+                "section_heading": "お問い合わせ",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000057",
+                "text": "Copyright (C) Cross Field Inc. All Rights Reserved.",
+                "target": false,
+                "paragraph_id": "p000040",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000055",
+                "section_heading": "お問い合わせ",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              }
+            ],
+            "target_ids": [
+              "s000041"
+            ],
+            "repair_errors": [
+              "ValueError: s000041: operation evidence must be in the target proposition"
+            ]
+          },
+          "response": {
+            "decisions": [
+              {
+                "id": "s000041",
+                "label": "processing",
+                "basis": "explicit_operation",
+                "practice_scope": "operator_or_partner_practice",
+                "data_operation": "access_or_obtain",
+                "operation_evidence": "開示（開示を求められた保有個人データが存在しないことを知らせることを含みます）いたします",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000041",
+                "evidence": "開示（開示を求められた保有個人データが存在しないことを知らせることを含みます）いたします"
+              }
+            ]
+          },
+          "accepted_ids": [
+            "s000041"
+          ],
+          "unresolved_ids": [],
+          "validation_errors": [],
+          "usage": {
+            "prompt_tokens": 4568,
+            "completion_tokens": 552,
+            "total_tokens": 5120
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,395 @@
+=== FILE: AndroidManifest.xml ===
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    package="com.example.biometricpayment">
+
+    <uses-permission android:name="android.permission.USE_BIOMETRIC" />
+
+    <application
+        android:allowBackup="false"
+        android:icon="@mipmap/ic_launcher"
+        android:label="@string/app_name"
+        android:roundIcon="@mipmap/ic_launcher_round"
+        android:supportsRtl="true"
+        android:theme="@style/Theme.BiometricPayment"
+        android:fullBackupContent="@xml/backup_rules"
+        android:dataExtractionRules="@xml/data_extraction_rules">
+        <activity
+            android:name=".MainActivity"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+    </application>
+
+</manifest>
+
+=== FILE: res/xml/backup_rules.xml ===
+<?xml version="1.0" encoding="utf-8"?>
+<full-backup-content>
+    <exclude domain="sharedpref" path="." />
+    <exclude domain="database" path="." />
+    <exclude domain="file" path="." />
+    <exclude domain="cache" path="." />
+</full-backup-content>
+
+=== FILE: res/xml/data_extraction_rules.xml ===
+<?xml version="1.0" encoding="utf-8"?>
+<data-extraction-rules>
+    <cloud-backup>
+        <exclude domain="sharedpref" path="." />
+        <exclude domain="database" path="." />
+        <exclude domain="file" path="." />
+    </cloud-backup>
+    <device-transfer>
+        <exclude domain="sharedpref" path="." />
+        <exclude domain="database" path="." />
+        <exclude domain="file" path="." />
+    </device-transfer>
+</data-extraction-rules>
+
+=== FILE: res/values/strings.xml ===
+<resources>
+    <string name="app_name">Biometric Payment</string>
+    <string name="payment_amount">Payment Amount: $100.00</string>
+    <string name="confirm_payment">Confirm Payment</string>
+    <string name="biometric_prompt_title">Authenticate Payment</string>
+    <string name="biometric_prompt_subtitle">Confirm your payment with biometric authentication</string>
+    <string name="biometric_prompt_description">Use your fingerprint or face to authorize this payment</string>
+    <string name="biometric_prompt_negative">Cancel</string>
+    <string name="payment_success">Payment confirmed successfully!</string>
+    <string name="payment_cancelled">Payment cancelled</string>
+    <string name="biometric_error">Authentication error: %s</string>
+    <string name="biometric_failed">Authentication failed</string>
+    <string name="biometric_not_available">Biometric authentication is not available on this device</string>
+    <string name="biometric_not_enrolled">No biometric credentials enrolled. Please set up biometric authentication in device settings.</string>
+</resources>
+
+=== FILE: res/values/colors.xml ===
+<resources>
+    <color name="purple_200">#FFBB86FC</color>
+    <color name="purple_500">#FF6200EE</color>
+    <color name="purple_700">#FF3700B3</color>
+    <color name="teal_200">#FF03DAC5</color>
+    <color name="teal_700">#FF018786</color>
+    <color name="black">#FF000000</color>
+    <color name="white">#FFFFFFFF</color>
+</resources>
+
+=== FILE: res/values/themes.xml ===
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <style name="Theme.BiometricPayment" parent="Theme.MaterialComponents.DayNight.DarkActionBar">
+        <item name="colorPrimary">@color/purple_500</item>
+        <item name="colorPrimaryVariant">@color/purple_700</item>
+        <item name="colorOnPrimary">@color/white</item>
+        <item name="colorSecondary">@color/teal_200</item>
+        <item name="colorSecondaryVariant">@color/teal_700</item>
+        <item name="colorOnSecondary">@color/black</item>
+        <item name="android:statusBarColor" tools:targetApi="l">?attr/colorPrimaryVariant</item>
+    </style>
+</resources>
+
+=== FILE: res/layout/activity_main.xml ===
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:padding="16dp"
+    tools:context=".MainActivity">
+
+    <TextView
+        android:id="@+id/paymentAmountText"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="@string/payment_amount"
+        android:textSize="24sp"
+        android:textStyle="bold"
+        app:layout_constraintBottom_toTopOf="@+id/confirmPaymentButton"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintVertical_chainStyle="packed" />
+
+    <Button
+        android:id="@+id/confirmPaymentButton"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="32dp"
+        android:text="@string/confirm_payment"
+        android:textSize="18sp"
+        app:layout_constraintBottom_toTopOf="@+id/statusText"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@+id/paymentAmountText" />
+
+    <TextView
+        android:id="@+id/statusText"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="32dp"
+        android:gravity="center"
+        android:textSize="16sp"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@+id/confirmPaymentButton" />
+
+</androidx.constraintlayout.widget.ConstraintLayout>
+
+=== FILE: MainActivity.java ===
+package com.example.biometricpayment;
+
+import android.os.Bundle;
+import android.widget.Button;
+import android.widget.TextView;
+import android.widget.Toast;
+
+import androidx.annotation.NonNull;
+import androidx.appcompat.app.AppCompatActivity;
+import androidx.biometric.BiometricManager;
+import androidx.biometric.BiometricPrompt;
+import androidx.core.content.ContextCompat;
+
+import java.util.concurrent.Executor;
+
+public class MainActivity extends AppCompatActivity {
+
+    private BiometricPrompt biometricPrompt;
+    private BiometricPrompt.PromptInfo promptInfo;
+    private TextView statusText;
+    private PaymentManager paymentManager;
+
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        setContentView(R.layout.activity_main);
+
+        statusText = findViewById(R.id.statusText);
+        Button confirmPaymentButton = findViewById(R.id.confirmPaymentButton);
+
+        paymentManager = new PaymentManager(this);
+
+        setupBiometricAuthentication();
+
+        confirmPaymentButton.setOnClickListener(v -> {
+            if (checkBiometricAvailability()) {
+                authenticatePayment();
+            }
+        });
+    }
+
+    private void setupBiometricAuthentication() {
+        Executor executor = ContextCompat.getMainExecutor(this);
+
+        biometricPrompt = new BiometricPrompt(this, executor,
+                new BiometricPrompt.AuthenticationCallback() {
+                    @Override
+                    public void onAuthenticationError(int errorCode, @NonNull CharSequence errString) {
+                        super.onAuthenticationError(errorCode, errString);
+                        if (errorCode == BiometricPrompt.ERROR_USER_CANCELED ||
+                                errorCode == BiometricPrompt.ERROR_NEGATIVE_BUTTON) {
+                            updateStatus(getString(R.string.payment_cancelled));
+                        } else {
+                            updateStatus(getString(R.string.biometric_error, errString));
+                        }
+                    }
+
+                    @Override
+                    public void onAuthenticationSucceeded(@NonNull BiometricPrompt.AuthenticationResult result) {
+                        super.onAuthenticationSucceeded(result);
+                        processPayment();
+                    }
+
+                    @Override
+                    public void onAuthenticationFailed() {
+                        super.onAuthenticationFailed();
+                        updateStatus(getString(R.string.biometric_failed));
+                    }
+                });
+
+        promptInfo = new BiometricPrompt.PromptInfo.Builder()
+                .setTitle(getString(R.string.biometric_prompt_title))
+                .setSubtitle(getString(R.string.biometric_prompt_subtitle))
+                .setDescription(getString(R.string.biometric_prompt_description))
+                .setNegativeButtonText(getString(R.string.biometric_prompt_negative))
+                .setConfirmationRequired(true)
+                .build();
+    }
+
+    private boolean checkBiometricAvailability() {
+        BiometricManager biometricManager = BiometricManager.from(this);
+        int canAuthenticate = biometricManager.canAuthenticate(
+                BiometricManager.Authenticators.BIOMETRIC_STRONG);
+
+        switch (canAuthenticate) {
+            case BiometricManager.BIOMETRIC_SUCCESS:
+                return true;
+            case BiometricManager.BIOMETRIC_ERROR_NO_HARDWARE:
+            case BiometricManager.BIOMETRIC_ERROR_HW_UNAVAILABLE:
+                updateStatus(getString(R.string.biometric_not_available));
+                Toast.makeText(this, R.string.biometric_not_available, Toast.LENGTH_LONG).show();
+                return false;
+            case BiometricManager.BIOMETRIC_ERROR_NONE_ENROLLED:
+                updateStatus(getString(R.string.biometric_not_enrolled));
+                Toast.makeText(this, R.string.biometric_not_enrolled, Toast.LENGTH_LONG).show();
+                return false;
+            default:
+                return false;
+        }
+    }
+
+    private void authenticatePayment() {
+        statusText.setText("");
+        biometricPrompt.authenticate(promptInfo);
+    }
+
+    private void processPayment() {
+        boolean success = paymentManager.processPayment(100.00);
+        if (success) {
+            updateStatus(getString(R.string.payment_success));
+            Toast.makeText(this, R.string.payment_success, Toast.LENGTH_SHORT).show();
+        }
+    }
+
+    private void updateStatus(String message) {
+        statusText.setText(message);
+    }
+
+    @Override
+    protected void onPause() {
+        super.onPause();
+        if (biometricPrompt != null) {
+            biometricPrompt.cancelAuthentication();
+        }
+    }
+
+    @Override
+    protected void onDestroy() {
+        super.onDestroy();
+        if (paymentManager != null) {
+            paymentManager.cleanup();
+        }
+    }
+}
+
+=== FILE: PaymentManager.java ===
+package com.example.biometricpayment;
+
+import android.content.Context;
+import android.content.SharedPreferences;
+import android.util.Log;
+
+public class PaymentManager {
+
+    private static final String TAG = "PaymentManager";
+    private static final String PREFS_NAME = "payment_prefs";
+    private static final String KEY_LAST_PAYMENT_TIME = "last_payment_time";
+    private static final long SESSION_TIMEOUT_MS = 300000; // 5 minutes
+
+    private final Context context;
+    private final SharedPreferences preferences;
+
+    public PaymentManager(Context context) {
+        this.context = context;
+        this.preferences = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE);
+        cleanupExpiredSessions();
+    }
+
+    public boolean processPayment(double amount) {
+        if (BuildConfig.DEBUG) {
+            Log.d(TAG, "Processing payment");
+        }
+
+        long currentTime = System.currentTimeMillis();
+        preferences.edit()
+                .putLong(KEY_LAST_PAYMENT_TIME, currentTime)
+                .apply();
+
+        return true;
+    }
+
+    private void cleanupExpiredSessions() {
+        long lastPaymentTime = preferences.getLong(KEY_LAST_PAYMENT_TIME, 0);
+        long currentTime = System.currentTimeMillis();
+
+        if (lastPaymentTime > 0 && (currentTime - lastPaymentTime) > SESSION_TIMEOUT_MS) {
+            preferences.edit().clear().apply();
+            if (BuildConfig.DEBUG) {
+                Log.d(TAG, "Expired session data cleaned up");
+            }
+        }
+    }
+
+    public void cleanup() {
+        preferences.edit().clear().apply();
+        if (BuildConfig.DEBUG) {
+            Log.d(TAG, "Payment manager cleanup completed");
+        }
+    }
+}
+
+=== FILE: build.gradle (Module: app) ===
+plugins {
+    id 'com.android.application'
+}
+
+android {
+    compileSdk 33
+
+    defaultConfig {
+        applicationId "com.example.biometricpayment"
+        minSdk 23
+        targetSdk 33
+        versionCode 1
+        versionName "1.0"
+
+        testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled true
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+            buildConfigField "boolean", "DEBUG", "false"
+        }
+        debug {
+            buildConfigField "boolean", "DEBUG", "true"
+        }
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_1_8
+        targetCompatibility JavaVersion.VERSION_1_8
+    }
+}
+
+dependencies {
+    implementation 'androidx.appcompat:appcompat:1.6.1'
+    implementation 'com.google.android.material:material:1.9.0'
+    implementation 'androidx.constraintlayout:constraintlayout:2.1.4'
+    implementation 'androidx.biometric:biometric:1.1.0'
+    
+    testImplementation 'junit:junit:4.13.2'
+    androidTestImplementation 'androidx.test.ext:junit:1.1.5'
+    androidTestImplementation 'androidx.test.espresso:espresso-core:3.5.1'
+}
+
+=== FILE: proguard-rules.pro ===
+# Add project specific ProGuard rules here.
+-keepattributes *Annotation*
+-keepattributes SourceFile,LineNumberTable
+-keep public class * extends java.lang.Exception
+
+# Remove logging in release builds
+-assumenosideeffects class android.util.Log {
+    public static *** d(...);
+    public static *** v(...);
+    public static *** i(...);
+    public static *** w(...);
+    public static *** e(...);
+}
+
+===

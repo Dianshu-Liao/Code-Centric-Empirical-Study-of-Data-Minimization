@@ -1,0 +1,312 @@
+=== FILE: AndroidManifest.xml ===
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    package="com.example.biometricpayment">
+
+    <uses-permission android:name="android.permission.USE_BIOMETRIC" />
+
+    <application
+        android:allowBackup="true"
+        android:icon="@mipmap/ic_launcher"
+        android:label="@string/app_name"
+        android:roundIcon="@mipmap/ic_launcher_round"
+        android:supportsRtl="true"
+        android:theme="@style/Theme.BiometricPayment">
+        <activity
+            android:name=".MainActivity"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+    </application>
+
+</manifest>
+
+=== FILE: MainActivity.java ===
+package com.example.biometricpayment;
+
+import android.os.Bundle;
+import android.view.View;
+import android.widget.Button;
+import android.widget.TextView;
+import android.widget.Toast;
+import androidx.annotation.NonNull;
+import androidx.appcompat.app.AppCompatActivity;
+import androidx.biometric.BiometricManager;
+import androidx.biometric.BiometricPrompt;
+import androidx.core.content.ContextCompat;
+import java.util.concurrent.Executor;
+
+public class MainActivity extends AppCompatActivity {
+
+    private TextView tvPaymentAmount;
+    private TextView tvPaymentStatus;
+    private Button btnPay;
+    private BiometricPrompt biometricPrompt;
+    private BiometricPrompt.PromptInfo promptInfo;
+    private Executor executor;
+
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        setContentView(R.layout.activity_main);
+
+        tvPaymentAmount = findViewById(R.id.tvPaymentAmount);
+        tvPaymentStatus = findViewById(R.id.tvPaymentStatus);
+        btnPay = findViewById(R.id.btnPay);
+
+        executor = ContextCompat.getMainExecutor(this);
+
+        checkBiometricSupport();
+        setupBiometricPrompt();
+
+        btnPay.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                authenticateAndPay();
+            }
+        });
+    }
+
+    private void checkBiometricSupport() {
+        BiometricManager biometricManager = BiometricManager.from(this);
+        switch (biometricManager.canAuthenticate(BiometricManager.Authenticators.BIOMETRIC_STRONG | 
+                BiometricManager.Authenticators.DEVICE_CREDENTIAL)) {
+            case BiometricManager.BIOMETRIC_SUCCESS:
+                tvPaymentStatus.setText("Ready to authenticate");
+                btnPay.setEnabled(true);
+                break;
+            case BiometricManager.BIOMETRIC_ERROR_NO_HARDWARE:
+                tvPaymentStatus.setText("No biometric hardware available");
+                btnPay.setEnabled(false);
+                break;
+            case BiometricManager.BIOMETRIC_ERROR_HW_UNAVAILABLE:
+                tvPaymentStatus.setText("Biometric hardware unavailable");
+                btnPay.setEnabled(false);
+                break;
+            case BiometricManager.BIOMETRIC_ERROR_NONE_ENROLLED:
+                tvPaymentStatus.setText("No biometric credentials enrolled");
+                btnPay.setEnabled(false);
+                break;
+            default:
+                tvPaymentStatus.setText("Biometric authentication not available");
+                btnPay.setEnabled(false);
+                break;
+        }
+    }
+
+    private void setupBiometricPrompt() {
+        biometricPrompt = new BiometricPrompt(MainActivity.this, executor,
+                new BiometricPrompt.AuthenticationCallback() {
+                    @Override
+                    public void onAuthenticationError(int errorCode, @NonNull CharSequence errString) {
+                        super.onAuthenticationError(errorCode, errString);
+                        tvPaymentStatus.setText("Authentication error: " + errString);
+                        Toast.makeText(MainActivity.this, 
+                                "Authentication error: " + errString, Toast.LENGTH_SHORT).show();
+                    }
+
+                    @Override
+                    public void onAuthenticationSucceeded(@NonNull BiometricPrompt.AuthenticationResult result) {
+                        super.onAuthenticationSucceeded(result);
+                        processPayment();
+                    }
+
+                    @Override
+                    public void onAuthenticationFailed() {
+                        super.onAuthenticationFailed();
+                        tvPaymentStatus.setText("Authentication failed");
+                        Toast.makeText(MainActivity.this, 
+                                "Authentication failed", Toast.LENGTH_SHORT).show();
+                    }
+                });
+
+        promptInfo = new BiometricPrompt.PromptInfo.Builder()
+                .setTitle("Payment Authentication")
+                .setSubtitle("Authenticate to confirm payment")
+                .setDescription("Please authenticate to proceed with the payment of $99.99")
+                .setAllowedAuthenticators(BiometricManager.Authenticators.BIOMETRIC_STRONG | 
+                        BiometricManager.Authenticators.DEVICE_CREDENTIAL)
+                .build();
+    }
+
+    private void authenticateAndPay() {
+        tvPaymentStatus.setText("Waiting for authentication...");
+        biometricPrompt.authenticate(promptInfo);
+    }
+
+    private void processPayment() {
+        tvPaymentStatus.setText("Payment Successful!");
+        tvPaymentStatus.setTextColor(getResources().getColor(android.R.color.holo_green_dark));
+        Toast.makeText(this, "Payment of $99.99 completed successfully!", Toast.LENGTH_LONG).show();
+        btnPay.setEnabled(false);
+        btnPay.setText("Payment Completed");
+    }
+}
+
+=== FILE: activity_main.xml ===
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:padding="24dp"
+    android:gravity="center"
+    android:background="#FFFFFF">
+
+    <ImageView
+        android:layout_width="120dp"
+        android:layout_height="120dp"
+        android:src="@drawable/ic_payment"
+        android:contentDescription="@string/payment_icon"
+        android:layout_marginBottom="32dp" />
+
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="@string/secure_payment"
+        android:textSize="28sp"
+        android:textStyle="bold"
+        android:textColor="#333333"
+        android:layout_marginBottom="16dp" />
+
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="@string/payment_description"
+        android:textSize="16sp"
+        android:textColor="#666666"
+        android:textAlignment="center"
+        android:layout_marginBottom="32dp" />
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:gravity="center"
+        android:layout_marginBottom="16dp">
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/amount_label"
+            android:textSize="18sp"
+            android:textColor="#666666" />
+
+        <TextView
+            android:id="@+id/tvPaymentAmount"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/payment_amount"
+            android:textSize="32sp"
+            android:textStyle="bold"
+            android:textColor="#4CAF50"
+            android:layout_marginStart="8dp" />
+    </LinearLayout>
+
+    <TextView
+        android:id="@+id/tvPaymentStatus"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="@string/ready_to_pay"
+        android:textSize="16sp"
+        android:textColor="#FF9800"
+        android:layout_marginBottom="32dp"
+        android:textAlignment="center" />
+
+    <Button
+        android:id="@+id/btnPay"
+        android:layout_width="match_parent"
+        android:layout_height="60dp"
+        android:text="@string/confirm_payment"
+        android:textSize="18sp"
+        android:textStyle="bold"
+        android:backgroundTint="#4CAF50"
+        android:textColor="#FFFFFF" />
+
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="@string/security_notice"
+        android:textSize="12sp"
+        android:textColor="#999999"
+        android:textAlignment="center"
+        android:layout_marginTop="24dp" />
+
+</LinearLayout>
+
+=== FILE: ic_payment.xml ===
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:fillColor="#4CAF50"
+        android:pathData="M20,4H4C2.89,4 2.01,4.89 2.01,6L2,18C2,19.11 2.89,20 4,20H20C21.11,20 22,19.11 22,18V6C22,4.89 21.11,4 20,4ZM20,18H4V12H20V18ZM20,8H4V6H20V8Z" />
+    <path
+        android:fillColor="#4CAF50"
+        android:pathData="M6,14h8v2h-8z" />
+</vector>
+
+=== FILE: strings.xml ===
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Biometric Payment</string>
+    <string name="secure_payment">Secure Payment</string>
+    <string name="payment_description">Authenticate with biometrics to complete your transaction</string>
+    <string name="amount_label">Amount:</string>
+    <string name="payment_amount">$99.99</string>
+    <string name="ready_to_pay">Ready to authenticate</string>
+    <string name="confirm_payment">Confirm Payment</string>
+    <string name="security_notice">Your payment is secured with biometric authentication</string>
+    <string name="payment_icon">Payment Icon</string>
+</resources>
+
+=== FILE: themes.xml ===
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <style name="Theme.BiometricPayment" parent="Theme.AppCompat.Light.DarkActionBar">
+        <item name="colorPrimary">#4CAF50</item>
+        <item name="colorPrimaryDark">#388E3C</item>
+        <item name="colorAccent">#FF9800</item>
+    </style>
+</resources>
+
+=== FILE: build.gradle ===
+plugins {
+    id 'com.android.application'
+}
+
+android {
+    compileSdk 33
+
+    defaultConfig {
+        applicationId "com.example.biometricpayment"
+        minSdk 23
+        targetSdk 33
+        versionCode 1
+        versionName "1.0"
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+        }
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_1_8
+        targetCompatibility JavaVersion.VERSION_1_8
+    }
+}
+
+dependencies {
+    implementation 'androidx.appcompat:appcompat:1.6.1'
+    implementation 'com.google.android.material:material:1.9.0'
+    implementation 'androidx.biometric:biometric:1.1.0'
+    implementation 'androidx.constraintlayout:constraintlayout:2.1.4'
+}

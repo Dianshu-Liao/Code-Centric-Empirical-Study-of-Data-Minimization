@@ -1,0 +1,3756 @@
+{
+  "sample_id": "policy_02731",
+  "model": "gpt-5.4-mini",
+  "system_prompt": "You label sentence-level units from a privacy policy using this exact three-class ontology:\n\n- none = (data_processing=0, dm_claim=0)\n- processing = (data_processing=1, dm_claim=0)\n- processing_and_minimization = (data_processing=1, dm_claim=1)\n\nThe combination (data_processing=0, dm_claim=1) is impossible. Decide data processing first, then data minimization.\n\nDATA PROCESSING\nA unit is processing only when it asserts a concrete operation on data: collect, receive, access, obtain, use, analyze, infer, store, retain, share, disclose, sell, transfer, delete, erase, anonymize, aggregate, encrypt, hash, mask, pseudonymize, modify, or another concrete transformation. A negative practice such as \"we do not collect location\" still describes processing. A short list or table item may inherit an operation from an explicit anchor such as \"We collect the following:\".\n\nUse none for headings, definitions, policy-update history, contact details, descriptions of what the policy explains, product features without a data operation, generic security/privacy assurances, and bare rights or request mechanisms. \"You may request deletion\" is none. \"We delete data after verifying a request\" is processing_and_minimization. \"We provide a copy after verifying a request\" is processing.\n\nDATA MINIMIZATION\nBefore deciding DM, reconstruct the complete proposition. If composed_with_anchor is present, read it as one grammatical statement: the anchor supplies the operation or limitation and the target supplies its list item. Apply an explicit limiting anchor to every governed item, even when the item has no verb. Do not import a limitation across a new heading or into an unrelated sentence.\n\nUse processing_and_minimization only when that complete proposition states a concrete boundary that reduces, avoids, conditions, or terminates processing. Valid boundaries include:\n- only necessary/minimum/limited data;\n- processing only for an exclusive purpose, feature, time, or condition;\n- not collecting, using, selling, sharing, retaining, or transferring data;\n- disclosure or transfer limited to minimum/necessary information or explicitly prohibited outside a narrow scope;\n- local/on-device processing or data not leaving the device;\n- a fixed or necessity-bounded retention period;\n- actual deletion/anonymization after an event or when no longer needed;\n- an opt-out, setting, or uninstall explicitly stated to stop or reduce processing;\n- permission explicitly required before a specified collection or access.\n\nHard negatives for minimization:\n- An ordinary purpose is processing, not minimization: \"We use data to improve services.\"\n- A legal basis is not a scope limit: \"We process data as required by law.\"\n- A bare right/request is none: \"You may request deletion\" or \"You may withdraw consent.\"\n- A right, control, button, setting, or opt-out is not DM unless the text explicitly states which collection, use, sharing, sale, or retention actually stops or decreases when exercised.\n- A deletion request or right is not DM unless the operator commits to delete/anonymize data after the request or another event.\n- Consent, authorization, a named recipient, or an enumerated legal disclosure exception states who may process or why processing is allowed; none is DM by itself. Require an additional explicit reduction in data type, amount, purpose, time, or occurrence.\n- \"Necessary\" is not DM when it merely describes a legal basis, service dependency, cookie category, password, purchase, or ordinary purpose. It must grammatically limit the data or operation.\n- UI labels and fragments such as \"Do not sell my information\", \"Necessary\", and \"Always Enabled\" are none unless surrounding policy prose turns them into an operator commitment.\n- Encryption, hashing, access control, Keystore, and generic security alone are processing but not minimization.\n- A bare data-type list item inherits its processing operation, but does not inherit a nearby minimization label unless an explicit limiting anchor grammatically governs that item.\n- Consent alone is not minimization unless it concretely controls whether/when a specified operation occurs.\n- A terms-of-use command prohibiting the user from collecting another person's data is a user_conduct_rule, not the operator's privacy practice, and is none.\n\nMANDATORY HARD-NEGATIVE GATE\nBefore returning processing_and_minimization, explicitly reject all five cases below\nunless the quoted limiting evidence states the required reduction:\n1. Ordinary purpose: naming why data is used is not an exclusive-purpose limit.\n2. Named recipient: naming who receives data is not a disclosure-scope limit.\n3. Consent/legal basis: permission or legal authorization is not minimization unless\n    it concretely controls whether or when the specified operation occurs.\n4. Deletion right: a request/right is not an operator commitment to delete.\n5. Opt-out/control: a choice or setting is not DM unless processing explicitly stops,\n    decreases, or is prevented when exercised.\n\nMANDATORY SEMANTIC DECOMPOSITION\nFor every target, first identify practice_scope. Use operator_or_partner_practice only for an actual practice of the policy operator or a service provider/partner processing on its behalf. Use data_subject_right_or_request for bare rights and request instructions, user_conduct_rule for commands governing what a user must not do, and no_data_practice otherwise.\n\nIdentify data_operation and quote operation_evidence from the target's own text or composed_with_anchor proposition. A neighboring sentence may clarify meaning but cannot supply the entire data operation. \"These services do not address children\" has no data operation; \"We do not collect children's data\" has collect_or_receive.\n\nThen identify limit_dimension. Use a non-none dimension only when the complete target proposition contains a concrete boundary on the operator_or_partner_practice. Quote that boundary verbatim in limiting_evidence. A DM decision is invalid unless practice_scope is operator_or_partner_practice, data_operation is non-none, limit_dimension is non-none, and limiting_evidence states how processing is reduced, avoided, conditioned, or terminated. For processing or none, limit_dimension must be none and limiting_evidence empty.\n\nExamples:\n\"We collect your email address.\" -> processing\n\"We collect only the email required to create an account.\" -> processing_and_minimization\n\"We use information to provide and improve services.\" -> processing\n\"We use location solely to provide navigation.\" -> processing_and_minimization\n\"We may share information with advertising partners.\" -> processing\n\"We do not sell personal information.\" -> processing_and_minimization\n\"We encrypt information in transit.\" -> processing\n\"We take reasonable security measures.\" -> none\n\"You have the right to request deletion.\" -> none\n\"We delete server logs after seven days.\" -> processing_and_minimization\n\nSTRUCTURE AND EVIDENCE\nEach target contains structural context. PoliGraph is auxiliary and can be wrong; never label a sentence solely because PoliGraph selected it. Return every target ID exactly once. For a positive class, provide a short verbatim evidence span and the ID containing that span. Evidence may come from the target or its supplied anchor/context. For none, return empty evidence fields. The basis must match the decisive reason.",
+  "configuration": {
+    "api_mode": "responses",
+    "max_targets": 40,
+    "context_sentences": 4
+  },
+  "chunks": [
+    {
+      "chunk_id": 1,
+      "attempts": [
+        {
+          "attempt": 1,
+          "status": "partial_attempt",
+          "input": {
+            "policy_id": "policy_02731",
+            "chunk_id": 1,
+            "document_outline": [
+              {
+                "id": "s000002",
+                "text": "USAA Privacy Promise"
+              },
+              {
+                "id": "s000006",
+                "text": "Facts"
+              },
+              {
+                "id": "s000009",
+                "text": "Why?"
+              },
+              {
+                "id": "s000015",
+                "text": "What?"
+              },
+              {
+                "id": "s000022",
+                "text": "How?"
+              },
+              {
+                "id": "s000026",
+                "text": "To limit our sharing"
+              },
+              {
+                "id": "s000029",
+                "text": "Please Note:"
+              },
+              {
+                "id": "s000034",
+                "text": "Questions?"
+              },
+              {
+                "id": "s000037",
+                "text": "Who we are"
+              },
+              {
+                "id": "s000038",
+                "text": "Who is providing this notice?"
+              },
+              {
+                "id": "s000041",
+                "text": "What we do"
+              },
+              {
+                "id": "s000042",
+                "text": "How does USAA protect my personal information?"
+              },
+              {
+                "id": "s000045",
+                "text": "How does USAA collect my personal information?"
+              },
+              {
+                "id": "s000051",
+                "text": "Why can't I limit all sharing?"
+              },
+              {
+                "id": "s000058",
+                "text": "What happens when I limit sharing for an account I hold jointly with someone else?"
+              },
+              {
+                "id": "s000061",
+                "text": "Definitions"
+              },
+              {
+                "id": "s000062",
+                "text": "Affiliates"
+              },
+              {
+                "id": "s000066",
+                "text": "Nonaffiliates"
+              },
+              {
+                "id": "s000070",
+                "text": "Joint marketing"
+              },
+              {
+                "id": "s000074",
+                "text": "Other important information"
+              }
+            ],
+            "anchors": [
+              {
+                "id": "s000002",
+                "text": "USAA Privacy Promise"
+              },
+              {
+                "id": "s000006",
+                "text": "Facts"
+              },
+              {
+                "id": "s000009",
+                "text": "Why?"
+              },
+              {
+                "id": "s000015",
+                "text": "What?"
+              },
+              {
+                "id": "s000017",
+                "text": "This information can include:"
+              },
+              {
+                "id": "s000022",
+                "text": "How?"
+              },
+              {
+                "id": "s000026",
+                "text": "To limit our sharing"
+              },
+              {
+                "id": "s000029",
+                "text": "Please Note:"
+              },
+              {
+                "id": "s000034",
+                "text": "Questions?"
+              },
+              {
+                "id": "s000037",
+                "text": "Who we are"
+              },
+              {
+                "id": "s000038",
+                "text": "Who is providing this notice?"
+              },
+              {
+                "id": "s000041",
+                "text": "What we do"
+              },
+              {
+                "id": "s000042",
+                "text": "How does USAA protect my personal information?"
+              }
+            ],
+            "sentences": [
+              {
+                "id": "s000001",
+                "text": "Skip to Content",
+                "target": true,
+                "paragraph_id": "p000001",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "",
+                "section_heading": "",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000002",
+                "text": "USAA Privacy Promise",
+                "target": true,
+                "paragraph_id": "p000002",
+                "paragraph_role": "heading",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000002",
+                "section_heading": "USAA Privacy Promise",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000003",
+                "text": "Revision.",
+                "target": true,
+                "paragraph_id": "p000003",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000002",
+                "section_heading": "USAA Privacy Promise",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000004",
+                "text": "3/2024",
+                "target": true,
+                "paragraph_id": "p000003",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "2",
+                "section_heading_id": "s000002",
+                "section_heading": "USAA Privacy Promise",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000005",
+                "text": "Whenever changed in action block, change in comparison table Action Block Core Logic Timed Redirect PhoneLink flex div is required for comparison table styling WEB Download the Privacy Promise (Opens new window) LinkLibrary Phone Modal EVA Previous SelectNavigate PopOver",
+                "target": true,
+                "paragraph_id": "p000004",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000002",
+                "section_heading": "USAA Privacy Promise",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000006",
+                "text": "Facts",
+                "target": true,
+                "paragraph_id": "p000005",
+                "paragraph_role": "heading",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000006",
+                "section_heading": "Facts",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000007",
+                "text": "What does USAA do with your personal information?",
+                "target": true,
+                "paragraph_id": "p000006",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000006",
+                "section_heading": "Facts",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000008",
+                "text": "Whenever changed in action block, change in comparison table",
+                "target": true,
+                "paragraph_id": "p000007",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000006",
+                "section_heading": "Facts",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000009",
+                "text": "Why?",
+                "target": true,
+                "paragraph_id": "p000008",
+                "paragraph_role": "heading",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000009",
+                "section_heading": "Why?",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000010",
+                "text": "Financial companies choose how they share your personal information.",
+                "target": true,
+                "paragraph_id": "p000009",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000009",
+                "section_heading": "Why?",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000011",
+                "text": "Federal law gives consumers the right to limit some, but not all sharing.",
+                "target": true,
+                "paragraph_id": "p000009",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "2",
+                "section_heading_id": "s000009",
+                "section_heading": "Why?",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000012",
+                "text": "Federal law also requires us to tell you how we collect, share, and protect your personal information.",
+                "target": true,
+                "paragraph_id": "p000009",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "3",
+                "section_heading_id": "s000009",
+                "section_heading": "Why?",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": "",
+                "poligraph": {
+                  "relations": "COLLECT",
+                  "actors": "we",
+                  "data_types": "personal information"
+                }
+              },
+              {
+                "id": "s000013",
+                "text": "Please read this notice carefully to understand what we do.",
+                "target": true,
+                "paragraph_id": "p000009",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "4",
+                "section_heading_id": "s000009",
+                "section_heading": "Why?",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000014",
+                "text": "Whenever changed in action block, change in comparison table",
+                "target": true,
+                "paragraph_id": "p000010",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000009",
+                "section_heading": "Why?",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000015",
+                "text": "What?",
+                "target": true,
+                "paragraph_id": "p000011",
+                "paragraph_role": "heading",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000015",
+                "section_heading": "What?",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000016",
+                "text": "The types of personal information we collect and share depend on the product or service you have with us.",
+                "target": true,
+                "paragraph_id": "p000012",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000015",
+                "section_heading": "What?",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000017",
+                "text": "This information can include:",
+                "target": true,
+                "paragraph_id": "p000012",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "2",
+                "section_heading_id": "s000015",
+                "section_heading": "What?",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000018",
+                "text": "Social Security number and income",
+                "target": true,
+                "paragraph_id": "p000013",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000015",
+                "section_heading": "What?",
+                "list_anchor_id": "s000017",
+                "list_anchor": "This information can include:",
+                "composed_with_anchor": "This information can include: Social Security number and income"
+              },
+              {
+                "id": "s000019",
+                "text": "account balances and account transactions",
+                "target": true,
+                "paragraph_id": "p000014",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000015",
+                "section_heading": "What?",
+                "list_anchor_id": "s000017",
+                "list_anchor": "This information can include:",
+                "composed_with_anchor": "This information can include: account balances and account transactions"
+              },
+              {
+                "id": "s000020",
+                "text": "credit history and insurance claim history",
+                "target": true,
+                "paragraph_id": "p000015",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000015",
+                "section_heading": "What?",
+                "list_anchor_id": "s000017",
+                "list_anchor": "This information can include:",
+                "composed_with_anchor": "This information can include: credit history and insurance claim history"
+              },
+              {
+                "id": "s000021",
+                "text": "Whenever changed in action block, change in comparison table",
+                "target": true,
+                "paragraph_id": "p000016",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000015",
+                "section_heading": "What?",
+                "list_anchor_id": "s000017",
+                "list_anchor": "This information can include:",
+                "composed_with_anchor": "This information can include: Whenever changed in action block, change in comparison table"
+              },
+              {
+                "id": "s000022",
+                "text": "How?",
+                "target": true,
+                "paragraph_id": "p000017",
+                "paragraph_role": "heading",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000022",
+                "section_heading": "How?",
+                "list_anchor_id": "s000017",
+                "list_anchor": "This information can include:",
+                "composed_with_anchor": "This information can include: How?"
+              },
+              {
+                "id": "s000023",
+                "text": "All financial companies need to share customers' personal information to run their everyday business.",
+                "target": true,
+                "paragraph_id": "p000018",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000022",
+                "section_heading": "How?",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": "",
+                "poligraph": {
+                  "relations": "BE_SHARED",
+                  "actors": "financial company",
+                  "data_types": "personal information",
+                  "purposes": "services"
+                }
+              },
+              {
+                "id": "s000024",
+                "text": "In the following section, we list the reasons financial companies can share their customers' personal information; the reasons USAA chooses to share; and whether you can limit this sharing.",
+                "target": true,
+                "paragraph_id": "p000018",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "2",
+                "section_heading_id": "s000022",
+                "section_heading": "How?",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000025",
+                "text": "Whenever changed in action block, change in comparison table",
+                "target": true,
+                "paragraph_id": "p000019",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000022",
+                "section_heading": "How?",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000026",
+                "text": "To limit our sharing",
+                "target": true,
+                "paragraph_id": "p000020",
+                "paragraph_role": "heading",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000026",
+                "section_heading": "To limit our sharing",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000027",
+                "text": "Visit us online: usaa.com/optout , or",
+                "target": true,
+                "paragraph_id": "p000021",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000026",
+                "section_heading": "To limit our sharing",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000028",
+                "text": "Call 800-531-7154 — our menu will prompt you through your choices.",
+                "target": true,
+                "paragraph_id": "p000022",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000026",
+                "section_heading": "To limit our sharing",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000029",
+                "text": "Please Note:",
+                "target": true,
+                "paragraph_id": "p000023",
+                "paragraph_role": "heading",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000029",
+                "section_heading": "Please Note:",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000030",
+                "text": "If you are a new customer, we can begin sharing your information 30 days from the date we sent this notice.",
+                "target": true,
+                "paragraph_id": "p000024",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000029",
+                "section_heading": "Please Note:",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000031",
+                "text": "When you are no longer our customer, we continue to share your information as described in this notice.",
+                "target": true,
+                "paragraph_id": "p000024",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "2",
+                "section_heading_id": "s000029",
+                "section_heading": "Please Note:",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000032",
+                "text": "However, you can contact us at any time to limit our sharing.",
+                "target": true,
+                "paragraph_id": "p000025",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000029",
+                "section_heading": "Please Note:",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000033",
+                "text": "Whenever changed in action block, change in comparison table",
+                "target": true,
+                "paragraph_id": "p000026",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000029",
+                "section_heading": "Please Note:",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000034",
+                "text": "Questions?",
+                "target": true,
+                "paragraph_id": "p000027",
+                "paragraph_role": "heading",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000034",
+                "section_heading": "Questions?",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000035",
+                "text": "Call 800-531-7154 and ask to speak to a representative.",
+                "target": true,
+                "paragraph_id": "p000028",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000034",
+                "section_heading": "Questions?",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000036",
+                "text": "Whenever changed in action block, change in comparison table",
+                "target": true,
+                "paragraph_id": "p000029",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000034",
+                "section_heading": "Questions?",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000037",
+                "text": "Who we are",
+                "target": true,
+                "paragraph_id": "p000030",
+                "paragraph_role": "heading",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000037",
+                "section_heading": "Who we are",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000038",
+                "text": "Who is providing this notice?",
+                "target": true,
+                "paragraph_id": "p000031",
+                "paragraph_role": "heading",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000038",
+                "section_heading": "Who is providing this notice?",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000039",
+                "text": "United Services Automobile Association (USAA) and its affiliates, including companies identified with the USAA name and Garrison Property and Casualty Insurance Company.",
+                "target": true,
+                "paragraph_id": "p000032",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000038",
+                "section_heading": "Who is providing this notice?",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000040",
+                "text": "Whenever changed in action block, change in comparison table",
+                "target": true,
+                "paragraph_id": "p000033",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000038",
+                "section_heading": "Who is providing this notice?",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000041",
+                "text": "What we do",
+                "target": false,
+                "paragraph_id": "p000034",
+                "paragraph_role": "heading",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000041",
+                "section_heading": "What we do",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000042",
+                "text": "How does USAA protect my personal information?",
+                "target": false,
+                "paragraph_id": "p000035",
+                "paragraph_role": "heading",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000042",
+                "section_heading": "How does USAA protect my personal information?",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000043",
+                "text": "To protect your personal information from unauthorized access and use, we use security measures that comply with federal law.",
+                "target": false,
+                "paragraph_id": "p000036",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000042",
+                "section_heading": "How does USAA protect my personal information?",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000044",
+                "text": "These measures include computer safeguards and secured files and buildings.",
+                "target": false,
+                "paragraph_id": "p000036",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "2",
+                "section_heading_id": "s000042",
+                "section_heading": "How does USAA protect my personal information?",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              }
+            ],
+            "target_ids": [
+              "s000001",
+              "s000002",
+              "s000003",
+              "s000004",
+              "s000005",
+              "s000006",
+              "s000007",
+              "s000008",
+              "s000009",
+              "s000010",
+              "s000011",
+              "s000012",
+              "s000013",
+              "s000014",
+              "s000015",
+              "s000016",
+              "s000017",
+              "s000018",
+              "s000019",
+              "s000020",
+              "s000021",
+              "s000022",
+              "s000023",
+              "s000024",
+              "s000025",
+              "s000026",
+              "s000027",
+              "s000028",
+              "s000029",
+              "s000030",
+              "s000031",
+              "s000032",
+              "s000033",
+              "s000034",
+              "s000035",
+              "s000036",
+              "s000037",
+              "s000038",
+              "s000039",
+              "s000040"
+            ]
+          },
+          "response": {
+            "decisions": [
+              {
+                "id": "s000001",
+                "label": "none",
+                "basis": "policy_meta_or_heading",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000001",
+                "evidence": ""
+              },
+              {
+                "id": "s000002",
+                "label": "none",
+                "basis": "policy_meta_or_heading",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000002",
+                "evidence": ""
+              },
+              {
+                "id": "s000003",
+                "label": "none",
+                "basis": "policy_meta_or_heading",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000003",
+                "evidence": ""
+              },
+              {
+                "id": "s000004",
+                "label": "none",
+                "basis": "policy_meta_or_heading",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000004",
+                "evidence": ""
+              },
+              {
+                "id": "s000005",
+                "label": "none",
+                "basis": "invalid_or_nonpolicy_text",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000005",
+                "evidence": ""
+              },
+              {
+                "id": "s000006",
+                "label": "none",
+                "basis": "policy_meta_or_heading",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000006",
+                "evidence": ""
+              },
+              {
+                "id": "s000007",
+                "label": "none",
+                "basis": "no_data_operation",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000007",
+                "evidence": ""
+              },
+              {
+                "id": "s000008",
+                "label": "none",
+                "basis": "invalid_or_nonpolicy_text",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000008",
+                "evidence": ""
+              },
+              {
+                "id": "s000009",
+                "label": "none",
+                "basis": "policy_meta_or_heading",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000009",
+                "evidence": ""
+              },
+              {
+                "id": "s000010",
+                "label": "processing",
+                "basis": "explicit_operation",
+                "practice_scope": "operator_or_partner_practice",
+                "data_operation": "share_sell_or_transfer",
+                "operation_evidence": "share your personal information",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000010",
+                "evidence": "share your personal information"
+              },
+              {
+                "id": "s000011",
+                "label": "none",
+                "basis": "right_or_request_only",
+                "practice_scope": "data_subject_right_or_request",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000011",
+                "evidence": ""
+              },
+              {
+                "id": "s000012",
+                "label": "none",
+                "basis": "no_data_operation",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000012",
+                "evidence": ""
+              },
+              {
+                "id": "s000013",
+                "label": "none",
+                "basis": "no_data_operation",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000013",
+                "evidence": ""
+              },
+              {
+                "id": "s000014",
+                "label": "none",
+                "basis": "invalid_or_nonpolicy_text",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000014",
+                "evidence": ""
+              },
+              {
+                "id": "s000015",
+                "label": "none",
+                "basis": "policy_meta_or_heading",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000015",
+                "evidence": ""
+              },
+              {
+                "id": "s000016",
+                "label": "processing_and_minimization",
+                "basis": "exclusive_purpose_or_condition",
+                "practice_scope": "operator_or_partner_practice",
+                "data_operation": "collect_or_receive",
+                "operation_evidence": "we collect and share",
+                "limit_dimension": "data_scope",
+                "limiting_evidence": "depend on the product or service you have with us",
+                "evidence_source_id": "s000016",
+                "evidence": "depend on the product or service you have with us"
+              },
+              {
+                "id": "s000017",
+                "label": "none",
+                "basis": "no_data_operation",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000017",
+                "evidence": ""
+              },
+              {
+                "id": "s000018",
+                "label": "processing",
+                "basis": "inherited_list_or_table_operation",
+                "practice_scope": "operator_or_partner_practice",
+                "data_operation": "collect_or_receive",
+                "operation_evidence": "we collect and share",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000016",
+                "evidence": "Social Security number and income"
+              },
+              {
+                "id": "s000019",
+                "label": "processing",
+                "basis": "inherited_list_or_table_operation",
+                "practice_scope": "operator_or_partner_practice",
+                "data_operation": "collect_or_receive",
+                "operation_evidence": "we collect and share",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000016",
+                "evidence": "account balances and account transactions"
+              },
+              {
+                "id": "s000020",
+                "label": "processing",
+                "basis": "inherited_list_or_table_operation",
+                "practice_scope": "operator_or_partner_practice",
+                "data_operation": "collect_or_receive",
+                "operation_evidence": "we collect and share",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000016",
+                "evidence": "credit history and insurance claim history"
+              },
+              {
+                "id": "s000021",
+                "label": "none",
+                "basis": "invalid_or_nonpolicy_text",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000021",
+                "evidence": ""
+              },
+              {
+                "id": "s000022",
+                "label": "none",
+                "basis": "policy_meta_or_heading",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000022",
+                "evidence": ""
+              },
+              {
+                "id": "s000023",
+                "label": "processing",
+                "basis": "explicit_operation",
+                "practice_scope": "operator_or_partner_practice",
+                "data_operation": "share_sell_or_transfer",
+                "operation_evidence": "share customers' personal information",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000023",
+                "evidence": "share customers' personal information"
+              },
+              {
+                "id": "s000024",
+                "label": "none",
+                "basis": "no_data_operation",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000024",
+                "evidence": ""
+              },
+              {
+                "id": "s000025",
+                "label": "none",
+                "basis": "invalid_or_nonpolicy_text",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000025",
+                "evidence": ""
+              },
+              {
+                "id": "s000026",
+                "label": "none",
+                "basis": "policy_meta_or_heading",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000026",
+                "evidence": ""
+              },
+              {
+                "id": "s000027",
+                "label": "none",
+                "basis": "right_or_request_only",
+                "practice_scope": "data_subject_right_or_request",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000027",
+                "evidence": ""
+              },
+              {
+                "id": "s000028",
+                "label": "none",
+                "basis": "right_or_request_only",
+                "practice_scope": "data_subject_right_or_request",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000028",
+                "evidence": ""
+              },
+              {
+                "id": "s000029",
+                "label": "none",
+                "basis": "policy_meta_or_heading",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000029",
+                "evidence": ""
+              },
+              {
+                "id": "s000030",
+                "label": "processing_and_minimization",
+                "basis": "exclusive_purpose_or_condition",
+                "practice_scope": "operator_or_partner_practice",
+                "data_operation": "share_sell_or_transfer",
+                "operation_evidence": "begin sharing your information",
+                "limit_dimension": "occurrence_condition",
+                "limiting_evidence": "30 days from the date we sent this notice",
+                "evidence_source_id": "s000030",
+                "evidence": "we can begin sharing your information 30 days from the date we sent this notice"
+              },
+              {
+                "id": "s000031",
+                "label": "processing",
+                "basis": "explicit_operation",
+                "practice_scope": "operator_or_partner_practice",
+                "data_operation": "share_sell_or_transfer",
+                "operation_evidence": "continue to share your information",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000031",
+                "evidence": "continue to share your information"
+              },
+              {
+                "id": "s000032",
+                "label": "none",
+                "basis": "right_or_request_only",
+                "practice_scope": "data_subject_right_or_request",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000032",
+                "evidence": ""
+              },
+              {
+                "id": "s000033",
+                "label": "none",
+                "basis": "invalid_or_nonpolicy_text",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000033",
+                "evidence": ""
+              },
+              {
+                "id": "s000034",
+                "label": "none",
+                "basis": "policy_meta_or_heading",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000034",
+                "evidence": ""
+              },
+              {
+                "id": "s000035",
+                "label": "none",
+                "basis": "right_or_request_only",
+                "practice_scope": "data_subject_right_or_request",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000035",
+                "evidence": ""
+              },
+              {
+                "id": "s000036",
+                "label": "none",
+                "basis": "invalid_or_nonpolicy_text",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000036",
+                "evidence": ""
+              },
+              {
+                "id": "s000037",
+                "label": "none",
+                "basis": "policy_meta_or_heading",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000037",
+                "evidence": ""
+              },
+              {
+                "id": "s000038",
+                "label": "none",
+                "basis": "policy_meta_or_heading",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000038",
+                "evidence": ""
+              },
+              {
+                "id": "s000039",
+                "label": "none",
+                "basis": "definition_or_feature_only",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000039",
+                "evidence": ""
+              },
+              {
+                "id": "s000040",
+                "label": "none",
+                "basis": "invalid_or_nonpolicy_text",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000040",
+                "evidence": ""
+              }
+            ]
+          },
+          "accepted_ids": [
+            "s000001",
+            "s000002",
+            "s000003",
+            "s000004",
+            "s000005",
+            "s000006",
+            "s000007",
+            "s000008",
+            "s000009",
+            "s000010",
+            "s000011",
+            "s000012",
+            "s000013",
+            "s000014",
+            "s000015",
+            "s000016",
+            "s000017",
+            "s000021",
+            "s000022",
+            "s000023",
+            "s000024",
+            "s000025",
+            "s000026",
+            "s000027",
+            "s000028",
+            "s000029",
+            "s000030",
+            "s000031",
+            "s000032",
+            "s000033",
+            "s000034",
+            "s000035",
+            "s000036",
+            "s000037",
+            "s000038",
+            "s000039",
+            "s000040"
+          ],
+          "unresolved_ids": [
+            "s000018",
+            "s000019",
+            "s000020"
+          ],
+          "validation_errors": [
+            "ValueError: s000018: operation evidence must be in the target proposition",
+            "ValueError: s000019: operation evidence must be in the target proposition",
+            "ValueError: s000020: operation evidence must be in the target proposition"
+          ],
+          "usage": {
+            "prompt_tokens": 5669,
+            "completion_tokens": 7677,
+            "total_tokens": 13346
+          }
+        },
+        {
+          "attempt": 2,
+          "status": "success",
+          "input": {
+            "policy_id": "policy_02731",
+            "chunk_id": 1,
+            "document_outline": [
+              {
+                "id": "s000002",
+                "text": "USAA Privacy Promise"
+              },
+              {
+                "id": "s000006",
+                "text": "Facts"
+              },
+              {
+                "id": "s000009",
+                "text": "Why?"
+              },
+              {
+                "id": "s000015",
+                "text": "What?"
+              },
+              {
+                "id": "s000022",
+                "text": "How?"
+              },
+              {
+                "id": "s000026",
+                "text": "To limit our sharing"
+              },
+              {
+                "id": "s000029",
+                "text": "Please Note:"
+              },
+              {
+                "id": "s000034",
+                "text": "Questions?"
+              },
+              {
+                "id": "s000037",
+                "text": "Who we are"
+              },
+              {
+                "id": "s000038",
+                "text": "Who is providing this notice?"
+              },
+              {
+                "id": "s000041",
+                "text": "What we do"
+              },
+              {
+                "id": "s000042",
+                "text": "How does USAA protect my personal information?"
+              },
+              {
+                "id": "s000045",
+                "text": "How does USAA collect my personal information?"
+              },
+              {
+                "id": "s000051",
+                "text": "Why can't I limit all sharing?"
+              },
+              {
+                "id": "s000058",
+                "text": "What happens when I limit sharing for an account I hold jointly with someone else?"
+              },
+              {
+                "id": "s000061",
+                "text": "Definitions"
+              },
+              {
+                "id": "s000062",
+                "text": "Affiliates"
+              },
+              {
+                "id": "s000066",
+                "text": "Nonaffiliates"
+              },
+              {
+                "id": "s000070",
+                "text": "Joint marketing"
+              },
+              {
+                "id": "s000074",
+                "text": "Other important information"
+              }
+            ],
+            "anchors": [
+              {
+                "id": "s000002",
+                "text": "USAA Privacy Promise"
+              },
+              {
+                "id": "s000006",
+                "text": "Facts"
+              },
+              {
+                "id": "s000009",
+                "text": "Why?"
+              },
+              {
+                "id": "s000015",
+                "text": "What?"
+              },
+              {
+                "id": "s000017",
+                "text": "This information can include:"
+              },
+              {
+                "id": "s000022",
+                "text": "How?"
+              },
+              {
+                "id": "s000026",
+                "text": "To limit our sharing"
+              },
+              {
+                "id": "s000029",
+                "text": "Please Note:"
+              },
+              {
+                "id": "s000034",
+                "text": "Questions?"
+              },
+              {
+                "id": "s000037",
+                "text": "Who we are"
+              },
+              {
+                "id": "s000038",
+                "text": "Who is providing this notice?"
+              },
+              {
+                "id": "s000041",
+                "text": "What we do"
+              },
+              {
+                "id": "s000042",
+                "text": "How does USAA protect my personal information?"
+              }
+            ],
+            "sentences": [
+              {
+                "id": "s000001",
+                "text": "Skip to Content",
+                "target": false,
+                "paragraph_id": "p000001",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "",
+                "section_heading": "",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000002",
+                "text": "USAA Privacy Promise",
+                "target": false,
+                "paragraph_id": "p000002",
+                "paragraph_role": "heading",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000002",
+                "section_heading": "USAA Privacy Promise",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000003",
+                "text": "Revision.",
+                "target": false,
+                "paragraph_id": "p000003",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000002",
+                "section_heading": "USAA Privacy Promise",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000004",
+                "text": "3/2024",
+                "target": false,
+                "paragraph_id": "p000003",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "2",
+                "section_heading_id": "s000002",
+                "section_heading": "USAA Privacy Promise",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000005",
+                "text": "Whenever changed in action block, change in comparison table Action Block Core Logic Timed Redirect PhoneLink flex div is required for comparison table styling WEB Download the Privacy Promise (Opens new window) LinkLibrary Phone Modal EVA Previous SelectNavigate PopOver",
+                "target": false,
+                "paragraph_id": "p000004",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000002",
+                "section_heading": "USAA Privacy Promise",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000006",
+                "text": "Facts",
+                "target": false,
+                "paragraph_id": "p000005",
+                "paragraph_role": "heading",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000006",
+                "section_heading": "Facts",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000007",
+                "text": "What does USAA do with your personal information?",
+                "target": false,
+                "paragraph_id": "p000006",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000006",
+                "section_heading": "Facts",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000008",
+                "text": "Whenever changed in action block, change in comparison table",
+                "target": false,
+                "paragraph_id": "p000007",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000006",
+                "section_heading": "Facts",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000009",
+                "text": "Why?",
+                "target": false,
+                "paragraph_id": "p000008",
+                "paragraph_role": "heading",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000009",
+                "section_heading": "Why?",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000010",
+                "text": "Financial companies choose how they share your personal information.",
+                "target": false,
+                "paragraph_id": "p000009",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000009",
+                "section_heading": "Why?",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000011",
+                "text": "Federal law gives consumers the right to limit some, but not all sharing.",
+                "target": false,
+                "paragraph_id": "p000009",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "2",
+                "section_heading_id": "s000009",
+                "section_heading": "Why?",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000012",
+                "text": "Federal law also requires us to tell you how we collect, share, and protect your personal information.",
+                "target": false,
+                "paragraph_id": "p000009",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "3",
+                "section_heading_id": "s000009",
+                "section_heading": "Why?",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": "",
+                "poligraph": {
+                  "relations": "COLLECT",
+                  "actors": "we",
+                  "data_types": "personal information"
+                }
+              },
+              {
+                "id": "s000013",
+                "text": "Please read this notice carefully to understand what we do.",
+                "target": false,
+                "paragraph_id": "p000009",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "4",
+                "section_heading_id": "s000009",
+                "section_heading": "Why?",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000014",
+                "text": "Whenever changed in action block, change in comparison table",
+                "target": false,
+                "paragraph_id": "p000010",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000009",
+                "section_heading": "Why?",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000015",
+                "text": "What?",
+                "target": false,
+                "paragraph_id": "p000011",
+                "paragraph_role": "heading",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000015",
+                "section_heading": "What?",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000016",
+                "text": "The types of personal information we collect and share depend on the product or service you have with us.",
+                "target": false,
+                "paragraph_id": "p000012",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000015",
+                "section_heading": "What?",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000017",
+                "text": "This information can include:",
+                "target": false,
+                "paragraph_id": "p000012",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "2",
+                "section_heading_id": "s000015",
+                "section_heading": "What?",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000018",
+                "text": "Social Security number and income",
+                "target": true,
+                "paragraph_id": "p000013",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000015",
+                "section_heading": "What?",
+                "list_anchor_id": "s000017",
+                "list_anchor": "This information can include:",
+                "composed_with_anchor": "This information can include: Social Security number and income"
+              },
+              {
+                "id": "s000019",
+                "text": "account balances and account transactions",
+                "target": true,
+                "paragraph_id": "p000014",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000015",
+                "section_heading": "What?",
+                "list_anchor_id": "s000017",
+                "list_anchor": "This information can include:",
+                "composed_with_anchor": "This information can include: account balances and account transactions"
+              },
+              {
+                "id": "s000020",
+                "text": "credit history and insurance claim history",
+                "target": true,
+                "paragraph_id": "p000015",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000015",
+                "section_heading": "What?",
+                "list_anchor_id": "s000017",
+                "list_anchor": "This information can include:",
+                "composed_with_anchor": "This information can include: credit history and insurance claim history"
+              },
+              {
+                "id": "s000021",
+                "text": "Whenever changed in action block, change in comparison table",
+                "target": false,
+                "paragraph_id": "p000016",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000015",
+                "section_heading": "What?",
+                "list_anchor_id": "s000017",
+                "list_anchor": "This information can include:",
+                "composed_with_anchor": "This information can include: Whenever changed in action block, change in comparison table"
+              },
+              {
+                "id": "s000022",
+                "text": "How?",
+                "target": false,
+                "paragraph_id": "p000017",
+                "paragraph_role": "heading",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000022",
+                "section_heading": "How?",
+                "list_anchor_id": "s000017",
+                "list_anchor": "This information can include:",
+                "composed_with_anchor": "This information can include: How?"
+              },
+              {
+                "id": "s000023",
+                "text": "All financial companies need to share customers' personal information to run their everyday business.",
+                "target": false,
+                "paragraph_id": "p000018",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000022",
+                "section_heading": "How?",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": "",
+                "poligraph": {
+                  "relations": "BE_SHARED",
+                  "actors": "financial company",
+                  "data_types": "personal information",
+                  "purposes": "services"
+                }
+              },
+              {
+                "id": "s000024",
+                "text": "In the following section, we list the reasons financial companies can share their customers' personal information; the reasons USAA chooses to share; and whether you can limit this sharing.",
+                "target": false,
+                "paragraph_id": "p000018",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "2",
+                "section_heading_id": "s000022",
+                "section_heading": "How?",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000025",
+                "text": "Whenever changed in action block, change in comparison table",
+                "target": false,
+                "paragraph_id": "p000019",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000022",
+                "section_heading": "How?",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000026",
+                "text": "To limit our sharing",
+                "target": false,
+                "paragraph_id": "p000020",
+                "paragraph_role": "heading",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000026",
+                "section_heading": "To limit our sharing",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000027",
+                "text": "Visit us online: usaa.com/optout , or",
+                "target": false,
+                "paragraph_id": "p000021",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000026",
+                "section_heading": "To limit our sharing",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000028",
+                "text": "Call 800-531-7154 — our menu will prompt you through your choices.",
+                "target": false,
+                "paragraph_id": "p000022",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000026",
+                "section_heading": "To limit our sharing",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000029",
+                "text": "Please Note:",
+                "target": false,
+                "paragraph_id": "p000023",
+                "paragraph_role": "heading",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000029",
+                "section_heading": "Please Note:",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000030",
+                "text": "If you are a new customer, we can begin sharing your information 30 days from the date we sent this notice.",
+                "target": false,
+                "paragraph_id": "p000024",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000029",
+                "section_heading": "Please Note:",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000031",
+                "text": "When you are no longer our customer, we continue to share your information as described in this notice.",
+                "target": false,
+                "paragraph_id": "p000024",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "2",
+                "section_heading_id": "s000029",
+                "section_heading": "Please Note:",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000032",
+                "text": "However, you can contact us at any time to limit our sharing.",
+                "target": false,
+                "paragraph_id": "p000025",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000029",
+                "section_heading": "Please Note:",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000033",
+                "text": "Whenever changed in action block, change in comparison table",
+                "target": false,
+                "paragraph_id": "p000026",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000029",
+                "section_heading": "Please Note:",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000034",
+                "text": "Questions?",
+                "target": false,
+                "paragraph_id": "p000027",
+                "paragraph_role": "heading",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000034",
+                "section_heading": "Questions?",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000035",
+                "text": "Call 800-531-7154 and ask to speak to a representative.",
+                "target": false,
+                "paragraph_id": "p000028",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000034",
+                "section_heading": "Questions?",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000036",
+                "text": "Whenever changed in action block, change in comparison table",
+                "target": false,
+                "paragraph_id": "p000029",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000034",
+                "section_heading": "Questions?",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000037",
+                "text": "Who we are",
+                "target": false,
+                "paragraph_id": "p000030",
+                "paragraph_role": "heading",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000037",
+                "section_heading": "Who we are",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000038",
+                "text": "Who is providing this notice?",
+                "target": false,
+                "paragraph_id": "p000031",
+                "paragraph_role": "heading",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000038",
+                "section_heading": "Who is providing this notice?",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000039",
+                "text": "United Services Automobile Association (USAA) and its affiliates, including companies identified with the USAA name and Garrison Property and Casualty Insurance Company.",
+                "target": false,
+                "paragraph_id": "p000032",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000038",
+                "section_heading": "Who is providing this notice?",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000040",
+                "text": "Whenever changed in action block, change in comparison table",
+                "target": false,
+                "paragraph_id": "p000033",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000038",
+                "section_heading": "Who is providing this notice?",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000041",
+                "text": "What we do",
+                "target": false,
+                "paragraph_id": "p000034",
+                "paragraph_role": "heading",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000041",
+                "section_heading": "What we do",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000042",
+                "text": "How does USAA protect my personal information?",
+                "target": false,
+                "paragraph_id": "p000035",
+                "paragraph_role": "heading",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000042",
+                "section_heading": "How does USAA protect my personal information?",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000043",
+                "text": "To protect your personal information from unauthorized access and use, we use security measures that comply with federal law.",
+                "target": false,
+                "paragraph_id": "p000036",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000042",
+                "section_heading": "How does USAA protect my personal information?",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000044",
+                "text": "These measures include computer safeguards and secured files and buildings.",
+                "target": false,
+                "paragraph_id": "p000036",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "2",
+                "section_heading_id": "s000042",
+                "section_heading": "How does USAA protect my personal information?",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              }
+            ],
+            "target_ids": [
+              "s000018",
+              "s000019",
+              "s000020"
+            ],
+            "repair_errors": [
+              "ValueError: s000018: operation evidence must be in the target proposition",
+              "ValueError: s000019: operation evidence must be in the target proposition",
+              "ValueError: s000020: operation evidence must be in the target proposition"
+            ]
+          },
+          "response": {
+            "decisions": [
+              {
+                "id": "s000018",
+                "label": "none",
+                "basis": "definition_or_feature_only",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000018",
+                "evidence": ""
+              },
+              {
+                "id": "s000019",
+                "label": "none",
+                "basis": "definition_or_feature_only",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000019",
+                "evidence": ""
+              },
+              {
+                "id": "s000020",
+                "label": "none",
+                "basis": "definition_or_feature_only",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000020",
+                "evidence": ""
+              }
+            ]
+          },
+          "accepted_ids": [
+            "s000018",
+            "s000019",
+            "s000020"
+          ],
+          "unresolved_ids": [],
+          "validation_errors": [],
+          "usage": {
+            "prompt_tokens": 5573,
+            "completion_tokens": 456,
+            "total_tokens": 6029
+          }
+        }
+      ]
+    },
+    {
+      "chunk_id": 2,
+      "attempts": [
+        {
+          "attempt": 1,
+          "status": "success",
+          "input": {
+            "policy_id": "policy_02731",
+            "chunk_id": 2,
+            "document_outline": [
+              {
+                "id": "s000002",
+                "text": "USAA Privacy Promise"
+              },
+              {
+                "id": "s000006",
+                "text": "Facts"
+              },
+              {
+                "id": "s000009",
+                "text": "Why?"
+              },
+              {
+                "id": "s000015",
+                "text": "What?"
+              },
+              {
+                "id": "s000022",
+                "text": "How?"
+              },
+              {
+                "id": "s000026",
+                "text": "To limit our sharing"
+              },
+              {
+                "id": "s000029",
+                "text": "Please Note:"
+              },
+              {
+                "id": "s000034",
+                "text": "Questions?"
+              },
+              {
+                "id": "s000037",
+                "text": "Who we are"
+              },
+              {
+                "id": "s000038",
+                "text": "Who is providing this notice?"
+              },
+              {
+                "id": "s000041",
+                "text": "What we do"
+              },
+              {
+                "id": "s000042",
+                "text": "How does USAA protect my personal information?"
+              },
+              {
+                "id": "s000045",
+                "text": "How does USAA collect my personal information?"
+              },
+              {
+                "id": "s000051",
+                "text": "Why can't I limit all sharing?"
+              },
+              {
+                "id": "s000058",
+                "text": "What happens when I limit sharing for an account I hold jointly with someone else?"
+              },
+              {
+                "id": "s000061",
+                "text": "Definitions"
+              },
+              {
+                "id": "s000062",
+                "text": "Affiliates"
+              },
+              {
+                "id": "s000066",
+                "text": "Nonaffiliates"
+              },
+              {
+                "id": "s000070",
+                "text": "Joint marketing"
+              },
+              {
+                "id": "s000074",
+                "text": "Other important information"
+              }
+            ],
+            "anchors": [
+              {
+                "id": "s000037",
+                "text": "Who we are"
+              },
+              {
+                "id": "s000038",
+                "text": "Who is providing this notice?"
+              },
+              {
+                "id": "s000041",
+                "text": "What we do"
+              },
+              {
+                "id": "s000042",
+                "text": "How does USAA protect my personal information?"
+              },
+              {
+                "id": "s000045",
+                "text": "How does USAA collect my personal information?"
+              },
+              {
+                "id": "s000046",
+                "text": "We collect your personal information, for example, when you:"
+              },
+              {
+                "id": "s000051",
+                "text": "Why can't I limit all sharing?"
+              },
+              {
+                "id": "s000052",
+                "text": "Federal law gives you the right to limit only:"
+              },
+              {
+                "id": "s000058",
+                "text": "What happens when I limit sharing for an account I hold jointly with someone else?"
+              },
+              {
+                "id": "s000061",
+                "text": "Definitions"
+              },
+              {
+                "id": "s000062",
+                "text": "Affiliates"
+              },
+              {
+                "id": "s000066",
+                "text": "Nonaffiliates"
+              },
+              {
+                "id": "s000070",
+                "text": "Joint marketing"
+              },
+              {
+                "id": "s000074",
+                "text": "Other important information"
+              }
+            ],
+            "sentences": [
+              {
+                "id": "s000037",
+                "text": "Who we are",
+                "target": false,
+                "paragraph_id": "p000030",
+                "paragraph_role": "heading",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000037",
+                "section_heading": "Who we are",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000038",
+                "text": "Who is providing this notice?",
+                "target": false,
+                "paragraph_id": "p000031",
+                "paragraph_role": "heading",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000038",
+                "section_heading": "Who is providing this notice?",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000039",
+                "text": "United Services Automobile Association (USAA) and its affiliates, including companies identified with the USAA name and Garrison Property and Casualty Insurance Company.",
+                "target": false,
+                "paragraph_id": "p000032",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000038",
+                "section_heading": "Who is providing this notice?",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000040",
+                "text": "Whenever changed in action block, change in comparison table",
+                "target": false,
+                "paragraph_id": "p000033",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000038",
+                "section_heading": "Who is providing this notice?",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000041",
+                "text": "What we do",
+                "target": true,
+                "paragraph_id": "p000034",
+                "paragraph_role": "heading",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000041",
+                "section_heading": "What we do",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000042",
+                "text": "How does USAA protect my personal information?",
+                "target": true,
+                "paragraph_id": "p000035",
+                "paragraph_role": "heading",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000042",
+                "section_heading": "How does USAA protect my personal information?",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000043",
+                "text": "To protect your personal information from unauthorized access and use, we use security measures that comply with federal law.",
+                "target": true,
+                "paragraph_id": "p000036",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000042",
+                "section_heading": "How does USAA protect my personal information?",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000044",
+                "text": "These measures include computer safeguards and secured files and buildings.",
+                "target": true,
+                "paragraph_id": "p000036",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "2",
+                "section_heading_id": "s000042",
+                "section_heading": "How does USAA protect my personal information?",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000045",
+                "text": "How does USAA collect my personal information?",
+                "target": true,
+                "paragraph_id": "p000037",
+                "paragraph_role": "heading",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000045",
+                "section_heading": "How does USAA collect my personal information?",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000046",
+                "text": "We collect your personal information, for example, when you:",
+                "target": true,
+                "paragraph_id": "p000038",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000045",
+                "section_heading": "How does USAA collect my personal information?",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": "",
+                "poligraph": {
+                  "relations": "COLLECT",
+                  "actors": "we",
+                  "data_types": "personal information"
+                }
+              },
+              {
+                "id": "s000047",
+                "text": "open an account, or deposit money",
+                "target": true,
+                "paragraph_id": "p000039",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000045",
+                "section_heading": "How does USAA collect my personal information?",
+                "list_anchor_id": "s000046",
+                "list_anchor": "We collect your personal information, for example, when you:",
+                "composed_with_anchor": "We collect your personal information, for example, when you: open an account, or deposit money"
+              },
+              {
+                "id": "s000048",
+                "text": "pay your bills, or apply for a loan or insurance",
+                "target": true,
+                "paragraph_id": "p000040",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000045",
+                "section_heading": "How does USAA collect my personal information?",
+                "list_anchor_id": "s000046",
+                "list_anchor": "We collect your personal information, for example, when you:",
+                "composed_with_anchor": "We collect your personal information, for example, when you: pay your bills, or apply for a loan or insurance"
+              },
+              {
+                "id": "s000049",
+                "text": "use your credit or debit card, or provide account information",
+                "target": true,
+                "paragraph_id": "p000041",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000045",
+                "section_heading": "How does USAA collect my personal information?",
+                "list_anchor_id": "s000046",
+                "list_anchor": "We collect your personal information, for example, when you:",
+                "composed_with_anchor": "We collect your personal information, for example, when you: use your credit or debit card, or provide account information"
+              },
+              {
+                "id": "s000050",
+                "text": "We also collect your personal information from others, such as credit bureaus, affiliates, or other companies.",
+                "target": true,
+                "paragraph_id": "p000042",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000045",
+                "section_heading": "How does USAA collect my personal information?",
+                "list_anchor_id": "s000046",
+                "list_anchor": "We collect your personal information, for example, when you:",
+                "composed_with_anchor": "We collect your personal information, for example, when you: We also collect your personal information from others, such as credit bureaus, affiliates, or other companies.",
+                "poligraph": {
+                  "relations": "COLLECT",
+                  "actors": "we",
+                  "data_types": "personal information"
+                }
+              },
+              {
+                "id": "s000051",
+                "text": "Why can't I limit all sharing?",
+                "target": true,
+                "paragraph_id": "p000043",
+                "paragraph_role": "heading",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000051",
+                "section_heading": "Why can't I limit all sharing?",
+                "list_anchor_id": "s000046",
+                "list_anchor": "We collect your personal information, for example, when you:",
+                "composed_with_anchor": "We collect your personal information, for example, when you: Why can't I limit all sharing?"
+              },
+              {
+                "id": "s000052",
+                "text": "Federal law gives you the right to limit only:",
+                "target": true,
+                "paragraph_id": "p000044",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000051",
+                "section_heading": "Why can't I limit all sharing?",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000053",
+                "text": "sharing for affiliates' everyday business purposes — information about your creditworthiness",
+                "target": true,
+                "paragraph_id": "p000045",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000051",
+                "section_heading": "Why can't I limit all sharing?",
+                "list_anchor_id": "s000052",
+                "list_anchor": "Federal law gives you the right to limit only:",
+                "composed_with_anchor": "Federal law gives you the right to limit only: sharing for affiliates' everyday business purposes — information about your creditworthiness"
+              },
+              {
+                "id": "s000054",
+                "text": "affiliates from using your information to market to you",
+                "target": true,
+                "paragraph_id": "p000046",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000051",
+                "section_heading": "Why can't I limit all sharing?",
+                "list_anchor_id": "s000052",
+                "list_anchor": "Federal law gives you the right to limit only:",
+                "composed_with_anchor": "Federal law gives you the right to limit only: affiliates from using your information to market to you"
+              },
+              {
+                "id": "s000055",
+                "text": "sharing for nonaffiliates to market to you",
+                "target": true,
+                "paragraph_id": "p000047",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000051",
+                "section_heading": "Why can't I limit all sharing?",
+                "list_anchor_id": "s000052",
+                "list_anchor": "Federal law gives you the right to limit only:",
+                "composed_with_anchor": "Federal law gives you the right to limit only: sharing for nonaffiliates to market to you"
+              },
+              {
+                "id": "s000056",
+                "text": "State laws and individual companies may give you additional rights to limit sharing.",
+                "target": true,
+                "paragraph_id": "p000048",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000051",
+                "section_heading": "Why can't I limit all sharing?",
+                "list_anchor_id": "s000052",
+                "list_anchor": "Federal law gives you the right to limit only:",
+                "composed_with_anchor": "Federal law gives you the right to limit only: State laws and individual companies may give you additional rights to limit sharing."
+              },
+              {
+                "id": "s000057",
+                "text": "See Other important information section for more on your rights under state law.",
+                "target": true,
+                "paragraph_id": "p000048",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "2",
+                "section_heading_id": "s000051",
+                "section_heading": "Why can't I limit all sharing?",
+                "list_anchor_id": "s000052",
+                "list_anchor": "Federal law gives you the right to limit only:",
+                "composed_with_anchor": "Federal law gives you the right to limit only: See Other important information section for more on your rights under state law."
+              },
+              {
+                "id": "s000058",
+                "text": "What happens when I limit sharing for an account I hold jointly with someone else?",
+                "target": true,
+                "paragraph_id": "p000049",
+                "paragraph_role": "heading",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000058",
+                "section_heading": "What happens when I limit sharing for an account I hold jointly with someone else?",
+                "list_anchor_id": "s000052",
+                "list_anchor": "Federal law gives you the right to limit only:",
+                "composed_with_anchor": "Federal law gives you the right to limit only: What happens when I limit sharing for an account I hold jointly with someone else?"
+              },
+              {
+                "id": "s000059",
+                "text": "Your choices will apply to everyone on your account.",
+                "target": true,
+                "paragraph_id": "p000050",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000058",
+                "section_heading": "What happens when I limit sharing for an account I hold jointly with someone else?",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000060",
+                "text": "Whenever changed in action block, change in comparison table",
+                "target": true,
+                "paragraph_id": "p000051",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000058",
+                "section_heading": "What happens when I limit sharing for an account I hold jointly with someone else?",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000061",
+                "text": "Definitions",
+                "target": true,
+                "paragraph_id": "p000052",
+                "paragraph_role": "heading",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000061",
+                "section_heading": "Definitions",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000062",
+                "text": "Affiliates",
+                "target": true,
+                "paragraph_id": "p000053",
+                "paragraph_role": "heading",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000062",
+                "section_heading": "Affiliates",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000063",
+                "text": "Companies related by common ownership or control.",
+                "target": true,
+                "paragraph_id": "p000054",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000062",
+                "section_heading": "Affiliates",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000064",
+                "text": "They can be financial and nonfinancial companies.",
+                "target": true,
+                "paragraph_id": "p000054",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "2",
+                "section_heading_id": "s000062",
+                "section_heading": "Affiliates",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000065",
+                "text": "Our affiliates include companies with a USAA name; financial companies such as Garrison Property and Casualty Insurance Company; and nonfinancial companies such as USAA Alliance Services, LLC.",
+                "target": true,
+                "paragraph_id": "p000055",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000062",
+                "section_heading": "Affiliates",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000066",
+                "text": "Nonaffiliates",
+                "target": true,
+                "paragraph_id": "p000056",
+                "paragraph_role": "heading",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000066",
+                "section_heading": "Nonaffiliates",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000067",
+                "text": "Companies not related by common ownership or control.",
+                "target": true,
+                "paragraph_id": "p000057",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000066",
+                "section_heading": "Nonaffiliates",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000068",
+                "text": "They can be financial and nonfinancial companies.",
+                "target": true,
+                "paragraph_id": "p000057",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "2",
+                "section_heading_id": "s000066",
+                "section_heading": "Nonaffiliates",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000069",
+                "text": "USAA does not share with nonaffiliates so they can market to you.",
+                "target": true,
+                "paragraph_id": "p000058",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000066",
+                "section_heading": "Nonaffiliates",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000070",
+                "text": "Joint marketing",
+                "target": true,
+                "paragraph_id": "p000059",
+                "paragraph_role": "heading",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000070",
+                "section_heading": "Joint marketing",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000071",
+                "text": "A formal agreement between nonaffiliated financial companies that together market financial products or services to you.",
+                "target": true,
+                "paragraph_id": "p000060",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000070",
+                "section_heading": "Joint marketing",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000072",
+                "text": "USAA does not jointly market.",
+                "target": true,
+                "paragraph_id": "p000061",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000070",
+                "section_heading": "Joint marketing",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000073",
+                "text": "Whenever changed in action block, change in comparison table",
+                "target": true,
+                "paragraph_id": "p000062",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000070",
+                "section_heading": "Joint marketing",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000074",
+                "text": "Other important information",
+                "target": false,
+                "paragraph_id": "p000063",
+                "paragraph_role": "heading",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000074",
+                "section_heading": "Other important information",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000075",
+                "text": "Depending on where you live and what products you own, you may receive another privacy notice that describes additional rights.",
+                "target": false,
+                "paragraph_id": "p000064",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000074",
+                "section_heading": "Other important information",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000076",
+                "text": "Vermont Residents: Under Vermont law, we will not share personal information about you with nonaffiliates other than as permitted by law.",
+                "target": false,
+                "paragraph_id": "p000065",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000074",
+                "section_heading": "Other important information",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": "",
+                "poligraph": {
+                  "relations": "NOT_BE_SHARED",
+                  "actors": "nonaffiliate",
+                  "data_types": "personal information"
+                }
+              },
+              {
+                "id": "s000077",
+                "text": "We also will not share information about your creditworthiness with our affiliates without your consent.",
+                "target": false,
+                "paragraph_id": "p000065",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "2",
+                "section_heading_id": "s000074",
+                "section_heading": "Other important information",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": "",
+                "poligraph": {
+                  "relations": "NOT_BE_SHARED",
+                  "actors": "we",
+                  "data_types": "information about creditworthiness"
+                }
+              }
+            ],
+            "target_ids": [
+              "s000041",
+              "s000042",
+              "s000043",
+              "s000044",
+              "s000045",
+              "s000046",
+              "s000047",
+              "s000048",
+              "s000049",
+              "s000050",
+              "s000051",
+              "s000052",
+              "s000053",
+              "s000054",
+              "s000055",
+              "s000056",
+              "s000057",
+              "s000058",
+              "s000059",
+              "s000060",
+              "s000061",
+              "s000062",
+              "s000063",
+              "s000064",
+              "s000065",
+              "s000066",
+              "s000067",
+              "s000068",
+              "s000069",
+              "s000070",
+              "s000071",
+              "s000072",
+              "s000073"
+            ]
+          },
+          "response": {
+            "decisions": [
+              {
+                "id": "s000041",
+                "label": "none",
+                "basis": "policy_meta_or_heading",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "",
+                "evidence": ""
+              },
+              {
+                "id": "s000042",
+                "label": "none",
+                "basis": "policy_meta_or_heading",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "",
+                "evidence": ""
+              },
+              {
+                "id": "s000043",
+                "label": "processing",
+                "basis": "security_transformation_only",
+                "practice_scope": "operator_or_partner_practice",
+                "data_operation": "protect_or_transform",
+                "operation_evidence": "we use security measures",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000043",
+                "evidence": "we use security measures"
+              },
+              {
+                "id": "s000044",
+                "label": "processing",
+                "basis": "security_transformation_only",
+                "practice_scope": "operator_or_partner_practice",
+                "data_operation": "protect_or_transform",
+                "operation_evidence": "computer safeguards and secured files and buildings",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000044",
+                "evidence": "computer safeguards and secured files and buildings"
+              },
+              {
+                "id": "s000045",
+                "label": "none",
+                "basis": "policy_meta_or_heading",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "",
+                "evidence": ""
+              },
+              {
+                "id": "s000046",
+                "label": "processing",
+                "basis": "explicit_operation",
+                "practice_scope": "operator_or_partner_practice",
+                "data_operation": "collect_or_receive",
+                "operation_evidence": "We collect your personal information",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000046",
+                "evidence": "We collect your personal information"
+              },
+              {
+                "id": "s000047",
+                "label": "processing",
+                "basis": "inherited_list_or_table_operation",
+                "practice_scope": "operator_or_partner_practice",
+                "data_operation": "collect_or_receive",
+                "operation_evidence": "open an account, or deposit money",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000047",
+                "evidence": "open an account, or deposit money"
+              },
+              {
+                "id": "s000048",
+                "label": "processing",
+                "basis": "inherited_list_or_table_operation",
+                "practice_scope": "operator_or_partner_practice",
+                "data_operation": "collect_or_receive",
+                "operation_evidence": "pay your bills, or apply for a loan or insurance",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000048",
+                "evidence": "pay your bills, or apply for a loan or insurance"
+              },
+              {
+                "id": "s000049",
+                "label": "processing",
+                "basis": "inherited_list_or_table_operation",
+                "practice_scope": "operator_or_partner_practice",
+                "data_operation": "collect_or_receive",
+                "operation_evidence": "use your credit or debit card, or provide account information",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000049",
+                "evidence": "use your credit or debit card, or provide account information"
+              },
+              {
+                "id": "s000050",
+                "label": "processing",
+                "basis": "explicit_operation",
+                "practice_scope": "operator_or_partner_practice",
+                "data_operation": "collect_or_receive",
+                "operation_evidence": "We also collect your personal information from others",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000050",
+                "evidence": "We also collect your personal information from others"
+              },
+              {
+                "id": "s000051",
+                "label": "none",
+                "basis": "policy_meta_or_heading",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "",
+                "evidence": ""
+              },
+              {
+                "id": "s000052",
+                "label": "none",
+                "basis": "right_or_request_only",
+                "practice_scope": "data_subject_right_or_request",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "",
+                "evidence": ""
+              },
+              {
+                "id": "s000053",
+                "label": "none",
+                "basis": "right_or_request_only",
+                "practice_scope": "data_subject_right_or_request",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "",
+                "evidence": ""
+              },
+              {
+                "id": "s000054",
+                "label": "none",
+                "basis": "right_or_request_only",
+                "practice_scope": "data_subject_right_or_request",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "",
+                "evidence": ""
+              },
+              {
+                "id": "s000055",
+                "label": "none",
+                "basis": "right_or_request_only",
+                "practice_scope": "data_subject_right_or_request",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "",
+                "evidence": ""
+              },
+              {
+                "id": "s000056",
+                "label": "none",
+                "basis": "right_or_request_only",
+                "practice_scope": "data_subject_right_or_request",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "",
+                "evidence": ""
+              },
+              {
+                "id": "s000057",
+                "label": "none",
+                "basis": "right_or_request_only",
+                "practice_scope": "data_subject_right_or_request",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "",
+                "evidence": ""
+              },
+              {
+                "id": "s000058",
+                "label": "none",
+                "basis": "policy_meta_or_heading",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "",
+                "evidence": ""
+              },
+              {
+                "id": "s000059",
+                "label": "none",
+                "basis": "right_or_request_only",
+                "practice_scope": "data_subject_right_or_request",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "",
+                "evidence": ""
+              },
+              {
+                "id": "s000060",
+                "label": "none",
+                "basis": "invalid_or_nonpolicy_text",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "",
+                "evidence": ""
+              },
+              {
+                "id": "s000061",
+                "label": "none",
+                "basis": "policy_meta_or_heading",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "",
+                "evidence": ""
+              },
+              {
+                "id": "s000062",
+                "label": "none",
+                "basis": "policy_meta_or_heading",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "",
+                "evidence": ""
+              },
+              {
+                "id": "s000063",
+                "label": "none",
+                "basis": "definition_or_feature_only",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "",
+                "evidence": ""
+              },
+              {
+                "id": "s000064",
+                "label": "none",
+                "basis": "definition_or_feature_only",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "",
+                "evidence": ""
+              },
+              {
+                "id": "s000065",
+                "label": "none",
+                "basis": "definition_or_feature_only",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "",
+                "evidence": ""
+              },
+              {
+                "id": "s000066",
+                "label": "none",
+                "basis": "policy_meta_or_heading",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "",
+                "evidence": ""
+              },
+              {
+                "id": "s000067",
+                "label": "none",
+                "basis": "definition_or_feature_only",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "",
+                "evidence": ""
+              },
+              {
+                "id": "s000068",
+                "label": "none",
+                "basis": "definition_or_feature_only",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "",
+                "evidence": ""
+              },
+              {
+                "id": "s000069",
+                "label": "processing_and_minimization",
+                "basis": "negative_operation",
+                "practice_scope": "operator_or_partner_practice",
+                "data_operation": "share_sell_or_transfer",
+                "operation_evidence": "USAA does not share with nonaffiliates",
+                "limit_dimension": "recipient_or_transfer_scope",
+                "limiting_evidence": "with nonaffiliates",
+                "evidence_source_id": "s000069",
+                "evidence": "USAA does not share with nonaffiliates"
+              },
+              {
+                "id": "s000070",
+                "label": "none",
+                "basis": "policy_meta_or_heading",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "",
+                "evidence": ""
+              },
+              {
+                "id": "s000071",
+                "label": "none",
+                "basis": "definition_or_feature_only",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "",
+                "evidence": ""
+              },
+              {
+                "id": "s000072",
+                "label": "processing_and_minimization",
+                "basis": "negative_operation",
+                "practice_scope": "operator_or_partner_practice",
+                "data_operation": "share_sell_or_transfer",
+                "operation_evidence": "USAA does not jointly market",
+                "limit_dimension": "occurrence_condition",
+                "limiting_evidence": "does not jointly market",
+                "evidence_source_id": "s000072",
+                "evidence": "USAA does not jointly market"
+              },
+              {
+                "id": "s000073",
+                "label": "none",
+                "basis": "invalid_or_nonpolicy_text",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "",
+                "evidence": ""
+              }
+            ]
+          },
+          "accepted_ids": [
+            "s000041",
+            "s000042",
+            "s000043",
+            "s000044",
+            "s000045",
+            "s000046",
+            "s000047",
+            "s000048",
+            "s000049",
+            "s000050",
+            "s000051",
+            "s000052",
+            "s000053",
+            "s000054",
+            "s000055",
+            "s000056",
+            "s000057",
+            "s000058",
+            "s000059",
+            "s000060",
+            "s000061",
+            "s000062",
+            "s000063",
+            "s000064",
+            "s000065",
+            "s000066",
+            "s000067",
+            "s000068",
+            "s000069",
+            "s000070",
+            "s000071",
+            "s000072",
+            "s000073"
+          ],
+          "unresolved_ids": [],
+          "validation_errors": [],
+          "usage": {
+            "prompt_tokens": 5981,
+            "completion_tokens": 7731,
+            "total_tokens": 13712
+          }
+        }
+      ]
+    },
+    {
+      "chunk_id": 3,
+      "attempts": [
+        {
+          "attempt": 1,
+          "status": "success",
+          "input": {
+            "policy_id": "policy_02731",
+            "chunk_id": 3,
+            "document_outline": [
+              {
+                "id": "s000002",
+                "text": "USAA Privacy Promise"
+              },
+              {
+                "id": "s000006",
+                "text": "Facts"
+              },
+              {
+                "id": "s000009",
+                "text": "Why?"
+              },
+              {
+                "id": "s000015",
+                "text": "What?"
+              },
+              {
+                "id": "s000022",
+                "text": "How?"
+              },
+              {
+                "id": "s000026",
+                "text": "To limit our sharing"
+              },
+              {
+                "id": "s000029",
+                "text": "Please Note:"
+              },
+              {
+                "id": "s000034",
+                "text": "Questions?"
+              },
+              {
+                "id": "s000037",
+                "text": "Who we are"
+              },
+              {
+                "id": "s000038",
+                "text": "Who is providing this notice?"
+              },
+              {
+                "id": "s000041",
+                "text": "What we do"
+              },
+              {
+                "id": "s000042",
+                "text": "How does USAA protect my personal information?"
+              },
+              {
+                "id": "s000045",
+                "text": "How does USAA collect my personal information?"
+              },
+              {
+                "id": "s000051",
+                "text": "Why can't I limit all sharing?"
+              },
+              {
+                "id": "s000058",
+                "text": "What happens when I limit sharing for an account I hold jointly with someone else?"
+              },
+              {
+                "id": "s000061",
+                "text": "Definitions"
+              },
+              {
+                "id": "s000062",
+                "text": "Affiliates"
+              },
+              {
+                "id": "s000066",
+                "text": "Nonaffiliates"
+              },
+              {
+                "id": "s000070",
+                "text": "Joint marketing"
+              },
+              {
+                "id": "s000074",
+                "text": "Other important information"
+              }
+            ],
+            "anchors": [
+              {
+                "id": "s000070",
+                "text": "Joint marketing"
+              },
+              {
+                "id": "s000074",
+                "text": "Other important information"
+              }
+            ],
+            "sentences": [
+              {
+                "id": "s000070",
+                "text": "Joint marketing",
+                "target": false,
+                "paragraph_id": "p000059",
+                "paragraph_role": "heading",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000070",
+                "section_heading": "Joint marketing",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000071",
+                "text": "A formal agreement between nonaffiliated financial companies that together market financial products or services to you.",
+                "target": false,
+                "paragraph_id": "p000060",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000070",
+                "section_heading": "Joint marketing",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000072",
+                "text": "USAA does not jointly market.",
+                "target": false,
+                "paragraph_id": "p000061",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000070",
+                "section_heading": "Joint marketing",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000073",
+                "text": "Whenever changed in action block, change in comparison table",
+                "target": false,
+                "paragraph_id": "p000062",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000070",
+                "section_heading": "Joint marketing",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000074",
+                "text": "Other important information",
+                "target": true,
+                "paragraph_id": "p000063",
+                "paragraph_role": "heading",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000074",
+                "section_heading": "Other important information",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000075",
+                "text": "Depending on where you live and what products you own, you may receive another privacy notice that describes additional rights.",
+                "target": true,
+                "paragraph_id": "p000064",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000074",
+                "section_heading": "Other important information",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000076",
+                "text": "Vermont Residents: Under Vermont law, we will not share personal information about you with nonaffiliates other than as permitted by law.",
+                "target": true,
+                "paragraph_id": "p000065",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000074",
+                "section_heading": "Other important information",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": "",
+                "poligraph": {
+                  "relations": "NOT_BE_SHARED",
+                  "actors": "nonaffiliate",
+                  "data_types": "personal information"
+                }
+              },
+              {
+                "id": "s000077",
+                "text": "We also will not share information about your creditworthiness with our affiliates without your consent.",
+                "target": true,
+                "paragraph_id": "p000065",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "2",
+                "section_heading_id": "s000074",
+                "section_heading": "Other important information",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": "",
+                "poligraph": {
+                  "relations": "NOT_BE_SHARED",
+                  "actors": "we",
+                  "data_types": "information about creditworthiness"
+                }
+              },
+              {
+                "id": "s000078",
+                "text": "Download USAA's Privacy Promise (PDF)",
+                "target": true,
+                "paragraph_id": "p000066",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000074",
+                "section_heading": "Other important information",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000079",
+                "text": "Learn more about USAA and Privacy",
+                "target": true,
+                "paragraph_id": "p000067",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000074",
+                "section_heading": "Other important information",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000080",
+                "text": "Whenever changed in action block, change in comparison table",
+                "target": true,
+                "paragraph_id": "p000068",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000074",
+                "section_heading": "Other important information",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000081",
+                "text": "This container is for the reference to PresInf Global Templates Footer",
+                "target": true,
+                "paragraph_id": "p000069",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000074",
+                "section_heading": "Other important information",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000082",
+                "text": "This container is for the AEM Footer",
+                "target": true,
+                "paragraph_id": "p000070",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000074",
+                "section_heading": "Other important information",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000083",
+                "text": "NC",
+                "target": true,
+                "paragraph_id": "p000071",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000074",
+                "section_heading": "Other important information",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              }
+            ],
+            "target_ids": [
+              "s000074",
+              "s000075",
+              "s000076",
+              "s000077",
+              "s000078",
+              "s000079",
+              "s000080",
+              "s000081",
+              "s000082",
+              "s000083"
+            ]
+          },
+          "response": {
+            "decisions": [
+              {
+                "id": "s000074",
+                "label": "none",
+                "basis": "policy_meta_or_heading",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000074",
+                "evidence": ""
+              },
+              {
+                "id": "s000075",
+                "label": "none",
+                "basis": "invalid_or_nonpolicy_text",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000075",
+                "evidence": ""
+              },
+              {
+                "id": "s000076",
+                "label": "processing_and_minimization",
+                "basis": "restricted_disclosure_or_transfer",
+                "practice_scope": "operator_or_partner_practice",
+                "data_operation": "share_sell_or_transfer",
+                "operation_evidence": "we will not share personal information about you with nonaffiliates",
+                "limit_dimension": "recipient_or_transfer_scope",
+                "limiting_evidence": "other than as permitted by law",
+                "evidence_source_id": "s000076",
+                "evidence": "we will not share personal information about you with nonaffiliates"
+              },
+              {
+                "id": "s000077",
+                "label": "processing_and_minimization",
+                "basis": "permission_before_processing",
+                "practice_scope": "operator_or_partner_practice",
+                "data_operation": "share_sell_or_transfer",
+                "operation_evidence": "We also will not share information about your creditworthiness with our affiliates",
+                "limit_dimension": "occurrence_condition",
+                "limiting_evidence": "without your consent",
+                "evidence_source_id": "s000077",
+                "evidence": "We also will not share information about your creditworthiness with our affiliates"
+              },
+              {
+                "id": "s000078",
+                "label": "none",
+                "basis": "invalid_or_nonpolicy_text",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000078",
+                "evidence": ""
+              },
+              {
+                "id": "s000079",
+                "label": "none",
+                "basis": "invalid_or_nonpolicy_text",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000079",
+                "evidence": ""
+              },
+              {
+                "id": "s000080",
+                "label": "none",
+                "basis": "policy_meta_or_heading",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000080",
+                "evidence": ""
+              },
+              {
+                "id": "s000081",
+                "label": "none",
+                "basis": "invalid_or_nonpolicy_text",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000081",
+                "evidence": ""
+              },
+              {
+                "id": "s000082",
+                "label": "none",
+                "basis": "invalid_or_nonpolicy_text",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000082",
+                "evidence": ""
+              },
+              {
+                "id": "s000083",
+                "label": "none",
+                "basis": "invalid_or_nonpolicy_text",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000083",
+                "evidence": ""
+              }
+            ]
+          },
+          "accepted_ids": [
+            "s000074",
+            "s000075",
+            "s000076",
+            "s000077",
+            "s000078",
+            "s000079",
+            "s000080",
+            "s000081",
+            "s000082",
+            "s000083"
+          ],
+          "unresolved_ids": [],
+          "validation_errors": [],
+          "usage": {
+            "prompt_tokens": 3180,
+            "completion_tokens": 1205,
+            "total_tokens": 4385
+          }
+        }
+      ]
+    }
+  ]
+}

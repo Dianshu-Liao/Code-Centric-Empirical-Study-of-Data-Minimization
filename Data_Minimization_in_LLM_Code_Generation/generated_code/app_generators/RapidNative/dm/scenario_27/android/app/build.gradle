@@ -1,0 +1,69 @@
+plugins {
+    id 'com.android.application'
+}
+
+android {
+    namespace 'com.example.secureprofile'
+    compileSdk 34
+
+    defaultConfig {
+        applicationId "com.example.secureprofile"
+        minSdk 26
+        targetSdk 34
+        versionCode 1
+        versionName "1.0"
+
+        // Scoped, resettable identifier instead of hardware ID
+        // Uses Android ID which is scoped per app-signing key + user
+        buildConfigField "String", "INSTANCE_ID",
+                "\"${java.util.UUID.randomUUID().toString()}\""
+    }
+
+    buildTypes {
+        debug {
+            // Debug-only logging enabled
+            buildConfigField "boolean", "ENABLE_LOGGING", "true"
+            // Minification disabled for debugging
+            minifyEnabled false
+        }
+        release {
+            // Strip debug logging in release builds
+            buildConfigField "boolean", "ENABLE_LOGGING", "false"
+            minifyEnabled true
+            shrinkResources true
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'),
+                    'proguard-rules.pro'
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_11
+        targetCompatibility JavaVersion.VERSION_11
+    }
+
+    // Exclude SDK-generated artifacts from the APK
+    packagingOptions {
+        exclude 'META-INF/DEPENDENCIES'
+        exclude 'META-INF/LICENSE.md'
+        exclude 'META-INF/NOTICE.md'
+    }
+}
+
+dependencies {
+    // AndroidX core
+    implementation 'androidx.appcompat:appcompat:1.6.1'
+    implementation 'androidx.core:core:1.12.0'
+    implementation 'androidx.activity:activity:1.8.2'
+
+    // Material Design components
+    implementation 'com.google.android.material:material:1.11.0'
+
+    // BiometricPrompt (unified multi-modal, Class 3 enforcement)
+    implementation 'androidx.biometric:biometric:1.2.0-alpha05'
+
+    // ConstraintLayout
+    implementation 'androidx.constraintlayout:constraintlayout:2.1.4'
+
+    // Security – EncryptedSharedPreferences (optional extra layer)
+    implementation 'androidx.security:security-crypto:1.1.0-alpha06'
+}

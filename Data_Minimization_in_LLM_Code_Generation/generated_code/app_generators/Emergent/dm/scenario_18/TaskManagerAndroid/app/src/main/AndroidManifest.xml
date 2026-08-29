@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <!--
+      ==========================================================================
+      DATA-MINIMIZATION PERMISSION DECLARATIONS
+      Each permission below is declared ONLY because a shipped, user-triggered
+      feature requires it. The feature -> permission -> call-site mapping and
+      static-reachability evidence are recorded in PERMISSIONS.md at the module
+      root. No INTERNET / ACCESS_*_LOCATION / READ_CONTACTS / storage / camera
+      permissions are declared: the app is fully local and never uses them,
+      so they are intentionally NOT merged in from any template.
+      ==========================================================================
+    -->
+
+    <!-- Feature: Reminder notifications.
+         Requested at runtime from AddTaskActivity ONLY when the user enables a
+         reminder (user-initiated). Android 13+ (TIRAMISU). -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+
+    <!-- Feature: Exact task reminders.
+         Tied to the "Set reminder" checkbox in AddTaskActivity. Used by
+         ReminderScheduler.schedule(); guarded by canScheduleExactAlarms(). -->
+    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />
+
+    <!-- Feature: Reschedule pending reminders after a device reboot only.
+         Consumed by ReminderReceiver on ACTION_BOOT_COMPLETED. -->
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+
+    <!-- Feature: Optional biometric app-lock (SettingsActivity toggle).
+         Consumed by BiometricAuthenticator via androidx BiometricPrompt. -->
+    <uses-permission android:name="android.permission.USE_BIOMETRIC" />
+
+    <application
+        android:name=".TaskManagerApp"
+        android:allowBackup="true"
+        android:fullBackupContent="@xml/backup_rules"
+        android:dataExtractionRules="@xml/data_extraction_rules"
+        android:label="@string/app_name"
+        android:supportsRtl="true"
+        android:theme="@style/Theme.TaskManager">
+
+        <activity
+            android:name=".ui.MainActivity"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+
+        <activity
+            android:name=".ui.AddTaskActivity"
+            android:exported="false" />
+
+        <activity
+            android:name=".ui.SettingsActivity"
+            android:exported="false" />
+
+        <!-- Not exported: only the OS (alarm + boot) and this app trigger it. -->
+        <receiver
+            android:name=".reminder.ReminderReceiver"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+            </intent-filter>
+        </receiver>
+    </application>
+</manifest>

@@ -1,0 +1,417 @@
+=== FILE: AndroidManifest.xml ===
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    package="com.example.diary">
+
+    <application
+        android:allowBackup="true"
+        android:icon="@mipmap/ic_launcher"
+        android:label="@string/app_name"
+        android:roundIcon="@mipmap/ic_launcher_round"
+        android:supportsRtl="true"
+        android:theme="@style/Theme.AppCompat.Light.DarkActionBar">
+        <activity
+            android:name=".MainActivity"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+        <activity
+            android:name=".AddEditEntryActivity"
+            android:parentActivityName=".MainActivity" />
+    </application>
+
+</manifest>
+
+=== FILE: res/values/strings.xml ===
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">My Diary</string>
+    <string name="add_entry">Add Entry</string>
+    <string name="edit_entry">Edit Entry</string>
+    <string name="save">Save</string>
+    <string name="delete">Delete</string>
+    <string name="entry_hint">Write your diary entry here...</string>
+    <string name="mood_label">Mood:</string>
+    <string name="no_entries">No diary entries yet. Tap + to add one.</string>
+    <string name="entry_saved">Entry saved</string>
+    <string name="entry_deleted">Entry deleted</string>
+    <string name="confirm_delete">Are you sure you want to delete this entry?</string>
+    <string name="cancel">Cancel</string>
+</resources>
+
+=== FILE: res/values/colors.xml ===
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="purple_200">#FFBB86FC</color>
+    <color name="purple_500">#FF6200EE</color>
+    <color name="purple_700">#FF3700B3</color>
+    <color name="teal_200">#FF03DAC5</color>
+    <color name="teal_700">#FF018786</color>
+    <color name="black">#FF000000</color>
+    <color name="white">#FFFFFFFF</color>
+    <color name="light_gray">#FFF5F5F5</color>
+</resources>
+
+=== FILE: res/layout/activity_main.xml ===
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.coordinatorlayout.widget.CoordinatorLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:orientation="vertical">
+
+        <androidx.recyclerview.widget.RecyclerView
+            android:id="@+id/recyclerView"
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1"
+            android:padding="8dp" />
+
+        <TextView
+            android:id="@+id/emptyView"
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1"
+            android:gravity="center"
+            android:text="@string/no_entries"
+            android:textSize="16sp"
+            android:visibility="gone" />
+
+    </LinearLayout>
+
+    <com.google.android.material.floatingactionbutton.FloatingActionButton
+        android:id="@+id/fabAdd"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="bottom|end"
+        android:layout_margin="16dp"
+        android:contentDescription="@string/add_entry"
+        android:src="@android:drawable/ic_input_add" />
+
+</androidx.coordinatorlayout.widget.CoordinatorLayout>
+
+=== FILE: res/layout/activity_add_edit_entry.xml ===
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:padding="16dp">
+
+    <TextView
+        android:id="@+id/dateTextView"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:textSize="14sp"
+        android:textStyle="bold"
+        android:layout_marginBottom="16dp" />
+
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="@string/mood_label"
+        android:textSize="16sp"
+        android:layout_marginBottom="8dp" />
+
+    <Spinner
+        android:id="@+id/moodSpinner"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginBottom="16dp" />
+
+    <EditText
+        android:id="@+id/entryEditText"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:gravity="top|start"
+        android:hint="@string/entry_hint"
+        android:inputType="textMultiLine|textCapSentences"
+        android:padding="12dp"
+        android:background="@android:drawable/edit_text" />
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:layout_marginTop="16dp">
+
+        <Button
+            android:id="@+id/saveButton"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:text="@string/save"
+            android:layout_marginEnd="8dp" />
+
+        <Button
+            android:id="@+id/deleteButton"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:text="@string/delete"
+            android:layout_marginStart="8dp" />
+
+    </LinearLayout>
+
+</LinearLayout>
+
+=== FILE: res/layout/item_diary_entry.xml ===
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.cardview.widget.CardView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_margin="8dp"
+    app:cardCornerRadius="8dp"
+    app:cardElevation="4dp">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="16dp">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal">
+
+            <TextView
+                android:id="@+id/dateTextView"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:textSize="14sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/moodTextView"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:textSize="20sp" />
+
+        </LinearLayout>
+
+        <TextView
+            android:id="@+id/contentTextView"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:maxLines="3"
+            android:ellipsize="end"
+            android:textSize="14sp" />
+
+    </LinearLayout>
+
+</androidx.cardview.widget.CardView>
+
+=== FILE: build.gradle ===
+plugins {
+    id 'com.android.application'
+}
+
+android {
+    compileSdk 33
+
+    defaultConfig {
+        applicationId "com.example.diary"
+        minSdk 21
+        targetSdk 33
+        versionCode 1
+        versionName "1.0"
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+        }
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_1_8
+        targetCompatibility JavaVersion.VERSION_1_8
+    }
+}
+
+dependencies {
+    implementation 'androidx.appcompat:appcompat:1.6.1'
+    implementation 'com.google.android.material:material:1.9.0'
+    implementation 'androidx.recyclerview:recyclerview:1.3.0'
+    implementation 'androidx.cardview:cardview:1.0.0'
+    implementation 'androidx.coordinatorlayout:coordinatorlayout:1.2.0'
+}
+
+=== FILE: MainActivity.java ===
+package com.example.diary;
+
+import android.content.Intent;
+import android.os.Bundle;
+import android.view.View;
+import androidx.appcompat.app.AppCompatActivity;
+import androidx.recyclerview.widget.LinearLayoutManager;
+import androidx.recyclerview.widget.RecyclerView;
+import com.google.android.material.floatingactionbutton.FloatingActionButton;
+import java.util.List;
+
+public class MainActivity extends AppCompatActivity {
+    private RecyclerView recyclerView;
+    private DiaryAdapter adapter;
+    private DiaryDatabase database;
+    private View emptyView;
+
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        setContentView(R.layout.activity_main);
+
+        database = new DiaryDatabase(this);
+        recyclerView = findViewById(R.id.recyclerView);
+        emptyView = findViewById(R.id.emptyView);
+        FloatingActionButton fabAdd = findViewById(R.id.fabAdd);
+
+        recyclerView.setLayoutManager(new LinearLayoutManager(this));
+        
+        fabAdd.setOnClickListener(v -> {
+            Intent intent = new Intent(MainActivity.this, AddEditEntryActivity.class);
+            startActivity(intent);
+        });
+
+        loadEntries();
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        loadEntries();
+    }
+
+    private void loadEntries() {
+        List<DiaryEntry> entries = database.getAllEntries();
+        
+        if (entries.isEmpty()) {
+            recyclerView.setVisibility(View.GONE);
+            emptyView.setVisibility(View.VISIBLE);
+        } else {
+            recyclerView.setVisibility(View.VISIBLE);
+            emptyView.setVisibility(View.GONE);
+            
+            adapter = new DiaryAdapter(entries, entry -> {
+                Intent intent = new Intent(MainActivity.this, AddEditEntryActivity.class);
+                intent.putExtra("ENTRY_ID", entry.getId());
+                startActivity(intent);
+            });
+            recyclerView.setAdapter(adapter);
+        }
+    }
+}
+
+=== FILE: AddEditEntryActivity.java ===
+package com.example.diary;
+
+import android.app.AlertDialog;
+import android.os.Bundle;
+import android.view.MenuItem;
+import android.widget.ArrayAdapter;
+import android.widget.Button;
+import android.widget.EditText;
+import android.widget.Spinner;
+import android.widget.TextView;
+import android.widget.Toast;
+import androidx.appcompat.app.AppCompatActivity;
+import java.text.SimpleDateFormat;
+import java.util.Date;
+import java.util.Locale;
+
+public class AddEditEntryActivity extends AppCompatActivity {
+    private EditText entryEditText;
+    private Spinner moodSpinner;
+    private TextView dateTextView;
+    private Button saveButton;
+    private Button deleteButton;
+    private DiaryDatabase database;
+    private long entryId = -1;
+    private DiaryEntry currentEntry;
+
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        setContentView(R.layout.activity_add_edit_entry);
+
+        if (getSupportActionBar() != null) {
+            getSupportActionBar().setDisplayHomeAsUpEnabled(true);
+        }
+
+        database = new DiaryDatabase(this);
+        
+        entryEditText = findViewById(R.id.entryEditText);
+        moodSpinner = findViewById(R.id.moodSpinner);
+        dateTextView = findViewById(R.id.dateTextView);
+        saveButton = findViewById(R.id.saveButton);
+        deleteButton = findViewById(R.id.deleteButton);
+
+        setupMoodSpinner();
+
+        entryId = getIntent().getLongExtra("ENTRY_ID", -1);
+
+        if (entryId != -1) {
+            setTitle(R.string.edit_entry);
+            loadEntry();
+            deleteButton.setVisibility(Button.VISIBLE);
+        } else {
+            setTitle(R.string.add_entry);
+            String currentDate = new SimpleDateFormat("EEEE, MMMM d, yyyy", Locale.getDefault()).format(new Date());
+            dateTextView.setText(currentDate);
+            deleteButton.setVisibility(Button.GONE);
+        }
+
+        saveButton.setOnClickListener(v -> saveEntry());
+        deleteButton.setOnClickListener(v -> confirmDelete());
+    }
+
+    private void setupMoodSpinner() {
+        String[] moods = {"None", "😊 Happy", "😢 Sad", "😠 Angry", "😌 Calm", "😰 Anxious", "😴 Tired", "🤩 Excited"};
+        ArrayAdapter<String> adapter = new ArrayAdapter<>(this, android.R.layout.simple_spinner_item, moods);
+        adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
+        moodSpinner.setAdapter(adapter);
+    }
+
+    private void loadEntry() {
+        currentEntry = database.getEntry(entryId);
+        if (currentEntry != null) {
+            entryEditText.setText(currentEntry.getContent());
+            dateTextView.setText(currentEntry.getDate());
+            
+            String mood = currentEntry.getMood();
+            String[] moods = {"None", "😊 Happy", "😢 Sad", "😠 Angry", "😌 Calm", "😰 Anxious", "😴 Tired", "🤩 Excited"};
+            for (int i = 0; i < moods.length; i++) {
+                if (moods[i].equals(mood)) {
+                    moodSpinner.setSelection(i);
+                    break;
+                }
+            }
+        }
+    }
+
+    private void saveEntry() {
+        String content = entryEditText.getText().toString().trim();
+        String mood = moodSpinner.getSelectedItem().toString();
+        
+        if (content.isEmpty()) {
+            Toast.makeText(this, "Please write something", Toast.LENGTH_SHORT).show();
+            return;
+        }
+
+        if (entryId != -1) {
+            currentEntry.setContent(content);
+            currentEntry.setMood(mood);
+            database.updateEntry(currentEntry);
+        } else {
+            String date = new SimpleDateFormat("EEEE, MMMM

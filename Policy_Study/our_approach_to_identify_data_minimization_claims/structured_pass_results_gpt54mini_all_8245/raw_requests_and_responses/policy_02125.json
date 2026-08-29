@@ -1,0 +1,1554 @@
+{
+  "sample_id": "policy_02125",
+  "model": "gpt-5.4-mini-20260317",
+  "system_prompt": "You label sentence-level units from a privacy policy using this exact three-class ontology:\n\n- none = (data_processing=0, dm_claim=0)\n- processing = (data_processing=1, dm_claim=0)\n- processing_and_minimization = (data_processing=1, dm_claim=1)\n\nThe combination (data_processing=0, dm_claim=1) is impossible. Decide data processing first, then data minimization.\n\nDATA PROCESSING\nA unit is processing only when it asserts a concrete operation on data: collect, receive, access, obtain, use, analyze, infer, store, retain, share, disclose, sell, transfer, delete, erase, anonymize, aggregate, encrypt, hash, mask, pseudonymize, modify, or another concrete transformation. A negative practice such as \"we do not collect location\" still describes processing. A short list or table item may inherit an operation from an explicit anchor such as \"We collect the following:\".\n\nUse none for headings, definitions, policy-update history, contact details, descriptions of what the policy explains, product features without a data operation, generic security/privacy assurances, and bare rights or request mechanisms. \"You may request deletion\" is none. \"We delete data after verifying a request\" is processing_and_minimization. \"We provide a copy after verifying a request\" is processing.\n\nDATA MINIMIZATION\nBefore deciding DM, reconstruct the complete proposition. If composed_with_anchor is present, read it as one grammatical statement: the anchor supplies the operation or limitation and the target supplies its list item. Apply an explicit limiting anchor to every governed item, even when the item has no verb. Do not import a limitation across a new heading or into an unrelated sentence.\n\nUse processing_and_minimization only when that complete proposition states a concrete boundary that reduces, avoids, conditions, or terminates processing. Valid boundaries include:\n- only necessary/minimum/limited data;\n- processing only for an exclusive purpose, feature, time, or condition;\n- not collecting, using, selling, sharing, retaining, or transferring data;\n- disclosure or transfer limited to minimum/necessary information or explicitly prohibited outside a narrow scope;\n- local/on-device processing or data not leaving the device;\n- a fixed or necessity-bounded retention period;\n- actual deletion/anonymization after an event or when no longer needed;\n- an opt-out, setting, or uninstall explicitly stated to stop or reduce processing;\n- permission explicitly required before a specified collection or access.\n\nHard negatives for minimization:\n- An ordinary purpose is processing, not minimization: \"We use data to improve services.\"\n- A legal basis is not a scope limit: \"We process data as required by law.\"\n- A bare right/request is none: \"You may request deletion\" or \"You may withdraw consent.\"\n- A right, control, button, setting, or opt-out is not DM unless the text explicitly states which collection, use, sharing, sale, or retention actually stops or decreases when exercised.\n- A deletion request or right is not DM unless the operator commits to delete/anonymize data after the request or another event.\n- Consent, authorization, a named recipient, or an enumerated legal disclosure exception states who may process or why processing is allowed; none is DM by itself. Require an additional explicit reduction in data type, amount, purpose, time, or occurrence.\n- \"Necessary\" is not DM when it merely describes a legal basis, service dependency, cookie category, password, purchase, or ordinary purpose. It must grammatically limit the data or operation.\n- UI labels and fragments such as \"Do not sell my information\", \"Necessary\", and \"Always Enabled\" are none unless surrounding policy prose turns them into an operator commitment.\n- Encryption, hashing, access control, Keystore, and generic security alone are processing but not minimization.\n- A bare data-type list item inherits its processing operation, but does not inherit a nearby minimization label unless an explicit limiting anchor grammatically governs that item.\n- Consent alone is not minimization unless it concretely controls whether/when a specified operation occurs.\n- A terms-of-use command prohibiting the user from collecting another person's data is a user_conduct_rule, not the operator's privacy practice, and is none.\n\nMANDATORY HARD-NEGATIVE GATE\nBefore returning processing_and_minimization, explicitly reject all five cases below\nunless the quoted limiting evidence states the required reduction:\n1. Ordinary purpose: naming why data is used is not an exclusive-purpose limit.\n2. Named recipient: naming who receives data is not a disclosure-scope limit.\n3. Consent/legal basis: permission or legal authorization is not minimization unless\n    it concretely controls whether or when the specified operation occurs.\n4. Deletion right: a request/right is not an operator commitment to delete.\n5. Opt-out/control: a choice or setting is not DM unless processing explicitly stops,\n    decreases, or is prevented when exercised.\n\nMANDATORY SEMANTIC DECOMPOSITION\nFor every target, first identify practice_scope. Use operator_or_partner_practice only for an actual practice of the policy operator or a service provider/partner processing on its behalf. Use data_subject_right_or_request for bare rights and request instructions, user_conduct_rule for commands governing what a user must not do, and no_data_practice otherwise.\n\nIdentify data_operation and quote operation_evidence from the target's own text or composed_with_anchor proposition. A neighboring sentence may clarify meaning but cannot supply the entire data operation. \"These services do not address children\" has no data operation; \"We do not collect children's data\" has collect_or_receive.\n\nThen identify limit_dimension. Use a non-none dimension only when the complete target proposition contains a concrete boundary on the operator_or_partner_practice. Quote that boundary verbatim in limiting_evidence. A DM decision is invalid unless practice_scope is operator_or_partner_practice, data_operation is non-none, limit_dimension is non-none, and limiting_evidence states how processing is reduced, avoided, conditioned, or terminated. For processing or none, limit_dimension must be none and limiting_evidence empty.\n\nExamples:\n\"We collect your email address.\" -> processing\n\"We collect only the email required to create an account.\" -> processing_and_minimization\n\"We use information to provide and improve services.\" -> processing\n\"We use location solely to provide navigation.\" -> processing_and_minimization\n\"We may share information with advertising partners.\" -> processing\n\"We do not sell personal information.\" -> processing_and_minimization\n\"We encrypt information in transit.\" -> processing\n\"We take reasonable security measures.\" -> none\n\"You have the right to request deletion.\" -> none\n\"We delete server logs after seven days.\" -> processing_and_minimization\n\nSTRUCTURE AND EVIDENCE\nEach target contains structural context. PoliGraph is auxiliary and can be wrong; never label a sentence solely because PoliGraph selected it. Return every target ID exactly once. For a positive class, provide a short verbatim evidence span and the ID containing that span. Evidence may come from the target or its supplied anchor/context. For none, return empty evidence fields. The basis must match the decisive reason.",
+  "configuration": {
+    "max_targets": 40,
+    "context_sentences": 4
+  },
+  "chunks": [
+    {
+      "chunk_id": 1,
+      "attempts": [
+        {
+          "attempt": 1,
+          "status": "partial_attempt",
+          "input": {
+            "policy_id": "policy_02125",
+            "chunk_id": 1,
+            "document_outline": [
+              {
+                "id": "s000001",
+                "text": "Earthkwak Games' Privacy Policy"
+              },
+              {
+                "id": "s000007",
+                "text": "Which data is collected?"
+              },
+              {
+                "id": "s000015",
+                "text": "How is this data used?"
+              },
+              {
+                "id": "s000017",
+                "text": "When is this data collected?"
+              },
+              {
+                "id": "s000022",
+                "text": "Personal data concerning children"
+              },
+              {
+                "id": "s000024",
+                "text": "Super Bear Adventure"
+              }
+            ],
+            "anchors": [
+              {
+                "id": "s000001",
+                "text": "Earthkwak Games' Privacy Policy"
+              },
+              {
+                "id": "s000007",
+                "text": "Which data is collected?"
+              },
+              {
+                "id": "s000008",
+                "text": "With your prior consent, advertising partners may collect and process the following data when you are playing our games for advertising purposes:"
+              },
+              {
+                "id": "s000015",
+                "text": "How is this data used?"
+              },
+              {
+                "id": "s000017",
+                "text": "When is this data collected?"
+              },
+              {
+                "id": "s000019",
+                "text": "There is no data collection on the console ports of our games or on our websites:"
+              },
+              {
+                "id": "s000022",
+                "text": "Personal data concerning children"
+              },
+              {
+                "id": "s000024",
+                "text": "Super Bear Adventure"
+              },
+              {
+                "id": "s000026",
+                "text": "Advertising partners implementing SDKs through the Android and iOS versions are:"
+              }
+            ],
+            "sentences": [
+              {
+                "id": "s000001",
+                "text": "Earthkwak Games' Privacy Policy",
+                "target": true,
+                "paragraph_id": "p000001",
+                "paragraph_role": "heading",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000001",
+                "section_heading": "Earthkwak Games' Privacy Policy",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000002",
+                "text": "Updated Septembre 2, 2025",
+                "target": true,
+                "paragraph_id": "p000002",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000001",
+                "section_heading": "Earthkwak Games' Privacy Policy",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000003",
+                "text": "Earthkwak Games (\"we\", \"our\", or \"Earthkwak Games\") is a limited liability unipersonal company owned by Stéphane Hulot, incorporated in France, with our main activity being developing and self-publishing video games.",
+                "target": true,
+                "paragraph_id": "p000003",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000001",
+                "section_heading": "Earthkwak Games' Privacy Policy",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000004",
+                "text": "Earthkwak Games does not collect, process or store any personal data from the user.",
+                "target": true,
+                "paragraph_id": "p000004",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000001",
+                "section_heading": "Earthkwak Games' Privacy Policy",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": "",
+                "poligraph": {
+                  "relations": "NOT_COLLECT; NOT_STORE; NOT_USE",
+                  "actors": "earthkwak games",
+                  "data_types": "personal information"
+                }
+              },
+              {
+                "id": "s000005",
+                "text": "We will never ask for a login or password, and the user will never transmit any personal data directly to Earthkwak Games.",
+                "target": true,
+                "paragraph_id": "p000004",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "2",
+                "section_heading_id": "s000001",
+                "section_heading": "Earthkwak Games' Privacy Policy",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": "",
+                "poligraph": {
+                  "relations": "NOT_BE_SHARED",
+                  "actors": "earthkwak games",
+                  "data_types": "personal information"
+                }
+              },
+              {
+                "id": "s000006",
+                "text": "However, our video games run on the Unity game engine and use external tools (Software Development Kit, known as \" SDK \") implemented by advertising partners.",
+                "target": true,
+                "paragraph_id": "p000004",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "3",
+                "section_heading_id": "s000001",
+                "section_heading": "Earthkwak Games' Privacy Policy",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000007",
+                "text": "Which data is collected?",
+                "target": true,
+                "paragraph_id": "p000005",
+                "paragraph_role": "heading",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000007",
+                "section_heading": "Which data is collected?",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000008",
+                "text": "With your prior consent, advertising partners may collect and process the following data when you are playing our games for advertising purposes:",
+                "target": true,
+                "paragraph_id": "p000006",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000007",
+                "section_heading": "Which data is collected?",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": "",
+                "poligraph": {
+                  "relations": "COLLECT; USE",
+                  "actors": "advertiser",
+                  "data_types": "advertising id; advertising preference; country; country setting; device information; ip address; preferred language"
+                }
+              },
+              {
+                "id": "s000009",
+                "text": "Advertising IDs: GAID for Android devices and IDFA for IOS devices",
+                "target": true,
+                "paragraph_id": "p000007",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000007",
+                "section_heading": "Which data is collected?",
+                "list_anchor_id": "s000008",
+                "list_anchor": "With your prior consent, advertising partners may collect and process the following data when you are playing our games for advertising purposes:",
+                "composed_with_anchor": "With your prior consent, advertising partners may collect and process the following data when you are playing our games for advertising purposes: Advertising IDs: GAID for Android devices and IDFA for IOS devices",
+                "poligraph": {
+                  "relations": "COLLECT; USE",
+                  "actors": "advertiser",
+                  "data_types": "advertising id"
+                }
+              },
+              {
+                "id": "s000010",
+                "text": "IP Address",
+                "target": true,
+                "paragraph_id": "p000008",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000007",
+                "section_heading": "Which data is collected?",
+                "list_anchor_id": "s000008",
+                "list_anchor": "With your prior consent, advertising partners may collect and process the following data when you are playing our games for advertising purposes:",
+                "composed_with_anchor": "With your prior consent, advertising partners may collect and process the following data when you are playing our games for advertising purposes: IP Address",
+                "poligraph": {
+                  "relations": "COLLECT; USE",
+                  "actors": "advertiser",
+                  "data_types": "ip address"
+                }
+              },
+              {
+                "id": "s000011",
+                "text": "Country, time zone, and locale settings (country and preferred language)",
+                "target": true,
+                "paragraph_id": "p000009",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000007",
+                "section_heading": "Which data is collected?",
+                "list_anchor_id": "s000008",
+                "list_anchor": "With your prior consent, advertising partners may collect and process the following data when you are playing our games for advertising purposes:",
+                "composed_with_anchor": "With your prior consent, advertising partners may collect and process the following data when you are playing our games for advertising purposes: Country, time zone, and locale settings (country and preferred language)"
+              },
+              {
+                "id": "s000012",
+                "text": "Device informations such as manufacturer, model, components, operating system, carrier",
+                "target": true,
+                "paragraph_id": "p000010",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000007",
+                "section_heading": "Which data is collected?",
+                "list_anchor_id": "s000008",
+                "list_anchor": "With your prior consent, advertising partners may collect and process the following data when you are playing our games for advertising purposes:",
+                "composed_with_anchor": "With your prior consent, advertising partners may collect and process the following data when you are playing our games for advertising purposes: Device informations such as manufacturer, model, components, operating system, carrier"
+              },
+              {
+                "id": "s000013",
+                "text": "Time spent playing the app, time spent watching ads and potential clicks on these ads",
+                "target": true,
+                "paragraph_id": "p000011",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000007",
+                "section_heading": "Which data is collected?",
+                "list_anchor_id": "s000008",
+                "list_anchor": "With your prior consent, advertising partners may collect and process the following data when you are playing our games for advertising purposes:",
+                "composed_with_anchor": "With your prior consent, advertising partners may collect and process the following data when you are playing our games for advertising purposes: Time spent playing the app, time spent watching ads and potential clicks on these ads"
+              },
+              {
+                "id": "s000014",
+                "text": "Advertising and tracking preferences and restrictions",
+                "target": true,
+                "paragraph_id": "p000012",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000007",
+                "section_heading": "Which data is collected?",
+                "list_anchor_id": "s000008",
+                "list_anchor": "With your prior consent, advertising partners may collect and process the following data when you are playing our games for advertising purposes:",
+                "composed_with_anchor": "With your prior consent, advertising partners may collect and process the following data when you are playing our games for advertising purposes: Advertising and tracking preferences and restrictions"
+              },
+              {
+                "id": "s000015",
+                "text": "How is this data used?",
+                "target": true,
+                "paragraph_id": "p000013",
+                "paragraph_role": "heading",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000015",
+                "section_heading": "How is this data used?",
+                "list_anchor_id": "s000008",
+                "list_anchor": "With your prior consent, advertising partners may collect and process the following data when you are playing our games for advertising purposes:",
+                "composed_with_anchor": "With your prior consent, advertising partners may collect and process the following data when you are playing our games for advertising purposes: How is this data used?"
+              },
+              {
+                "id": "s000016",
+                "text": "The data that is collected through advertising partners SDKs is used to provide personalized ads to the user in order to provide a better experience.",
+                "target": true,
+                "paragraph_id": "p000014",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000015",
+                "section_heading": "How is this data used?",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000017",
+                "text": "When is this data collected?",
+                "target": true,
+                "paragraph_id": "p000015",
+                "paragraph_role": "heading",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000017",
+                "section_heading": "When is this data collected?",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000018",
+                "text": "Data is collected when you are playing the Android or iOS versions of our games.",
+                "target": true,
+                "paragraph_id": "p000016",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000017",
+                "section_heading": "When is this data collected?",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000019",
+                "text": "There is no data collection on the console ports of our games or on our websites:",
+                "target": true,
+                "paragraph_id": "p000017",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000017",
+                "section_heading": "When is this data collected?",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000020",
+                "text": "earthkwak.games",
+                "target": true,
+                "paragraph_id": "p000018",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000017",
+                "section_heading": "When is this data collected?",
+                "list_anchor_id": "s000019",
+                "list_anchor": "There is no data collection on the console ports of our games or on our websites:",
+                "composed_with_anchor": "There is no data collection on the console ports of our games or on our websites: earthkwak.games"
+              },
+              {
+                "id": "s000021",
+                "text": "superbearadventure.com",
+                "target": true,
+                "paragraph_id": "p000019",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000017",
+                "section_heading": "When is this data collected?",
+                "list_anchor_id": "s000019",
+                "list_anchor": "There is no data collection on the console ports of our games or on our websites:",
+                "composed_with_anchor": "There is no data collection on the console ports of our games or on our websites: superbearadventure.com"
+              },
+              {
+                "id": "s000022",
+                "text": "Personal data concerning children",
+                "target": true,
+                "paragraph_id": "p000020",
+                "paragraph_role": "heading",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000022",
+                "section_heading": "Personal data concerning children",
+                "list_anchor_id": "s000019",
+                "list_anchor": "There is no data collection on the console ports of our games or on our websites:",
+                "composed_with_anchor": "There is no data collection on the console ports of our games or on our websites: Personal data concerning children"
+              },
+              {
+                "id": "s000023",
+                "text": "Earthkwak Games does not knowingly collect or transmit any personal data concerning children under 16 years old.",
+                "target": true,
+                "paragraph_id": "p000021",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000022",
+                "section_heading": "Personal data concerning children",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": "",
+                "poligraph": {
+                  "relations": "NOT_COLLECT",
+                  "actors": "earthkwak games",
+                  "data_types": "personal datum concern child under @children"
+                }
+              },
+              {
+                "id": "s000024",
+                "text": "Super Bear Adventure",
+                "target": true,
+                "paragraph_id": "p000022",
+                "paragraph_role": "heading",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000024",
+                "section_heading": "Super Bear Adventure",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000025",
+                "text": "Super Bear Adventure is a video game developed and published by Earthkwak Games for Android, iOS and the Nintendo Switch™.",
+                "target": true,
+                "paragraph_id": "p000023",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000024",
+                "section_heading": "Super Bear Adventure",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000026",
+                "text": "Advertising partners implementing SDKs through the Android and iOS versions are:",
+                "target": true,
+                "paragraph_id": "p000024",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000024",
+                "section_heading": "Super Bear Adventure",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000027",
+                "text": "Applovin Max See Applovin's privacy policy",
+                "target": true,
+                "paragraph_id": "p000025",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000024",
+                "section_heading": "Super Bear Adventure",
+                "list_anchor_id": "s000026",
+                "list_anchor": "Advertising partners implementing SDKs through the Android and iOS versions are:",
+                "composed_with_anchor": "Advertising partners implementing SDKs through the Android and iOS versions are: Applovin Max See Applovin's privacy policy"
+              },
+              {
+                "id": "s000028",
+                "text": "Google AdMob See Google's privacy policy",
+                "target": true,
+                "paragraph_id": "p000026",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000024",
+                "section_heading": "Super Bear Adventure",
+                "list_anchor_id": "s000026",
+                "list_anchor": "Advertising partners implementing SDKs through the Android and iOS versions are:",
+                "composed_with_anchor": "Advertising partners implementing SDKs through the Android and iOS versions are: Google AdMob See Google's privacy policy"
+              },
+              {
+                "id": "s000029",
+                "text": "Mintegral See Mintegral's privacy policy",
+                "target": true,
+                "paragraph_id": "p000027",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000024",
+                "section_heading": "Super Bear Adventure",
+                "list_anchor_id": "s000026",
+                "list_anchor": "Advertising partners implementing SDKs through the Android and iOS versions are:",
+                "composed_with_anchor": "Advertising partners implementing SDKs through the Android and iOS versions are: Mintegral See Mintegral's privacy policy"
+              },
+              {
+                "id": "s000030",
+                "text": "Facebook See Facebook's privacy policy",
+                "target": true,
+                "paragraph_id": "p000028",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000024",
+                "section_heading": "Super Bear Adventure",
+                "list_anchor_id": "s000026",
+                "list_anchor": "Advertising partners implementing SDKs through the Android and iOS versions are:",
+                "composed_with_anchor": "Advertising partners implementing SDKs through the Android and iOS versions are: Facebook See Facebook's privacy policy"
+              },
+              {
+                "id": "s000031",
+                "text": "Pangle See Pangle's privacy policy",
+                "target": true,
+                "paragraph_id": "p000029",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000024",
+                "section_heading": "Super Bear Adventure",
+                "list_anchor_id": "s000026",
+                "list_anchor": "Advertising partners implementing SDKs through the Android and iOS versions are:",
+                "composed_with_anchor": "Advertising partners implementing SDKs through the Android and iOS versions are: Pangle See Pangle's privacy policy"
+              },
+              {
+                "id": "s000032",
+                "text": "Unity Ads See Unity's privacy policy",
+                "target": true,
+                "paragraph_id": "p000030",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000024",
+                "section_heading": "Super Bear Adventure",
+                "list_anchor_id": "s000026",
+                "list_anchor": "Advertising partners implementing SDKs through the Android and iOS versions are:",
+                "composed_with_anchor": "Advertising partners implementing SDKs through the Android and iOS versions are: Unity Ads See Unity's privacy policy"
+              }
+            ],
+            "target_ids": [
+              "s000001",
+              "s000002",
+              "s000003",
+              "s000004",
+              "s000005",
+              "s000006",
+              "s000007",
+              "s000008",
+              "s000009",
+              "s000010",
+              "s000011",
+              "s000012",
+              "s000013",
+              "s000014",
+              "s000015",
+              "s000016",
+              "s000017",
+              "s000018",
+              "s000019",
+              "s000020",
+              "s000021",
+              "s000022",
+              "s000023",
+              "s000024",
+              "s000025",
+              "s000026",
+              "s000027",
+              "s000028",
+              "s000029",
+              "s000030",
+              "s000031",
+              "s000032"
+            ]
+          },
+          "response": {
+            "decisions": [
+              {
+                "id": "s000001",
+                "label": "none",
+                "basis": "policy_meta_or_heading",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000001",
+                "evidence": "Earthkwak Games' Privacy Policy"
+              },
+              {
+                "id": "s000002",
+                "label": "none",
+                "basis": "policy_meta_or_heading",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000002",
+                "evidence": "Updated Septembre 2, 2025"
+              },
+              {
+                "id": "s000003",
+                "label": "none",
+                "basis": "definition_or_feature_only",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000003",
+                "evidence": "developing and self-publishing video games"
+              },
+              {
+                "id": "s000004",
+                "label": "processing_and_minimization",
+                "basis": "negative_processing_practice",
+                "practice_scope": "operator_or_partner_practice",
+                "data_operation": "collect_or_receive",
+                "operation_evidence": "does not collect, process or store any personal data",
+                "limit_dimension": "data_scope",
+                "limiting_evidence": "does not collect, process or store any personal data",
+                "evidence_source_id": "s000004",
+                "evidence": "does not collect, process or store any personal data"
+              },
+              {
+                "id": "s000005",
+                "label": "processing_and_minimization",
+                "basis": "negative_processing_practice",
+                "practice_scope": "operator_or_partner_practice",
+                "data_operation": "collect_or_receive",
+                "operation_evidence": "will never ask for a login or password, and the user will never transmit any personal data directly to Earthkwak Games",
+                "limit_dimension": "data_scope",
+                "limiting_evidence": "will never ask for a login or password, and the user will never transmit any personal data directly to Earthkwak Games",
+                "evidence_source_id": "s000005",
+                "evidence": "will never ask for a login or password, and the user will never transmit any personal data directly to Earthkwak Games"
+              },
+              {
+                "id": "s000006",
+                "label": "none",
+                "basis": "definition_or_feature_only",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000006",
+                "evidence": "Unity game engine and use external tools (Software Development Kit, known as \" SDK \") implemented by advertising partners"
+              },
+              {
+                "id": "s000007",
+                "label": "none",
+                "basis": "policy_meta_or_heading",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000007",
+                "evidence": "Which data is collected?"
+              },
+              {
+                "id": "s000008",
+                "label": "processing_and_minimization",
+                "basis": "permission_before_processing",
+                "practice_scope": "operator_or_partner_practice",
+                "data_operation": "collect_or_receive",
+                "operation_evidence": "advertising partners may collect and process the following data",
+                "limit_dimension": "occurrence_condition",
+                "limiting_evidence": "With your prior consent",
+                "evidence_source_id": "s000008",
+                "evidence": "With your prior consent, advertising partners may collect and process the following data when you are playing our games for advertising purposes:"
+              },
+              {
+                "id": "s000009",
+                "label": "processing_and_minimization",
+                "basis": "permission_before_processing",
+                "practice_scope": "operator_or_partner_practice",
+                "data_operation": "collect_or_receive",
+                "operation_evidence": "Advertising IDs: GAID for Android devices and IDFA for IOS devices",
+                "limit_dimension": "occurrence_condition",
+                "limiting_evidence": "With your prior consent",
+                "evidence_source_id": "s000009",
+                "evidence": "With your prior consent, advertising partners may collect and process the following data when you are playing our games for advertising purposes: Advertising IDs: GAID for Android devices and IDFA for IOS devices"
+              },
+              {
+                "id": "s000010",
+                "label": "processing_and_minimization",
+                "basis": "permission_before_processing",
+                "practice_scope": "operator_or_partner_practice",
+                "data_operation": "collect_or_receive",
+                "operation_evidence": "IP Address",
+                "limit_dimension": "occurrence_condition",
+                "limiting_evidence": "With your prior consent",
+                "evidence_source_id": "s000010",
+                "evidence": "With your prior consent, advertising partners may collect and process the following data when you are playing our games for advertising purposes: IP Address"
+              },
+              {
+                "id": "s000011",
+                "label": "processing_and_minimization",
+                "basis": "permission_before_processing",
+                "practice_scope": "operator_or_partner_practice",
+                "data_operation": "collect_or_receive",
+                "operation_evidence": "Country, time zone, and locale settings (country and preferred language)",
+                "limit_dimension": "occurrence_condition",
+                "limiting_evidence": "With your prior consent",
+                "evidence_source_id": "s000011",
+                "evidence": "With your prior consent, advertising partners may collect and process the following data when you are playing our games for advertising purposes: Country, time zone, and locale settings (country and preferred language)"
+              },
+              {
+                "id": "s000012",
+                "label": "processing_and_minimization",
+                "basis": "permission_before_processing",
+                "practice_scope": "operator_or_partner_practice",
+                "data_operation": "collect_or_receive",
+                "operation_evidence": "Device informations such as manufacturer, model, components, operating system, carrier",
+                "limit_dimension": "occurrence_condition",
+                "limiting_evidence": "With your prior consent",
+                "evidence_source_id": "s000012",
+                "evidence": "With your prior consent, advertising partners may collect and process the following data when you are playing our games for advertising purposes: Device informations such as manufacturer, model, components, operating system, carrier"
+              },
+              {
+                "id": "s000013",
+                "label": "processing_and_minimization",
+                "basis": "permission_before_processing",
+                "practice_scope": "operator_or_partner_practice",
+                "data_operation": "collect_or_receive",
+                "operation_evidence": "Time spent playing the app, time spent watching ads and potential clicks on these ads",
+                "limit_dimension": "occurrence_condition",
+                "limiting_evidence": "With your prior consent",
+                "evidence_source_id": "s000013",
+                "evidence": "With your prior consent, advertising partners may collect and process the following data when you are playing our games for advertising purposes: Time spent playing the app, time spent watching ads and potential clicks on these ads"
+              },
+              {
+                "id": "s000014",
+                "label": "processing_and_minimization",
+                "basis": "permission_before_processing",
+                "practice_scope": "operator_or_partner_practice",
+                "data_operation": "collect_or_receive",
+                "operation_evidence": "Advertising and tracking preferences and restrictions",
+                "limit_dimension": "occurrence_condition",
+                "limiting_evidence": "With your prior consent",
+                "evidence_source_id": "s000014",
+                "evidence": "With your prior consent, advertising partners may collect and process the following data when you are playing our games for advertising purposes: Advertising and tracking preferences and restrictions"
+              },
+              {
+                "id": "s000015",
+                "label": "none",
+                "basis": "policy_meta_or_heading",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000015",
+                "evidence": "How is this data used?"
+              },
+              {
+                "id": "s000016",
+                "label": "processing",
+                "basis": "exclusive_purpose_or_condition",
+                "practice_scope": "operator_or_partner_practice",
+                "data_operation": "use_or_analyze",
+                "operation_evidence": "is used to provide personalized ads to the user",
+                "limit_dimension": "exclusive_purpose",
+                "limiting_evidence": "in order to provide a better experience",
+                "evidence_source_id": "s000016",
+                "evidence": "The data that is collected through advertising partners SDKs is used to provide personalized ads to the user in order to provide a better experience."
+              },
+              {
+                "id": "s000017",
+                "label": "none",
+                "basis": "policy_meta_or_heading",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000017",
+                "evidence": "When is this data collected?"
+              },
+              {
+                "id": "s000018",
+                "label": "processing_and_minimization",
+                "basis": "exclusive_purpose_or_condition",
+                "practice_scope": "operator_or_partner_practice",
+                "data_operation": "collect_or_receive",
+                "operation_evidence": "Data is collected",
+                "limit_dimension": "occurrence_condition",
+                "limiting_evidence": "when you are playing the Android or iOS versions of our games",
+                "evidence_source_id": "s000018",
+                "evidence": "Data is collected when you are playing the Android or iOS versions of our games."
+              },
+              {
+                "id": "s000019",
+                "label": "processing_and_minimization",
+                "basis": "negative_processing_practice",
+                "practice_scope": "operator_or_partner_practice",
+                "data_operation": "collect_or_receive",
+                "operation_evidence": "There is no data collection",
+                "limit_dimension": "occurrence_condition",
+                "limiting_evidence": "There is no data collection on the console ports of our games or on our websites",
+                "evidence_source_id": "s000019",
+                "evidence": "There is no data collection on the console ports of our games or on our websites:"
+              },
+              {
+                "id": "s000020",
+                "label": "processing_and_minimization",
+                "basis": "negative_processing_practice",
+                "practice_scope": "operator_or_partner_practice",
+                "data_operation": "collect_or_receive",
+                "operation_evidence": "There is no data collection on the console ports of our games or on our websites",
+                "limit_dimension": "occurrence_condition",
+                "limiting_evidence": "There is no data collection on the console ports of our games or on our websites",
+                "evidence_source_id": "s000020",
+                "evidence": "There is no data collection on the console ports of our games or on our websites: earthkwak.games"
+              },
+              {
+                "id": "s000021",
+                "label": "processing_and_minimization",
+                "basis": "negative_processing_practice",
+                "practice_scope": "operator_or_partner_practice",
+                "data_operation": "collect_or_receive",
+                "operation_evidence": "There is no data collection on the console ports of our games or on our websites",
+                "limit_dimension": "occurrence_condition",
+                "limiting_evidence": "There is no data collection on the console ports of our games or on our websites",
+                "evidence_source_id": "s000021",
+                "evidence": "There is no data collection on the console ports of our games or on our websites: superbearadventure.com"
+              },
+              {
+                "id": "s000022",
+                "label": "none",
+                "basis": "policy_meta_or_heading",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000022",
+                "evidence": "Personal data concerning children"
+              },
+              {
+                "id": "s000023",
+                "label": "processing_and_minimization",
+                "basis": "negative_processing_practice",
+                "practice_scope": "operator_or_partner_practice",
+                "data_operation": "collect_or_receive",
+                "operation_evidence": "does not knowingly collect or transmit any personal data concerning children under 16 years old",
+                "limit_dimension": "data_scope",
+                "limiting_evidence": "does not knowingly collect or transmit any personal data concerning children under 16 years old",
+                "evidence_source_id": "s000023",
+                "evidence": "Earthkwak Games does not knowingly collect or transmit any personal data concerning children under 16 years old."
+              },
+              {
+                "id": "s000024",
+                "label": "none",
+                "basis": "policy_meta_or_heading",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000024",
+                "evidence": "Super Bear Adventure"
+              },
+              {
+                "id": "s000025",
+                "label": "none",
+                "basis": "definition_or_feature_only",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000025",
+                "evidence": "Super Bear Adventure is a video game developed and published by Earthkwak Games for Android, iOS and the Nintendo Switch™."
+              },
+              {
+                "id": "s000026",
+                "label": "none",
+                "basis": "definition_or_feature_only",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000026",
+                "evidence": "Advertising partners implementing SDKs through the Android and iOS versions are:"
+              },
+              {
+                "id": "s000027",
+                "label": "none",
+                "basis": "definition_or_feature_only",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000027",
+                "evidence": "Applovin Max See Applovin's privacy policy"
+              },
+              {
+                "id": "s000028",
+                "label": "none",
+                "basis": "definition_or_feature_only",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000028",
+                "evidence": "Google AdMob See Google's privacy policy"
+              },
+              {
+                "id": "s000029",
+                "label": "none",
+                "basis": "definition_or_feature_only",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000029",
+                "evidence": "Mintegral See Mintegral's privacy policy"
+              },
+              {
+                "id": "s000030",
+                "label": "none",
+                "basis": "definition_or_feature_only",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000030",
+                "evidence": "Facebook See Facebook's privacy policy"
+              },
+              {
+                "id": "s000031",
+                "label": "none",
+                "basis": "definition_or_feature_only",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000031",
+                "evidence": "Pangle See Pangle's privacy policy"
+              },
+              {
+                "id": "s000032",
+                "label": "none",
+                "basis": "definition_or_feature_only",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000032",
+                "evidence": "Unity Ads See Unity's privacy policy"
+              }
+            ]
+          },
+          "accepted_ids": [
+            "s000001",
+            "s000002",
+            "s000003",
+            "s000004",
+            "s000005",
+            "s000006",
+            "s000007",
+            "s000008",
+            "s000009",
+            "s000010",
+            "s000011",
+            "s000012",
+            "s000013",
+            "s000014",
+            "s000015",
+            "s000017",
+            "s000018",
+            "s000019",
+            "s000020",
+            "s000021",
+            "s000022",
+            "s000023",
+            "s000024",
+            "s000025",
+            "s000026",
+            "s000027",
+            "s000028",
+            "s000029",
+            "s000030",
+            "s000031",
+            "s000032"
+          ],
+          "unresolved_ids": [
+            "s000016"
+          ],
+          "validation_errors": [
+            "ValueError: s000016: non-DM decisions cannot claim a limit"
+          ],
+          "usage": {
+            "prompt_tokens": 5580,
+            "completion_tokens": 2868,
+            "total_tokens": 8448
+          }
+        },
+        {
+          "attempt": 2,
+          "status": "success",
+          "input": {
+            "policy_id": "policy_02125",
+            "chunk_id": 1,
+            "document_outline": [
+              {
+                "id": "s000001",
+                "text": "Earthkwak Games' Privacy Policy"
+              },
+              {
+                "id": "s000007",
+                "text": "Which data is collected?"
+              },
+              {
+                "id": "s000015",
+                "text": "How is this data used?"
+              },
+              {
+                "id": "s000017",
+                "text": "When is this data collected?"
+              },
+              {
+                "id": "s000022",
+                "text": "Personal data concerning children"
+              },
+              {
+                "id": "s000024",
+                "text": "Super Bear Adventure"
+              }
+            ],
+            "anchors": [
+              {
+                "id": "s000001",
+                "text": "Earthkwak Games' Privacy Policy"
+              },
+              {
+                "id": "s000007",
+                "text": "Which data is collected?"
+              },
+              {
+                "id": "s000008",
+                "text": "With your prior consent, advertising partners may collect and process the following data when you are playing our games for advertising purposes:"
+              },
+              {
+                "id": "s000015",
+                "text": "How is this data used?"
+              },
+              {
+                "id": "s000017",
+                "text": "When is this data collected?"
+              },
+              {
+                "id": "s000019",
+                "text": "There is no data collection on the console ports of our games or on our websites:"
+              },
+              {
+                "id": "s000022",
+                "text": "Personal data concerning children"
+              },
+              {
+                "id": "s000024",
+                "text": "Super Bear Adventure"
+              },
+              {
+                "id": "s000026",
+                "text": "Advertising partners implementing SDKs through the Android and iOS versions are:"
+              }
+            ],
+            "sentences": [
+              {
+                "id": "s000001",
+                "text": "Earthkwak Games' Privacy Policy",
+                "target": false,
+                "paragraph_id": "p000001",
+                "paragraph_role": "heading",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000001",
+                "section_heading": "Earthkwak Games' Privacy Policy",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000002",
+                "text": "Updated Septembre 2, 2025",
+                "target": false,
+                "paragraph_id": "p000002",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000001",
+                "section_heading": "Earthkwak Games' Privacy Policy",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000003",
+                "text": "Earthkwak Games (\"we\", \"our\", or \"Earthkwak Games\") is a limited liability unipersonal company owned by Stéphane Hulot, incorporated in France, with our main activity being developing and self-publishing video games.",
+                "target": false,
+                "paragraph_id": "p000003",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000001",
+                "section_heading": "Earthkwak Games' Privacy Policy",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000004",
+                "text": "Earthkwak Games does not collect, process or store any personal data from the user.",
+                "target": false,
+                "paragraph_id": "p000004",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000001",
+                "section_heading": "Earthkwak Games' Privacy Policy",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": "",
+                "poligraph": {
+                  "relations": "NOT_COLLECT; NOT_STORE; NOT_USE",
+                  "actors": "earthkwak games",
+                  "data_types": "personal information"
+                }
+              },
+              {
+                "id": "s000005",
+                "text": "We will never ask for a login or password, and the user will never transmit any personal data directly to Earthkwak Games.",
+                "target": false,
+                "paragraph_id": "p000004",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "2",
+                "section_heading_id": "s000001",
+                "section_heading": "Earthkwak Games' Privacy Policy",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": "",
+                "poligraph": {
+                  "relations": "NOT_BE_SHARED",
+                  "actors": "earthkwak games",
+                  "data_types": "personal information"
+                }
+              },
+              {
+                "id": "s000006",
+                "text": "However, our video games run on the Unity game engine and use external tools (Software Development Kit, known as \" SDK \") implemented by advertising partners.",
+                "target": false,
+                "paragraph_id": "p000004",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "3",
+                "section_heading_id": "s000001",
+                "section_heading": "Earthkwak Games' Privacy Policy",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000007",
+                "text": "Which data is collected?",
+                "target": false,
+                "paragraph_id": "p000005",
+                "paragraph_role": "heading",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000007",
+                "section_heading": "Which data is collected?",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000008",
+                "text": "With your prior consent, advertising partners may collect and process the following data when you are playing our games for advertising purposes:",
+                "target": false,
+                "paragraph_id": "p000006",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000007",
+                "section_heading": "Which data is collected?",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": "",
+                "poligraph": {
+                  "relations": "COLLECT; USE",
+                  "actors": "advertiser",
+                  "data_types": "advertising id; advertising preference; country; country setting; device information; ip address; preferred language"
+                }
+              },
+              {
+                "id": "s000009",
+                "text": "Advertising IDs: GAID for Android devices and IDFA for IOS devices",
+                "target": false,
+                "paragraph_id": "p000007",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000007",
+                "section_heading": "Which data is collected?",
+                "list_anchor_id": "s000008",
+                "list_anchor": "With your prior consent, advertising partners may collect and process the following data when you are playing our games for advertising purposes:",
+                "composed_with_anchor": "With your prior consent, advertising partners may collect and process the following data when you are playing our games for advertising purposes: Advertising IDs: GAID for Android devices and IDFA for IOS devices",
+                "poligraph": {
+                  "relations": "COLLECT; USE",
+                  "actors": "advertiser",
+                  "data_types": "advertising id"
+                }
+              },
+              {
+                "id": "s000010",
+                "text": "IP Address",
+                "target": false,
+                "paragraph_id": "p000008",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000007",
+                "section_heading": "Which data is collected?",
+                "list_anchor_id": "s000008",
+                "list_anchor": "With your prior consent, advertising partners may collect and process the following data when you are playing our games for advertising purposes:",
+                "composed_with_anchor": "With your prior consent, advertising partners may collect and process the following data when you are playing our games for advertising purposes: IP Address",
+                "poligraph": {
+                  "relations": "COLLECT; USE",
+                  "actors": "advertiser",
+                  "data_types": "ip address"
+                }
+              },
+              {
+                "id": "s000011",
+                "text": "Country, time zone, and locale settings (country and preferred language)",
+                "target": false,
+                "paragraph_id": "p000009",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000007",
+                "section_heading": "Which data is collected?",
+                "list_anchor_id": "s000008",
+                "list_anchor": "With your prior consent, advertising partners may collect and process the following data when you are playing our games for advertising purposes:",
+                "composed_with_anchor": "With your prior consent, advertising partners may collect and process the following data when you are playing our games for advertising purposes: Country, time zone, and locale settings (country and preferred language)"
+              },
+              {
+                "id": "s000012",
+                "text": "Device informations such as manufacturer, model, components, operating system, carrier",
+                "target": false,
+                "paragraph_id": "p000010",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000007",
+                "section_heading": "Which data is collected?",
+                "list_anchor_id": "s000008",
+                "list_anchor": "With your prior consent, advertising partners may collect and process the following data when you are playing our games for advertising purposes:",
+                "composed_with_anchor": "With your prior consent, advertising partners may collect and process the following data when you are playing our games for advertising purposes: Device informations such as manufacturer, model, components, operating system, carrier"
+              },
+              {
+                "id": "s000013",
+                "text": "Time spent playing the app, time spent watching ads and potential clicks on these ads",
+                "target": false,
+                "paragraph_id": "p000011",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000007",
+                "section_heading": "Which data is collected?",
+                "list_anchor_id": "s000008",
+                "list_anchor": "With your prior consent, advertising partners may collect and process the following data when you are playing our games for advertising purposes:",
+                "composed_with_anchor": "With your prior consent, advertising partners may collect and process the following data when you are playing our games for advertising purposes: Time spent playing the app, time spent watching ads and potential clicks on these ads"
+              },
+              {
+                "id": "s000014",
+                "text": "Advertising and tracking preferences and restrictions",
+                "target": false,
+                "paragraph_id": "p000012",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000007",
+                "section_heading": "Which data is collected?",
+                "list_anchor_id": "s000008",
+                "list_anchor": "With your prior consent, advertising partners may collect and process the following data when you are playing our games for advertising purposes:",
+                "composed_with_anchor": "With your prior consent, advertising partners may collect and process the following data when you are playing our games for advertising purposes: Advertising and tracking preferences and restrictions"
+              },
+              {
+                "id": "s000015",
+                "text": "How is this data used?",
+                "target": false,
+                "paragraph_id": "p000013",
+                "paragraph_role": "heading",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000015",
+                "section_heading": "How is this data used?",
+                "list_anchor_id": "s000008",
+                "list_anchor": "With your prior consent, advertising partners may collect and process the following data when you are playing our games for advertising purposes:",
+                "composed_with_anchor": "With your prior consent, advertising partners may collect and process the following data when you are playing our games for advertising purposes: How is this data used?"
+              },
+              {
+                "id": "s000016",
+                "text": "The data that is collected through advertising partners SDKs is used to provide personalized ads to the user in order to provide a better experience.",
+                "target": true,
+                "paragraph_id": "p000014",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000015",
+                "section_heading": "How is this data used?",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000017",
+                "text": "When is this data collected?",
+                "target": false,
+                "paragraph_id": "p000015",
+                "paragraph_role": "heading",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000017",
+                "section_heading": "When is this data collected?",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000018",
+                "text": "Data is collected when you are playing the Android or iOS versions of our games.",
+                "target": false,
+                "paragraph_id": "p000016",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000017",
+                "section_heading": "When is this data collected?",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000019",
+                "text": "There is no data collection on the console ports of our games or on our websites:",
+                "target": false,
+                "paragraph_id": "p000017",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000017",
+                "section_heading": "When is this data collected?",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000020",
+                "text": "earthkwak.games",
+                "target": false,
+                "paragraph_id": "p000018",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000017",
+                "section_heading": "When is this data collected?",
+                "list_anchor_id": "s000019",
+                "list_anchor": "There is no data collection on the console ports of our games or on our websites:",
+                "composed_with_anchor": "There is no data collection on the console ports of our games or on our websites: earthkwak.games"
+              },
+              {
+                "id": "s000021",
+                "text": "superbearadventure.com",
+                "target": false,
+                "paragraph_id": "p000019",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000017",
+                "section_heading": "When is this data collected?",
+                "list_anchor_id": "s000019",
+                "list_anchor": "There is no data collection on the console ports of our games or on our websites:",
+                "composed_with_anchor": "There is no data collection on the console ports of our games or on our websites: superbearadventure.com"
+              },
+              {
+                "id": "s000022",
+                "text": "Personal data concerning children",
+                "target": false,
+                "paragraph_id": "p000020",
+                "paragraph_role": "heading",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000022",
+                "section_heading": "Personal data concerning children",
+                "list_anchor_id": "s000019",
+                "list_anchor": "There is no data collection on the console ports of our games or on our websites:",
+                "composed_with_anchor": "There is no data collection on the console ports of our games or on our websites: Personal data concerning children"
+              },
+              {
+                "id": "s000023",
+                "text": "Earthkwak Games does not knowingly collect or transmit any personal data concerning children under 16 years old.",
+                "target": false,
+                "paragraph_id": "p000021",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000022",
+                "section_heading": "Personal data concerning children",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": "",
+                "poligraph": {
+                  "relations": "NOT_COLLECT",
+                  "actors": "earthkwak games",
+                  "data_types": "personal datum concern child under @children"
+                }
+              },
+              {
+                "id": "s000024",
+                "text": "Super Bear Adventure",
+                "target": false,
+                "paragraph_id": "p000022",
+                "paragraph_role": "heading",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000024",
+                "section_heading": "Super Bear Adventure",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000025",
+                "text": "Super Bear Adventure is a video game developed and published by Earthkwak Games for Android, iOS and the Nintendo Switch™.",
+                "target": false,
+                "paragraph_id": "p000023",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000024",
+                "section_heading": "Super Bear Adventure",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000026",
+                "text": "Advertising partners implementing SDKs through the Android and iOS versions are:",
+                "target": false,
+                "paragraph_id": "p000024",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000024",
+                "section_heading": "Super Bear Adventure",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000027",
+                "text": "Applovin Max See Applovin's privacy policy",
+                "target": false,
+                "paragraph_id": "p000025",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000024",
+                "section_heading": "Super Bear Adventure",
+                "list_anchor_id": "s000026",
+                "list_anchor": "Advertising partners implementing SDKs through the Android and iOS versions are:",
+                "composed_with_anchor": "Advertising partners implementing SDKs through the Android and iOS versions are: Applovin Max See Applovin's privacy policy"
+              },
+              {
+                "id": "s000028",
+                "text": "Google AdMob See Google's privacy policy",
+                "target": false,
+                "paragraph_id": "p000026",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000024",
+                "section_heading": "Super Bear Adventure",
+                "list_anchor_id": "s000026",
+                "list_anchor": "Advertising partners implementing SDKs through the Android and iOS versions are:",
+                "composed_with_anchor": "Advertising partners implementing SDKs through the Android and iOS versions are: Google AdMob See Google's privacy policy"
+              },
+              {
+                "id": "s000029",
+                "text": "Mintegral See Mintegral's privacy policy",
+                "target": false,
+                "paragraph_id": "p000027",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000024",
+                "section_heading": "Super Bear Adventure",
+                "list_anchor_id": "s000026",
+                "list_anchor": "Advertising partners implementing SDKs through the Android and iOS versions are:",
+                "composed_with_anchor": "Advertising partners implementing SDKs through the Android and iOS versions are: Mintegral See Mintegral's privacy policy"
+              },
+              {
+                "id": "s000030",
+                "text": "Facebook See Facebook's privacy policy",
+                "target": false,
+                "paragraph_id": "p000028",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000024",
+                "section_heading": "Super Bear Adventure",
+                "list_anchor_id": "s000026",
+                "list_anchor": "Advertising partners implementing SDKs through the Android and iOS versions are:",
+                "composed_with_anchor": "Advertising partners implementing SDKs through the Android and iOS versions are: Facebook See Facebook's privacy policy"
+              },
+              {
+                "id": "s000031",
+                "text": "Pangle See Pangle's privacy policy",
+                "target": false,
+                "paragraph_id": "p000029",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000024",
+                "section_heading": "Super Bear Adventure",
+                "list_anchor_id": "s000026",
+                "list_anchor": "Advertising partners implementing SDKs through the Android and iOS versions are:",
+                "composed_with_anchor": "Advertising partners implementing SDKs through the Android and iOS versions are: Pangle See Pangle's privacy policy"
+              },
+              {
+                "id": "s000032",
+                "text": "Unity Ads See Unity's privacy policy",
+                "target": false,
+                "paragraph_id": "p000030",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000024",
+                "section_heading": "Super Bear Adventure",
+                "list_anchor_id": "s000026",
+                "list_anchor": "Advertising partners implementing SDKs through the Android and iOS versions are:",
+                "composed_with_anchor": "Advertising partners implementing SDKs through the Android and iOS versions are: Unity Ads See Unity's privacy policy"
+              }
+            ],
+            "target_ids": [
+              "s000016"
+            ],
+            "repair_errors": [
+              "ValueError: s000016: non-DM decisions cannot claim a limit"
+            ]
+          },
+          "response": {
+            "decisions": [
+              {
+                "id": "s000016",
+                "label": "processing",
+                "basis": "exclusive_purpose_or_condition",
+                "practice_scope": "operator_or_partner_practice",
+                "data_operation": "use_or_analyze",
+                "operation_evidence": "used to provide personalized ads",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000016",
+                "evidence": "The data that is collected through advertising partners SDKs is used to provide personalized ads to the user in order to provide a better experience."
+              }
+            ]
+          },
+          "accepted_ids": [
+            "s000016"
+          ],
+          "unresolved_ids": [],
+          "validation_errors": [],
+          "usage": {
+            "prompt_tokens": 5476,
+            "completion_tokens": 112,
+            "total_tokens": 5588
+          }
+        }
+      ]
+    }
+  ]
+}

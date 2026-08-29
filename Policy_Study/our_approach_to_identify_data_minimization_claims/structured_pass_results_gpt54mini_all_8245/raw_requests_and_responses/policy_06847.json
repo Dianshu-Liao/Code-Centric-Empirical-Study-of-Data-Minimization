@@ -1,0 +1,3354 @@
+{
+  "sample_id": "policy_06847",
+  "model": "gpt-5.4-mini",
+  "system_prompt": "You label sentence-level units from a privacy policy using this exact three-class ontology:\n\n- none = (data_processing=0, dm_claim=0)\n- processing = (data_processing=1, dm_claim=0)\n- processing_and_minimization = (data_processing=1, dm_claim=1)\n\nThe combination (data_processing=0, dm_claim=1) is impossible. Decide data processing first, then data minimization.\n\nDATA PROCESSING\nA unit is processing only when it asserts a concrete operation on data: collect, receive, access, obtain, use, analyze, infer, store, retain, share, disclose, sell, transfer, delete, erase, anonymize, aggregate, encrypt, hash, mask, pseudonymize, modify, or another concrete transformation. A negative practice such as \"we do not collect location\" still describes processing. A short list or table item may inherit an operation from an explicit anchor such as \"We collect the following:\".\n\nUse none for headings, definitions, policy-update history, contact details, descriptions of what the policy explains, product features without a data operation, generic security/privacy assurances, and bare rights or request mechanisms. \"You may request deletion\" is none. \"We delete data after verifying a request\" is processing_and_minimization. \"We provide a copy after verifying a request\" is processing.\n\nDATA MINIMIZATION\nBefore deciding DM, reconstruct the complete proposition. If composed_with_anchor is present, read it as one grammatical statement: the anchor supplies the operation or limitation and the target supplies its list item. Apply an explicit limiting anchor to every governed item, even when the item has no verb. Do not import a limitation across a new heading or into an unrelated sentence.\n\nUse processing_and_minimization only when that complete proposition states a concrete boundary that reduces, avoids, conditions, or terminates processing. Valid boundaries include:\n- only necessary/minimum/limited data;\n- processing only for an exclusive purpose, feature, time, or condition;\n- not collecting, using, selling, sharing, retaining, or transferring data;\n- disclosure or transfer limited to minimum/necessary information or explicitly prohibited outside a narrow scope;\n- local/on-device processing or data not leaving the device;\n- a fixed or necessity-bounded retention period;\n- actual deletion/anonymization after an event or when no longer needed;\n- an opt-out, setting, or uninstall explicitly stated to stop or reduce processing;\n- permission explicitly required before a specified collection or access.\n\nHard negatives for minimization:\n- An ordinary purpose is processing, not minimization: \"We use data to improve services.\"\n- A legal basis is not a scope limit: \"We process data as required by law.\"\n- A bare right/request is none: \"You may request deletion\" or \"You may withdraw consent.\"\n- A right, control, button, setting, or opt-out is not DM unless the text explicitly states which collection, use, sharing, sale, or retention actually stops or decreases when exercised.\n- A deletion request or right is not DM unless the operator commits to delete/anonymize data after the request or another event.\n- Consent, authorization, a named recipient, or an enumerated legal disclosure exception states who may process or why processing is allowed; none is DM by itself. Require an additional explicit reduction in data type, amount, purpose, time, or occurrence.\n- \"Necessary\" is not DM when it merely describes a legal basis, service dependency, cookie category, password, purchase, or ordinary purpose. It must grammatically limit the data or operation.\n- UI labels and fragments such as \"Do not sell my information\", \"Necessary\", and \"Always Enabled\" are none unless surrounding policy prose turns them into an operator commitment.\n- Encryption, hashing, access control, Keystore, and generic security alone are processing but not minimization.\n- A bare data-type list item inherits its processing operation, but does not inherit a nearby minimization label unless an explicit limiting anchor grammatically governs that item.\n- Consent alone is not minimization unless it concretely controls whether/when a specified operation occurs.\n- A terms-of-use command prohibiting the user from collecting another person's data is a user_conduct_rule, not the operator's privacy practice, and is none.\n\nMANDATORY HARD-NEGATIVE GATE\nBefore returning processing_and_minimization, explicitly reject all five cases below\nunless the quoted limiting evidence states the required reduction:\n1. Ordinary purpose: naming why data is used is not an exclusive-purpose limit.\n2. Named recipient: naming who receives data is not a disclosure-scope limit.\n3. Consent/legal basis: permission or legal authorization is not minimization unless\n    it concretely controls whether or when the specified operation occurs.\n4. Deletion right: a request/right is not an operator commitment to delete.\n5. Opt-out/control: a choice or setting is not DM unless processing explicitly stops,\n    decreases, or is prevented when exercised.\n\nMANDATORY SEMANTIC DECOMPOSITION\nFor every target, first identify practice_scope. Use operator_or_partner_practice only for an actual practice of the policy operator or a service provider/partner processing on its behalf. Use data_subject_right_or_request for bare rights and request instructions, user_conduct_rule for commands governing what a user must not do, and no_data_practice otherwise.\n\nIdentify data_operation and quote operation_evidence from the target's own text or composed_with_anchor proposition. A neighboring sentence may clarify meaning but cannot supply the entire data operation. \"These services do not address children\" has no data operation; \"We do not collect children's data\" has collect_or_receive.\n\nThen identify limit_dimension. Use a non-none dimension only when the complete target proposition contains a concrete boundary on the operator_or_partner_practice. Quote that boundary verbatim in limiting_evidence. A DM decision is invalid unless practice_scope is operator_or_partner_practice, data_operation is non-none, limit_dimension is non-none, and limiting_evidence states how processing is reduced, avoided, conditioned, or terminated. For processing or none, limit_dimension must be none and limiting_evidence empty.\n\nExamples:\n\"We collect your email address.\" -> processing\n\"We collect only the email required to create an account.\" -> processing_and_minimization\n\"We use information to provide and improve services.\" -> processing\n\"We use location solely to provide navigation.\" -> processing_and_minimization\n\"We may share information with advertising partners.\" -> processing\n\"We do not sell personal information.\" -> processing_and_minimization\n\"We encrypt information in transit.\" -> processing\n\"We take reasonable security measures.\" -> none\n\"You have the right to request deletion.\" -> none\n\"We delete server logs after seven days.\" -> processing_and_minimization\n\nSTRUCTURE AND EVIDENCE\nEach target contains structural context. PoliGraph is auxiliary and can be wrong; never label a sentence solely because PoliGraph selected it. Return every target ID exactly once. For a positive class, provide a short verbatim evidence span and the ID containing that span. Evidence may come from the target or its supplied anchor/context. For none, return empty evidence fields. The basis must match the decisive reason.",
+  "configuration": {
+    "api_mode": "responses",
+    "max_targets": 40,
+    "context_sentences": 4
+  },
+  "chunks": [
+    {
+      "chunk_id": 1,
+      "attempts": [
+        {
+          "attempt": 1,
+          "status": "success",
+          "input": {
+            "policy_id": "policy_06847",
+            "chunk_id": 1,
+            "document_outline": [
+              {
+                "id": "s000001",
+                "text": "Show Caller Id"
+              },
+              {
+                "id": "s000002",
+                "text": "PRIVACY POLICY"
+              },
+              {
+                "id": "s000003",
+                "text": "Caller ID Show Caller Location Privacy Policy"
+              },
+              {
+                "id": "s000004",
+                "text": "Revised Apr 26, 2023"
+              },
+              {
+                "id": "s000015",
+                "text": "Information we collected"
+              },
+              {
+                "id": "s000026",
+                "text": "Information you choose to provide us"
+              },
+              {
+                "id": "s000028",
+                "text": "Contacts List:"
+              },
+              {
+                "id": "s000033",
+                "text": "Device IDs"
+              },
+              {
+                "id": "s000035",
+                "text": "Other Permissions"
+              },
+              {
+                "id": "s000036",
+                "text": "Media Images"
+              },
+              {
+                "id": "s000041",
+                "text": "Call Logs"
+              },
+              {
+                "id": "s000046",
+                "text": "Phone State"
+              },
+              {
+                "id": "s000051",
+                "text": "Internet"
+              },
+              {
+                "id": "s000056",
+                "text": "Post Notification (Android 13 Plus)"
+              },
+              {
+                "id": "s000061",
+                "text": "Data Collected and Usage"
+              },
+              {
+                "id": "s000069",
+                "text": "How We Use Collected Data"
+              },
+              {
+                "id": "s000077",
+                "text": "Third-party disclosure"
+              },
+              {
+                "id": "s000083",
+                "text": "Safety"
+              },
+              {
+                "id": "s000090",
+                "text": "Alteration or deletion of your data"
+              },
+              {
+                "id": "s000092",
+                "text": "Child Policy"
+              },
+              {
+                "id": "s000097",
+                "text": "Mobile Apps"
+              }
+            ],
+            "anchors": [
+              {
+                "id": "s000001",
+                "text": "Show Caller Id"
+              },
+              {
+                "id": "s000002",
+                "text": "PRIVACY POLICY"
+              },
+              {
+                "id": "s000003",
+                "text": "Caller ID Show Caller Location Privacy Policy"
+              },
+              {
+                "id": "s000004",
+                "text": "Revised Apr 26, 2023"
+              },
+              {
+                "id": "s000015",
+                "text": "Information we collected"
+              },
+              {
+                "id": "s000026",
+                "text": "Information you choose to provide us"
+              },
+              {
+                "id": "s000028",
+                "text": "Contacts List:"
+              },
+              {
+                "id": "s000033",
+                "text": "Device IDs"
+              },
+              {
+                "id": "s000035",
+                "text": "Other Permissions"
+              },
+              {
+                "id": "s000036",
+                "text": "Media Images"
+              },
+              {
+                "id": "s000041",
+                "text": "Call Logs"
+              }
+            ],
+            "sentences": [
+              {
+                "id": "s000001",
+                "text": "Show Caller Id",
+                "target": true,
+                "paragraph_id": "p000001",
+                "paragraph_role": "heading",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000001",
+                "section_heading": "Show Caller Id",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000002",
+                "text": "PRIVACY POLICY",
+                "target": true,
+                "paragraph_id": "p000002",
+                "paragraph_role": "heading",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000002",
+                "section_heading": "PRIVACY POLICY",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000003",
+                "text": "Caller ID Show Caller Location Privacy Policy",
+                "target": true,
+                "paragraph_id": "p000003",
+                "paragraph_role": "heading",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000003",
+                "section_heading": "Caller ID Show Caller Location Privacy Policy",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000004",
+                "text": "Revised Apr 26, 2023",
+                "target": true,
+                "paragraph_id": "p000004",
+                "paragraph_role": "heading",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000004",
+                "section_heading": "Revised Apr 26, 2023",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000005",
+                "text": "Caller ID Show Caller Location takes user privacy very seriously Caller ID Show caller location information to provide our best services that the user request, this privacy terms and statement applies to the products Caller ID Show caller location Appsprovide to our users.",
+                "target": true,
+                "paragraph_id": "p000005",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000004",
+                "section_heading": "Revised Apr 26, 2023",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000006",
+                "text": "Caller ID Show caller location are very seriously committed to protecting the user’s privacy of any kind of info.",
+                "target": true,
+                "paragraph_id": "p000005",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "2",
+                "section_heading_id": "s000004",
+                "section_heading": "Revised Apr 26, 2023",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000007",
+                "text": "For this Caller ID Show caller location the Caller ID Show caller location have made a Privacy Policy terms.",
+                "target": true,
+                "paragraph_id": "p000005",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "3",
+                "section_heading_id": "s000004",
+                "section_heading": "Revised Apr 26, 2023",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000008",
+                "text": "Please take a look to acquaint yourself and with",
+                "target": true,
+                "paragraph_id": "p000005",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "4",
+                "section_heading_id": "s000004",
+                "section_heading": "Revised Apr 26, 2023",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000009",
+                "text": "These Privacy Policy of Service (\"Policy\") to help you understand our policy and procedure for collection, use and disclosure of personal data accessed by us from users of Website and services or software provided by Caller ID Show Caller Location.",
+                "target": true,
+                "paragraph_id": "p000006",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000004",
+                "section_heading": "Revised Apr 26, 2023",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000010",
+                "text": "Please see the \"Company\" Terms of Service, so you may find more information about how to manage the data you choose to submit to the \"Caller ID Show Caller Location Service\".",
+                "target": true,
+                "paragraph_id": "p000007",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000004",
+                "section_heading": "Revised Apr 26, 2023",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000011",
+                "text": "The \"Policy\" is applicable to the data submitted by users to us via the \"Caller ID Show Caller Location Service\" and the open information displayed by us on the user interface when the user accesses to the \"Caller ID Show Caller Location Service\".",
+                "target": true,
+                "paragraph_id": "p000008",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000004",
+                "section_heading": "Revised Apr 26, 2023",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000012",
+                "text": "The \"Policy\" may be amended from time to time.",
+                "target": true,
+                "paragraph_id": "p000009",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000004",
+                "section_heading": "Revised Apr 26, 2023",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000013",
+                "text": "In the case of any material change in the Policy, we will post the new Policy on the \"Website\" or notify you of the same via the \"Caller ID Show Caller Location Applications\".",
+                "target": true,
+                "paragraph_id": "p000009",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "2",
+                "section_heading_id": "s000004",
+                "section_heading": "Revised Apr 26, 2023",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000014",
+                "text": "We suggest that you should view the \"Policy\" periodically with a view to confirming whether any change in the Policy takes place.",
+                "target": true,
+                "paragraph_id": "p000009",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "3",
+                "section_heading_id": "s000004",
+                "section_heading": "Revised Apr 26, 2023",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000015",
+                "text": "Information we collected",
+                "target": true,
+                "paragraph_id": "p000010",
+                "paragraph_role": "heading",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000015",
+                "section_heading": "Information we collected",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000016",
+                "text": "We collect the information you share with us from third-party social network providers, and technical and behavioral information about your use of the Platform.",
+                "target": true,
+                "paragraph_id": "p000011",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000015",
+                "section_heading": "Information we collected",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": "",
+                "poligraph": {
+                  "relations": "COLLECT",
+                  "actors": "we",
+                  "data_types": "information you share with we from third party social network provider"
+                }
+              },
+              {
+                "id": "s000017",
+                "text": "Link to privacy policy of third-party services providers used by the app.",
+                "target": true,
+                "paragraph_id": "p000011",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "2",
+                "section_heading_id": "s000015",
+                "section_heading": "Information we collected",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000018",
+                "text": "Google Play Services",
+                "target": true,
+                "paragraph_id": "p000012",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000015",
+                "section_heading": "Information we collected",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000019",
+                "text": "AdMob",
+                "target": true,
+                "paragraph_id": "p000013",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000015",
+                "section_heading": "Information we collected",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000020",
+                "text": "Google Analytics for Firebase",
+                "target": true,
+                "paragraph_id": "p000014",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000015",
+                "section_heading": "Information we collected",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000021",
+                "text": "Applovin",
+                "target": true,
+                "paragraph_id": "p000015",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000015",
+                "section_heading": "Information we collected",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000022",
+                "text": "Meta",
+                "target": true,
+                "paragraph_id": "p000016",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000015",
+                "section_heading": "Information we collected",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000023",
+                "text": "Mintegral",
+                "target": true,
+                "paragraph_id": "p000017",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000015",
+                "section_heading": "Information we collected",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000024",
+                "text": "Liftoff",
+                "target": true,
+                "paragraph_id": "p000018",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000015",
+                "section_heading": "Information we collected",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000025",
+                "text": "Pangle",
+                "target": true,
+                "paragraph_id": "p000019",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000015",
+                "section_heading": "Information we collected",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000026",
+                "text": "Information you choose to provide us",
+                "target": true,
+                "paragraph_id": "p000020",
+                "paragraph_role": "heading",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000026",
+                "section_heading": "Information you choose to provide us",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000027",
+                "text": "For certain activities, such as when you upload content to the Platform, or contact us directly, you may provide some or all of the following information",
+                "target": true,
+                "paragraph_id": "p000021",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000026",
+                "section_heading": "Information you choose to provide us",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000028",
+                "text": "Contacts List:",
+                "target": true,
+                "paragraph_id": "p000022",
+                "paragraph_role": "heading",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000028",
+                "section_heading": "Contacts List:",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000029",
+                "text": "Caller ID Show Caller Location, will fetch your contacts from phone book to show our users best results of advanced search & matching functionality, as a confirmed match to such relevant User's contact information related to caller id. That’s why we need permission to sync your contacts list on server to Enhanced Search functionality, you give Caller ID Show Caller Location a right to use that Contact Information as a part of the Service.",
+                "target": true,
+                "paragraph_id": "p000023",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000028",
+                "section_heading": "Contacts List:",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000030",
+                "text": "We do not sell, trade, or transfer data to third parties your Personally Identifiable Information.",
+                "target": true,
+                "paragraph_id": "p000023",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "2",
+                "section_heading_id": "s000028",
+                "section_heading": "Contacts List:",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": "",
+                "poligraph": {
+                  "relations": "NOT_BE_SHARED; NOT_BE_SOLD",
+                  "actors": "UNSPECIFIED_ACTOR",
+                  "data_types": "UNSPECIFIED_DATA; personal identifier"
+                }
+              },
+              {
+                "id": "s000031",
+                "text": "Other Permission we need to make app full functional on user mobile.",
+                "target": true,
+                "paragraph_id": "p000023",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "3",
+                "section_heading_id": "s000028",
+                "section_heading": "Contacts List:",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000032",
+                "text": "These Permission will not use for any user data collection.",
+                "target": true,
+                "paragraph_id": "p000023",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "4",
+                "section_heading_id": "s000028",
+                "section_heading": "Contacts List:",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000033",
+                "text": "Device IDs",
+                "target": true,
+                "paragraph_id": "p000024",
+                "paragraph_role": "heading",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000033",
+                "section_heading": "Device IDs",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000034",
+                "text": "Caller ID Show Caller Location, would like to fetch your device id to save spam reports and suggested name to make the record unique and accurate.",
+                "target": true,
+                "paragraph_id": "p000025",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000033",
+                "section_heading": "Device IDs",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000035",
+                "text": "Other Permissions",
+                "target": true,
+                "paragraph_id": "p000026",
+                "paragraph_role": "heading",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000035",
+                "section_heading": "Other Permissions",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000036",
+                "text": "Media Images",
+                "target": true,
+                "paragraph_id": "p000027",
+                "paragraph_role": "heading",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000036",
+                "section_heading": "Media Images",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000037",
+                "text": "Purpose: Caller ID Show Caller Location requests permission to access your device's images for contact profile purposes.",
+                "target": true,
+                "paragraph_id": "p000028",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000036",
+                "section_heading": "Media Images",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000038",
+                "text": "This means that the app will be able to browse and select images from your device's storage to use as contact profile pictures.",
+                "target": true,
+                "paragraph_id": "p000028",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "2",
+                "section_heading_id": "s000036",
+                "section_heading": "Media Images",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000039",
+                "text": "Data Handling: The app will not share the images you select with anyone else, including app developers, other users, or third-party services.",
+                "target": true,
+                "paragraph_id": "p000028",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "3",
+                "section_heading_id": "s000036",
+                "section_heading": "Media Images",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000040",
+                "text": "The images will only be stored on your device and used within the app.",
+                "target": true,
+                "paragraph_id": "p000028",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "4",
+                "section_heading_id": "s000036",
+                "section_heading": "Media Images",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000041",
+                "text": "Call Logs",
+                "target": false,
+                "paragraph_id": "p000029",
+                "paragraph_role": "heading",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000041",
+                "section_heading": "Call Logs",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000042",
+                "text": "Purpose: Caller ID Show Caller Location requests permission to access your device's call logs to provide Caller ID, Block Spam Calls and Call log management features.",
+                "target": false,
+                "paragraph_id": "p000030",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000041",
+                "section_heading": "Call Logs",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000043",
+                "text": "This means that the app will be able to read and display your call history, including caller names, phone numbers, and timestamps.",
+                "target": false,
+                "paragraph_id": "p000030",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "2",
+                "section_heading_id": "s000041",
+                "section_heading": "Call Logs",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000044",
+                "text": "Data Handling: The app will not share your call log data with anyone else, including app developers, other users, or third-party services.",
+                "target": false,
+                "paragraph_id": "p000030",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "3",
+                "section_heading_id": "s000041",
+                "section_heading": "Call Logs",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              }
+            ],
+            "target_ids": [
+              "s000001",
+              "s000002",
+              "s000003",
+              "s000004",
+              "s000005",
+              "s000006",
+              "s000007",
+              "s000008",
+              "s000009",
+              "s000010",
+              "s000011",
+              "s000012",
+              "s000013",
+              "s000014",
+              "s000015",
+              "s000016",
+              "s000017",
+              "s000018",
+              "s000019",
+              "s000020",
+              "s000021",
+              "s000022",
+              "s000023",
+              "s000024",
+              "s000025",
+              "s000026",
+              "s000027",
+              "s000028",
+              "s000029",
+              "s000030",
+              "s000031",
+              "s000032",
+              "s000033",
+              "s000034",
+              "s000035",
+              "s000036",
+              "s000037",
+              "s000038",
+              "s000039",
+              "s000040"
+            ]
+          },
+          "response": {
+            "decisions": [
+              {
+                "id": "s000001",
+                "label": "none",
+                "basis": "policy_meta_or_heading",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000001",
+                "evidence": ""
+              },
+              {
+                "id": "s000002",
+                "label": "none",
+                "basis": "policy_meta_or_heading",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000002",
+                "evidence": ""
+              },
+              {
+                "id": "s000003",
+                "label": "none",
+                "basis": "policy_meta_or_heading",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000003",
+                "evidence": ""
+              },
+              {
+                "id": "s000004",
+                "label": "none",
+                "basis": "policy_meta_or_heading",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000004",
+                "evidence": ""
+              },
+              {
+                "id": "s000005",
+                "label": "none",
+                "basis": "no_data_operation",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000005",
+                "evidence": ""
+              },
+              {
+                "id": "s000006",
+                "label": "none",
+                "basis": "generic_assurance",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000006",
+                "evidence": ""
+              },
+              {
+                "id": "s000007",
+                "label": "none",
+                "basis": "invalid_or_nonpolicy_text",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000007",
+                "evidence": ""
+              },
+              {
+                "id": "s000008",
+                "label": "none",
+                "basis": "invalid_or_nonpolicy_text",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000008",
+                "evidence": ""
+              },
+              {
+                "id": "s000009",
+                "label": "none",
+                "basis": "no_data_operation",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000009",
+                "evidence": ""
+              },
+              {
+                "id": "s000010",
+                "label": "none",
+                "basis": "invalid_or_nonpolicy_text",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000010",
+                "evidence": ""
+              },
+              {
+                "id": "s000011",
+                "label": "none",
+                "basis": "no_data_operation",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000011",
+                "evidence": ""
+              },
+              {
+                "id": "s000012",
+                "label": "none",
+                "basis": "policy_meta_or_heading",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000012",
+                "evidence": ""
+              },
+              {
+                "id": "s000013",
+                "label": "none",
+                "basis": "no_data_operation",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000013",
+                "evidence": ""
+              },
+              {
+                "id": "s000014",
+                "label": "none",
+                "basis": "invalid_or_nonpolicy_text",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000014",
+                "evidence": ""
+              },
+              {
+                "id": "s000015",
+                "label": "none",
+                "basis": "policy_meta_or_heading",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000015",
+                "evidence": ""
+              },
+              {
+                "id": "s000016",
+                "label": "processing",
+                "basis": "explicit_operation",
+                "practice_scope": "operator_or_partner_practice",
+                "data_operation": "collect_or_receive",
+                "operation_evidence": "We collect",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000016",
+                "evidence": "We collect the information you share with us from third-party social network providers, and technical and behavioral information about your use of the Platform."
+              },
+              {
+                "id": "s000017",
+                "label": "none",
+                "basis": "invalid_or_nonpolicy_text",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000017",
+                "evidence": ""
+              },
+              {
+                "id": "s000018",
+                "label": "none",
+                "basis": "policy_meta_or_heading",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000018",
+                "evidence": ""
+              },
+              {
+                "id": "s000019",
+                "label": "none",
+                "basis": "policy_meta_or_heading",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000019",
+                "evidence": ""
+              },
+              {
+                "id": "s000020",
+                "label": "none",
+                "basis": "policy_meta_or_heading",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000020",
+                "evidence": ""
+              },
+              {
+                "id": "s000021",
+                "label": "none",
+                "basis": "policy_meta_or_heading",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000021",
+                "evidence": ""
+              },
+              {
+                "id": "s000022",
+                "label": "none",
+                "basis": "policy_meta_or_heading",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000022",
+                "evidence": ""
+              },
+              {
+                "id": "s000023",
+                "label": "none",
+                "basis": "policy_meta_or_heading",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000023",
+                "evidence": ""
+              },
+              {
+                "id": "s000024",
+                "label": "none",
+                "basis": "policy_meta_or_heading",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000024",
+                "evidence": ""
+              },
+              {
+                "id": "s000025",
+                "label": "none",
+                "basis": "policy_meta_or_heading",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000025",
+                "evidence": ""
+              },
+              {
+                "id": "s000026",
+                "label": "none",
+                "basis": "policy_meta_or_heading",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000026",
+                "evidence": ""
+              },
+              {
+                "id": "s000027",
+                "label": "none",
+                "basis": "no_data_operation",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000027",
+                "evidence": ""
+              },
+              {
+                "id": "s000028",
+                "label": "none",
+                "basis": "policy_meta_or_heading",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000028",
+                "evidence": ""
+              },
+              {
+                "id": "s000029",
+                "label": "processing_and_minimization",
+                "basis": "permission_before_processing",
+                "practice_scope": "operator_or_partner_practice",
+                "data_operation": "collect_or_receive",
+                "operation_evidence": "will fetch your contacts from phone book",
+                "limit_dimension": "occurrence_condition",
+                "limiting_evidence": "we need permission to sync your contacts list on server",
+                "evidence_source_id": "s000029",
+                "evidence": "Caller ID Show Caller Location, will fetch your contacts from phone book to show our users best results of advanced search & matching functionality, as a confirmed match to such relevant User's contact information related to caller id. That’s why we need permission to sync your contacts list on server to Enhanced Search functionality, you give Caller ID Show Caller Location a right to use that Contact Information as a part of the Service."
+              },
+              {
+                "id": "s000030",
+                "label": "processing_and_minimization",
+                "basis": "restricted_disclosure_or_transfer",
+                "practice_scope": "operator_or_partner_practice",
+                "data_operation": "share_sell_or_transfer",
+                "operation_evidence": "We do not sell, trade, or transfer data to third parties",
+                "limit_dimension": "recipient_or_transfer_scope",
+                "limiting_evidence": "to third parties",
+                "evidence_source_id": "s000030",
+                "evidence": "We do not sell, trade, or transfer data to third parties your Personally Identifiable Information."
+              },
+              {
+                "id": "s000031",
+                "label": "none",
+                "basis": "no_data_operation",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000031",
+                "evidence": ""
+              },
+              {
+                "id": "s000032",
+                "label": "processing_and_minimization",
+                "basis": "negative_processing_practice",
+                "practice_scope": "operator_or_partner_practice",
+                "data_operation": "collect_or_receive",
+                "operation_evidence": "will not use for any user data collection",
+                "limit_dimension": "data_scope",
+                "limiting_evidence": "any user data collection",
+                "evidence_source_id": "s000032",
+                "evidence": "These Permission will not use for any user data collection."
+              },
+              {
+                "id": "s000033",
+                "label": "none",
+                "basis": "policy_meta_or_heading",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000033",
+                "evidence": ""
+              },
+              {
+                "id": "s000034",
+                "label": "processing",
+                "basis": "explicit_operation",
+                "practice_scope": "operator_or_partner_practice",
+                "data_operation": "collect_or_receive",
+                "operation_evidence": "fetch your device id",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000034",
+                "evidence": "Caller ID Show Caller Location, would like to fetch your device id to save spam reports and suggested name to make the record unique and accurate."
+              },
+              {
+                "id": "s000035",
+                "label": "none",
+                "basis": "policy_meta_or_heading",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000035",
+                "evidence": ""
+              },
+              {
+                "id": "s000036",
+                "label": "none",
+                "basis": "policy_meta_or_heading",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000036",
+                "evidence": ""
+              },
+              {
+                "id": "s000037",
+                "label": "processing_and_minimization",
+                "basis": "permission_before_processing",
+                "practice_scope": "operator_or_partner_practice",
+                "data_operation": "access_or_obtain",
+                "operation_evidence": "requests permission to access your device's images",
+                "limit_dimension": "occurrence_condition",
+                "limiting_evidence": "requests permission",
+                "evidence_source_id": "s000037",
+                "evidence": "Purpose: Caller ID Show Caller Location requests permission to access your device's images for contact profile purposes."
+              },
+              {
+                "id": "s000038",
+                "label": "processing",
+                "basis": "explicit_operation",
+                "practice_scope": "operator_or_partner_practice",
+                "data_operation": "access_or_obtain",
+                "operation_evidence": "browse and select images from your device's storage",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000038",
+                "evidence": "This means that the app will be able to browse and select images from your device's storage to use as contact profile pictures."
+              },
+              {
+                "id": "s000039",
+                "label": "processing_and_minimization",
+                "basis": "restricted_disclosure_or_transfer",
+                "practice_scope": "operator_or_partner_practice",
+                "data_operation": "share_sell_or_transfer",
+                "operation_evidence": "The app will not share the images you select with anyone else",
+                "limit_dimension": "recipient_or_transfer_scope",
+                "limiting_evidence": "with anyone else, including app developers, other users, or third-party services",
+                "evidence_source_id": "s000039",
+                "evidence": "Data Handling: The app will not share the images you select with anyone else, including app developers, other users, or third-party services."
+              },
+              {
+                "id": "s000040",
+                "label": "processing_and_minimization",
+                "basis": "local_or_on_device",
+                "practice_scope": "operator_or_partner_practice",
+                "data_operation": "store_or_retain",
+                "operation_evidence": "The images will only be stored on your device",
+                "limit_dimension": "storage_location",
+                "limiting_evidence": "only be stored on your device",
+                "evidence_source_id": "s000040",
+                "evidence": "The images will only be stored on your device and used within the app."
+              }
+            ]
+          },
+          "accepted_ids": [
+            "s000001",
+            "s000002",
+            "s000003",
+            "s000004",
+            "s000005",
+            "s000006",
+            "s000007",
+            "s000008",
+            "s000009",
+            "s000010",
+            "s000011",
+            "s000012",
+            "s000013",
+            "s000014",
+            "s000015",
+            "s000016",
+            "s000017",
+            "s000018",
+            "s000019",
+            "s000020",
+            "s000021",
+            "s000022",
+            "s000023",
+            "s000024",
+            "s000025",
+            "s000026",
+            "s000027",
+            "s000028",
+            "s000029",
+            "s000030",
+            "s000031",
+            "s000032",
+            "s000033",
+            "s000034",
+            "s000035",
+            "s000036",
+            "s000037",
+            "s000038",
+            "s000039",
+            "s000040"
+          ],
+          "unresolved_ids": [],
+          "validation_errors": [],
+          "usage": {
+            "prompt_tokens": 5900,
+            "completion_tokens": 6894,
+            "total_tokens": 12794
+          }
+        }
+      ]
+    },
+    {
+      "chunk_id": 2,
+      "attempts": [
+        {
+          "attempt": 1,
+          "status": "success",
+          "input": {
+            "policy_id": "policy_06847",
+            "chunk_id": 2,
+            "document_outline": [
+              {
+                "id": "s000001",
+                "text": "Show Caller Id"
+              },
+              {
+                "id": "s000002",
+                "text": "PRIVACY POLICY"
+              },
+              {
+                "id": "s000003",
+                "text": "Caller ID Show Caller Location Privacy Policy"
+              },
+              {
+                "id": "s000004",
+                "text": "Revised Apr 26, 2023"
+              },
+              {
+                "id": "s000015",
+                "text": "Information we collected"
+              },
+              {
+                "id": "s000026",
+                "text": "Information you choose to provide us"
+              },
+              {
+                "id": "s000028",
+                "text": "Contacts List:"
+              },
+              {
+                "id": "s000033",
+                "text": "Device IDs"
+              },
+              {
+                "id": "s000035",
+                "text": "Other Permissions"
+              },
+              {
+                "id": "s000036",
+                "text": "Media Images"
+              },
+              {
+                "id": "s000041",
+                "text": "Call Logs"
+              },
+              {
+                "id": "s000046",
+                "text": "Phone State"
+              },
+              {
+                "id": "s000051",
+                "text": "Internet"
+              },
+              {
+                "id": "s000056",
+                "text": "Post Notification (Android 13 Plus)"
+              },
+              {
+                "id": "s000061",
+                "text": "Data Collected and Usage"
+              },
+              {
+                "id": "s000069",
+                "text": "How We Use Collected Data"
+              },
+              {
+                "id": "s000077",
+                "text": "Third-party disclosure"
+              },
+              {
+                "id": "s000083",
+                "text": "Safety"
+              },
+              {
+                "id": "s000090",
+                "text": "Alteration or deletion of your data"
+              },
+              {
+                "id": "s000092",
+                "text": "Child Policy"
+              },
+              {
+                "id": "s000097",
+                "text": "Mobile Apps"
+              }
+            ],
+            "anchors": [
+              {
+                "id": "s000036",
+                "text": "Media Images"
+              },
+              {
+                "id": "s000041",
+                "text": "Call Logs"
+              },
+              {
+                "id": "s000046",
+                "text": "Phone State"
+              },
+              {
+                "id": "s000051",
+                "text": "Internet"
+              },
+              {
+                "id": "s000056",
+                "text": "Post Notification (Android 13 Plus)"
+              },
+              {
+                "id": "s000061",
+                "text": "Data Collected and Usage"
+              },
+              {
+                "id": "s000062",
+                "text": "When you register, download, install, access and use the Service, the following Collected Information regarding the Contacts will be collected and processed by Show Caller ID to provide, user a best search result:"
+              },
+              {
+                "id": "s000069",
+                "text": "How We Use Collected Data"
+              },
+              {
+                "id": "s000072",
+                "text": "Here are the ways we do that:"
+              },
+              {
+                "id": "s000077",
+                "text": "Third-party disclosure"
+              },
+              {
+                "id": "s000083",
+                "text": "Safety"
+              }
+            ],
+            "sentences": [
+              {
+                "id": "s000037",
+                "text": "Purpose: Caller ID Show Caller Location requests permission to access your device's images for contact profile purposes.",
+                "target": false,
+                "paragraph_id": "p000028",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000036",
+                "section_heading": "Media Images",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000038",
+                "text": "This means that the app will be able to browse and select images from your device's storage to use as contact profile pictures.",
+                "target": false,
+                "paragraph_id": "p000028",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "2",
+                "section_heading_id": "s000036",
+                "section_heading": "Media Images",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000039",
+                "text": "Data Handling: The app will not share the images you select with anyone else, including app developers, other users, or third-party services.",
+                "target": false,
+                "paragraph_id": "p000028",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "3",
+                "section_heading_id": "s000036",
+                "section_heading": "Media Images",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000040",
+                "text": "The images will only be stored on your device and used within the app.",
+                "target": false,
+                "paragraph_id": "p000028",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "4",
+                "section_heading_id": "s000036",
+                "section_heading": "Media Images",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000041",
+                "text": "Call Logs",
+                "target": true,
+                "paragraph_id": "p000029",
+                "paragraph_role": "heading",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000041",
+                "section_heading": "Call Logs",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000042",
+                "text": "Purpose: Caller ID Show Caller Location requests permission to access your device's call logs to provide Caller ID, Block Spam Calls and Call log management features.",
+                "target": true,
+                "paragraph_id": "p000030",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000041",
+                "section_heading": "Call Logs",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000043",
+                "text": "This means that the app will be able to read and display your call history, including caller names, phone numbers, and timestamps.",
+                "target": true,
+                "paragraph_id": "p000030",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "2",
+                "section_heading_id": "s000041",
+                "section_heading": "Call Logs",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000044",
+                "text": "Data Handling: The app will not share your call log data with anyone else, including app developers, other users, or third-party services.",
+                "target": true,
+                "paragraph_id": "p000030",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "3",
+                "section_heading_id": "s000041",
+                "section_heading": "Call Logs",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000045",
+                "text": "The call log data will only be stored on your device and used within the app.",
+                "target": true,
+                "paragraph_id": "p000030",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "4",
+                "section_heading_id": "s000041",
+                "section_heading": "Call Logs",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000046",
+                "text": "Phone State",
+                "target": true,
+                "paragraph_id": "p000031",
+                "paragraph_role": "heading",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000046",
+                "section_heading": "Phone State",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000047",
+                "text": "Purpose : Caller ID Show Caller Location requests permission to read your device's phone state to manage phone calls.",
+                "target": true,
+                "paragraph_id": "p000032",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000046",
+                "section_heading": "Phone State",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000048",
+                "text": "This means that the app will be able to detect incoming and outgoing calls, as well as the current call state (ringing, connected, etc.).",
+                "target": true,
+                "paragraph_id": "p000032",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "2",
+                "section_heading_id": "s000046",
+                "section_heading": "Phone State",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000049",
+                "text": "Data Handling: The app will not share your phone state data with anyone else, including app developers, other users, or third-party services.",
+                "target": true,
+                "paragraph_id": "p000032",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "3",
+                "section_heading_id": "s000046",
+                "section_heading": "Phone State",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000050",
+                "text": "The phone state data will only be used within the app to manage calls and provide caller ID information.",
+                "target": true,
+                "paragraph_id": "p000032",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "4",
+                "section_heading_id": "s000046",
+                "section_heading": "Phone State",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000051",
+                "text": "Internet",
+                "target": true,
+                "paragraph_id": "p000033",
+                "paragraph_role": "heading",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000051",
+                "section_heading": "Internet",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000052",
+                "text": "Purpose: Caller ID Show Caller Location requests permission to access the internet to search for phone numbers online.",
+                "target": true,
+                "paragraph_id": "p000034",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000051",
+                "section_heading": "Internet",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000053",
+                "text": "This means that the app will be able to connect to a remote server to retrieve additional information about phone numbers, such as caller names.",
+                "target": true,
+                "paragraph_id": "p000034",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "2",
+                "section_heading_id": "s000051",
+                "section_heading": "Internet",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000054",
+                "text": "Data Handling: The app will only share the phone numbers you search for with a trusted third-party service to provide caller ID information.",
+                "target": true,
+                "paragraph_id": "p000034",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "3",
+                "section_heading_id": "s000051",
+                "section_heading": "Internet",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000055",
+                "text": "The app will not share any other personal data with anyone else, including app developers, other users, or third-party services.",
+                "target": true,
+                "paragraph_id": "p000034",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "4",
+                "section_heading_id": "s000051",
+                "section_heading": "Internet",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000056",
+                "text": "Post Notification (Android 13 Plus)",
+                "target": true,
+                "paragraph_id": "p000035",
+                "paragraph_role": "heading",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000056",
+                "section_heading": "Post Notification (Android 13 Plus)",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000057",
+                "text": "Purpose: Caller ID Show Caller Location requests permission to post notifications to show incoming calls and missed calls.",
+                "target": true,
+                "paragraph_id": "p000036",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000056",
+                "section_heading": "Post Notification (Android 13 Plus)",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000058",
+                "text": "This means that the app will be able to send notifications to your device's notification center when you receive a call or miss a call.",
+                "target": true,
+                "paragraph_id": "p000036",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "2",
+                "section_heading_id": "s000056",
+                "section_heading": "Post Notification (Android 13 Plus)",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000059",
+                "text": "Data Handling: The app will only use notifications to provide you with information about incoming calls and missed calls.",
+                "target": true,
+                "paragraph_id": "p000036",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "3",
+                "section_heading_id": "s000056",
+                "section_heading": "Post Notification (Android 13 Plus)",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000060",
+                "text": "The app will not share any other personal data with anyone else, including app developers, other users, or third-party services.",
+                "target": true,
+                "paragraph_id": "p000036",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "4",
+                "section_heading_id": "s000056",
+                "section_heading": "Post Notification (Android 13 Plus)",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000061",
+                "text": "Data Collected and Usage",
+                "target": true,
+                "paragraph_id": "p000037",
+                "paragraph_role": "heading",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000061",
+                "section_heading": "Data Collected and Usage",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000062",
+                "text": "When you register, download, install, access and use the Service, the following Collected Information regarding the Contacts will be collected and processed by Show Caller ID to provide, user a best search result:",
+                "target": true,
+                "paragraph_id": "p000038",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000061",
+                "section_heading": "Data Collected and Usage",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000063",
+                "text": "To improve the Service",
+                "target": true,
+                "paragraph_id": "p000039",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000061",
+                "section_heading": "Data Collected and Usage",
+                "list_anchor_id": "s000062",
+                "list_anchor": "When you register, download, install, access and use the Service, the following Collected Information regarding the Contacts will be collected and processed by Show Caller ID to provide, user a best search result:",
+                "composed_with_anchor": "When you register, download, install, access and use the Service, the following Collected Information regarding the Contacts will be collected and processed by Show Caller ID to provide, user a best search result: To improve the Service"
+              },
+              {
+                "id": "s000064",
+                "text": "To provide you with information and services that are available only to registered users of the Service",
+                "target": true,
+                "paragraph_id": "p000040",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000061",
+                "section_heading": "Data Collected and Usage",
+                "list_anchor_id": "s000062",
+                "list_anchor": "When you register, download, install, access and use the Service, the following Collected Information regarding the Contacts will be collected and processed by Show Caller ID to provide, user a best search result:",
+                "composed_with_anchor": "When you register, download, install, access and use the Service, the following Collected Information regarding the Contacts will be collected and processed by Show Caller ID to provide, user a best search result: To provide you with information and services that are available only to registered users of the Service"
+              },
+              {
+                "id": "s000065",
+                "text": "To provide you with information about the Service and allow us to respond to your queries",
+                "target": true,
+                "paragraph_id": "p000041",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000061",
+                "section_heading": "Data Collected and Usage",
+                "list_anchor_id": "s000062",
+                "list_anchor": "When you register, download, install, access and use the Service, the following Collected Information regarding the Contacts will be collected and processed by Show Caller ID to provide, user a best search result:",
+                "composed_with_anchor": "When you register, download, install, access and use the Service, the following Collected Information regarding the Contacts will be collected and processed by Show Caller ID to provide, user a best search result: To provide you with information about the Service and allow us to respond to your queries"
+              },
+              {
+                "id": "s000066",
+                "text": "To provide you with complementary information to be stored on your device, pertaining to the Contacts",
+                "target": true,
+                "paragraph_id": "p000042",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000061",
+                "section_heading": "Data Collected and Usage",
+                "list_anchor_id": "s000062",
+                "list_anchor": "When you register, download, install, access and use the Service, the following Collected Information regarding the Contacts will be collected and processed by Show Caller ID to provide, user a best search result:",
+                "composed_with_anchor": "When you register, download, install, access and use the Service, the following Collected Information regarding the Contacts will be collected and processed by Show Caller ID to provide, user a best search result: To provide you with complementary information to be stored on your device, pertaining to the Contacts"
+              },
+              {
+                "id": "s000067",
+                "text": "You further agree that, You participate in the Enhanced Search functionality, we may collect, use and share certain information regarding the contacts contained in Your device's phone book (\"Contact Information\") with other Users in accordance with the Caller ID Show Caller Location Privacy Policy in order to provide the Services.",
+                "target": true,
+                "paragraph_id": "p000043",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000061",
+                "section_heading": "Data Collected and Usage",
+                "list_anchor_id": "s000062",
+                "list_anchor": "When you register, download, install, access and use the Service, the following Collected Information regarding the Contacts will be collected and processed by Show Caller ID to provide, user a best search result:",
+                "composed_with_anchor": "When you register, download, install, access and use the Service, the following Collected Information regarding the Contacts will be collected and processed by Show Caller ID to provide, user a best search result: You further agree that, You participate in the Enhanced Search functionality, we may collect, use and share certain information regarding the contacts contained in Your device's phone book (\"Contact Information\") with other Users in accordance with the Caller ID Show Caller Location Privacy Policy in order to provide the Services.",
+                "poligraph": {
+                  "relations": "COLLECT; USE",
+                  "actors": "we",
+                  "data_types": "contact information",
+                  "purposes": "services"
+                }
+              },
+              {
+                "id": "s000068",
+                "text": "By allowing Contact Information to be collected, You give Caller ID Show Caller Location a right to use that Contact Information as a part of the Service and you guarantee that you have any and all permissions required to share such Contact Information with us.",
+                "target": true,
+                "paragraph_id": "p000043",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "2",
+                "section_heading_id": "s000061",
+                "section_heading": "Data Collected and Usage",
+                "list_anchor_id": "s000062",
+                "list_anchor": "When you register, download, install, access and use the Service, the following Collected Information regarding the Contacts will be collected and processed by Show Caller ID to provide, user a best search result:",
+                "composed_with_anchor": "When you register, download, install, access and use the Service, the following Collected Information regarding the Contacts will be collected and processed by Show Caller ID to provide, user a best search result: By allowing Contact Information to be collected, You give Caller ID Show Caller Location a right to use that Contact Information as a part of the Service and you guarantee that you have any and all permissions required to share such Contact Information with us."
+              },
+              {
+                "id": "s000069",
+                "text": "How We Use Collected Data",
+                "target": true,
+                "paragraph_id": "p000044",
+                "paragraph_role": "heading",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000069",
+                "section_heading": "How We Use Collected Data",
+                "list_anchor_id": "s000062",
+                "list_anchor": "When you register, download, install, access and use the Service, the following Collected Information regarding the Contacts will be collected and processed by Show Caller ID to provide, user a best search result:",
+                "composed_with_anchor": "When you register, download, install, access and use the Service, the following Collected Information regarding the Contacts will be collected and processed by Show Caller ID to provide, user a best search result: How We Use Collected Data"
+              },
+              {
+                "id": "s000070",
+                "text": "What do we do with the information we collect?",
+                "target": true,
+                "paragraph_id": "p000045",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000069",
+                "section_heading": "How We Use Collected Data",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000071",
+                "text": "The answer is: Provide you with the best products and services that we relentlessly improve.",
+                "target": true,
+                "paragraph_id": "p000045",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "2",
+                "section_heading_id": "s000069",
+                "section_heading": "How We Use Collected Data",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000072",
+                "text": "Here are the ways we do that:",
+                "target": true,
+                "paragraph_id": "p000045",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "3",
+                "section_heading_id": "s000069",
+                "section_heading": "How We Use Collected Data",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": "",
+                "poligraph": {
+                  "relations": "USE",
+                  "actors": "we",
+                  "data_types": "information we have",
+                  "purposes": "services"
+                }
+              },
+              {
+                "id": "s000073",
+                "text": "We use all the information we have to help us operate, provide, improve, understand, customize, support, and market our Services.",
+                "target": true,
+                "paragraph_id": "p000046",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000069",
+                "section_heading": "How We Use Collected Data",
+                "list_anchor_id": "s000072",
+                "list_anchor": "Here are the ways we do that:",
+                "composed_with_anchor": "Here are the ways we do that: We use all the information we have to help us operate, provide, improve, understand, customize, support, and market our Services.",
+                "poligraph": {
+                  "relations": "USE",
+                  "actors": "we",
+                  "data_types": "information we have",
+                  "purposes": "services"
+                }
+              },
+              {
+                "id": "s000074",
+                "text": "Contacts data we are collecting to provide best search result to the users on our app",
+                "target": true,
+                "paragraph_id": "p000047",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000069",
+                "section_heading": "How We Use Collected Data",
+                "list_anchor_id": "s000072",
+                "list_anchor": "Here are the ways we do that:",
+                "composed_with_anchor": "Here are the ways we do that: Contacts data we are collecting to provide best search result to the users on our app"
+              },
+              {
+                "id": "s000075",
+                "text": "To provide you information of uknown caller Id and allow us to respond to your queries",
+                "target": true,
+                "paragraph_id": "p000048",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000069",
+                "section_heading": "How We Use Collected Data",
+                "list_anchor_id": "s000072",
+                "list_anchor": "Here are the ways we do that:",
+                "composed_with_anchor": "Here are the ways we do that: To provide you information of uknown caller Id and allow us to respond to your queries"
+              },
+              {
+                "id": "s000076",
+                "text": "the \"Compiled Data\" and \"Non-identifiable Data\" the \"Company\" will not share with any third party for any purpose, its Completely secure.",
+                "target": true,
+                "paragraph_id": "p000049",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000069",
+                "section_heading": "How We Use Collected Data",
+                "list_anchor_id": "s000072",
+                "list_anchor": "Here are the ways we do that:",
+                "composed_with_anchor": "Here are the ways we do that: the \"Compiled Data\" and \"Non-identifiable Data\" the \"Company\" will not share with any third party for any purpose, its Completely secure."
+              },
+              {
+                "id": "s000077",
+                "text": "Third-party disclosure",
+                "target": true,
+                "paragraph_id": "p000050",
+                "paragraph_role": "heading",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000077",
+                "section_heading": "Third-party disclosure",
+                "list_anchor_id": "s000072",
+                "list_anchor": "Here are the ways we do that:",
+                "composed_with_anchor": "Here are the ways we do that: Third-party disclosure"
+              },
+              {
+                "id": "s000078",
+                "text": "We do not sell, trade, or otherwise transfer to outside parties your Personally Identifiable Information, unless we provide users with advance notice.",
+                "target": true,
+                "paragraph_id": "p000051",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000077",
+                "section_heading": "Third-party disclosure",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": "",
+                "poligraph": {
+                  "relations": "NOT_BE_SHARED; NOT_BE_SOLD",
+                  "actors": "UNSPECIFIED_ACTOR",
+                  "data_types": "personal identifier"
+                }
+              },
+              {
+                "id": "s000079",
+                "text": "The \"Company\" will keep the \"Compiled Data\", \"Non-identifiable Data\",the \"Company\" will not share your \"Personal Data\" with any third party for any purpose.",
+                "target": true,
+                "paragraph_id": "p000051",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "2",
+                "section_heading_id": "s000077",
+                "section_heading": "Third-party disclosure",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": "",
+                "poligraph": {
+                  "relations": "NOT_BE_SHARED; STORE",
+                  "actors": "UNSPECIFIED_ACTOR; we",
+                  "data_types": "- identifiable data\",the; compiled data; personal information"
+                }
+              },
+              {
+                "id": "s000080",
+                "text": "In order to improve the \"Showcaller Service\" quality, you agree that the \"Company\" may make your \"Personal Data\" available to the external technical developers who have entered into the non-disclosure agreement with the \"Company\".",
+                "target": true,
+                "paragraph_id": "p000052",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000077",
+                "section_heading": "Third-party disclosure",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000081",
+                "text": "This does not include website hosting partners and other parties who assist us in operating our website, conducting our business, or serving our users, so long as those parties agree to keep this information confidential.",
+                "target": true,
+                "paragraph_id": "p000053",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000077",
+                "section_heading": "Third-party disclosure",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000082",
+                "text": "We may also release information when it's release is appropriate to comply with the law, enforce our site policies, or protect ours or others' rights, property or safety.",
+                "target": true,
+                "paragraph_id": "p000053",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "2",
+                "section_heading_id": "s000077",
+                "section_heading": "Third-party disclosure",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": "",
+                "poligraph": {
+                  "relations": "COLLECT",
+                  "actors": "we",
+                  "data_types": "UNSPECIFIED_DATA"
+                }
+              },
+              {
+                "id": "s000083",
+                "text": "Safety",
+                "target": false,
+                "paragraph_id": "p000054",
+                "paragraph_role": "heading",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000083",
+                "section_heading": "Safety",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000084",
+                "text": "You acknowledge and agree that Caller ID Show caller location may transfer Your personal information as described above for purposes consistent with this Privacy Policy.",
+                "target": false,
+                "paragraph_id": "p000055",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000083",
+                "section_heading": "Safety",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000085",
+                "text": "We take all reasonable precautions to protect personal information from misuse, loss and unauthorized access.",
+                "target": false,
+                "paragraph_id": "p000056",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000083",
+                "section_heading": "Safety",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000086",
+                "text": "Caller ID Show Caller Location has implemented physical, electronic, and procedural safeguards in order to protect the information, including that the information will be stored on secured servers and protected by secured networks to which access is limited to a few authorized employees and personnel.",
+                "target": false,
+                "paragraph_id": "p000056",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "2",
+                "section_heading_id": "s000083",
+                "section_heading": "Safety",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              }
+            ],
+            "target_ids": [
+              "s000041",
+              "s000042",
+              "s000043",
+              "s000044",
+              "s000045",
+              "s000046",
+              "s000047",
+              "s000048",
+              "s000049",
+              "s000050",
+              "s000051",
+              "s000052",
+              "s000053",
+              "s000054",
+              "s000055",
+              "s000056",
+              "s000057",
+              "s000058",
+              "s000059",
+              "s000060",
+              "s000061",
+              "s000062",
+              "s000063",
+              "s000064",
+              "s000065",
+              "s000066",
+              "s000067",
+              "s000068",
+              "s000069",
+              "s000070",
+              "s000071",
+              "s000072",
+              "s000073",
+              "s000074",
+              "s000075",
+              "s000076",
+              "s000077",
+              "s000078",
+              "s000079",
+              "s000080",
+              "s000081",
+              "s000082"
+            ]
+          },
+          "response": {
+            "decisions": [
+              {
+                "id": "s000041",
+                "label": "none",
+                "basis": "policy_meta_or_heading",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000041",
+                "evidence": ""
+              },
+              {
+                "id": "s000042",
+                "label": "processing_and_minimization",
+                "basis": "permission_before_processing",
+                "practice_scope": "operator_or_partner_practice",
+                "data_operation": "access_or_obtain",
+                "operation_evidence": "requests permission to access your device's call logs",
+                "limit_dimension": "occurrence_condition",
+                "limiting_evidence": "requests permission to access your device's call logs",
+                "evidence_source_id": "s000042",
+                "evidence": "requests permission to access your device's call logs"
+              },
+              {
+                "id": "s000043",
+                "label": "processing",
+                "basis": "explicit_operation",
+                "practice_scope": "operator_or_partner_practice",
+                "data_operation": "access_or_obtain",
+                "operation_evidence": "read and display your call history",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000043",
+                "evidence": "read and display your call history"
+              },
+              {
+                "id": "s000044",
+                "label": "processing_and_minimization",
+                "basis": "negative_operation",
+                "practice_scope": "operator_or_partner_practice",
+                "data_operation": "share_sell_or_transfer",
+                "operation_evidence": "will not share your call log data with anyone else",
+                "limit_dimension": "recipient_or_transfer_scope",
+                "limiting_evidence": "will not share your call log data with anyone else",
+                "evidence_source_id": "s000044",
+                "evidence": "will not share your call log data with anyone else"
+              },
+              {
+                "id": "s000045",
+                "label": "processing_and_minimization",
+                "basis": "local_or_on_device",
+                "practice_scope": "operator_or_partner_practice",
+                "data_operation": "store_or_retain",
+                "operation_evidence": "will only be stored on your device and used within the app",
+                "limit_dimension": "storage_location",
+                "limiting_evidence": "only be stored on your device",
+                "evidence_source_id": "s000045",
+                "evidence": "only be stored on your device"
+              },
+              {
+                "id": "s000046",
+                "label": "none",
+                "basis": "policy_meta_or_heading",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000046",
+                "evidence": ""
+              },
+              {
+                "id": "s000047",
+                "label": "processing_and_minimization",
+                "basis": "permission_before_processing",
+                "practice_scope": "operator_or_partner_practice",
+                "data_operation": "access_or_obtain",
+                "operation_evidence": "requests permission to read your device's phone state",
+                "limit_dimension": "occurrence_condition",
+                "limiting_evidence": "requests permission to read your device's phone state",
+                "evidence_source_id": "s000047",
+                "evidence": "requests permission to read your device's phone state"
+              },
+              {
+                "id": "s000048",
+                "label": "processing",
+                "basis": "explicit_operation",
+                "practice_scope": "operator_or_partner_practice",
+                "data_operation": "use_or_analyze",
+                "operation_evidence": "detect incoming and outgoing calls",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000048",
+                "evidence": "detect incoming and outgoing calls"
+              },
+              {
+                "id": "s000049",
+                "label": "processing_and_minimization",
+                "basis": "negative_operation",
+                "practice_scope": "operator_or_partner_practice",
+                "data_operation": "share_sell_or_transfer",
+                "operation_evidence": "will not share your phone state data with anyone else",
+                "limit_dimension": "recipient_or_transfer_scope",
+                "limiting_evidence": "will not share your phone state data with anyone else",
+                "evidence_source_id": "s000049",
+                "evidence": "will not share your phone state data with anyone else"
+              },
+              {
+                "id": "s000050",
+                "label": "processing_and_minimization",
+                "basis": "exclusive_purpose_or_condition",
+                "practice_scope": "operator_or_partner_practice",
+                "data_operation": "use_or_analyze",
+                "operation_evidence": "will only be used within the app to manage calls and provide caller ID information",
+                "limit_dimension": "exclusive_purpose",
+                "limiting_evidence": "only be used within the app to manage calls and provide caller ID information",
+                "evidence_source_id": "s000050",
+                "evidence": "only be used within the app to manage calls and provide caller ID information"
+              },
+              {
+                "id": "s000051",
+                "label": "none",
+                "basis": "policy_meta_or_heading",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000051",
+                "evidence": ""
+              },
+              {
+                "id": "s000052",
+                "label": "processing",
+                "basis": "explicit_operation",
+                "practice_scope": "operator_or_partner_practice",
+                "data_operation": "use_or_analyze",
+                "operation_evidence": "search for phone numbers online",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000052",
+                "evidence": "search for phone numbers online"
+              },
+              {
+                "id": "s000053",
+                "label": "processing",
+                "basis": "explicit_operation",
+                "practice_scope": "operator_or_partner_practice",
+                "data_operation": "access_or_obtain",
+                "operation_evidence": "retrieve additional information about phone numbers",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000053",
+                "evidence": "retrieve additional information about phone numbers"
+              },
+              {
+                "id": "s000054",
+                "label": "processing_and_minimization",
+                "basis": "restricted_disclosure_or_transfer",
+                "practice_scope": "operator_or_partner_practice",
+                "data_operation": "share_sell_or_transfer",
+                "operation_evidence": "only share the phone numbers you search for with a trusted third-party service",
+                "limit_dimension": "data_scope",
+                "limiting_evidence": "only share the phone numbers you search for",
+                "evidence_source_id": "s000054",
+                "evidence": "only share the phone numbers you search for"
+              },
+              {
+                "id": "s000055",
+                "label": "processing_and_minimization",
+                "basis": "negative_operation",
+                "practice_scope": "operator_or_partner_practice",
+                "data_operation": "share_sell_or_transfer",
+                "operation_evidence": "will not share any other personal data with anyone else",
+                "limit_dimension": "data_scope",
+                "limiting_evidence": "will not share any other personal data with anyone else",
+                "evidence_source_id": "s000055",
+                "evidence": "will not share any other personal data with anyone else"
+              },
+              {
+                "id": "s000056",
+                "label": "none",
+                "basis": "policy_meta_or_heading",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000056",
+                "evidence": ""
+              },
+              {
+                "id": "s000057",
+                "label": "none",
+                "basis": "definition_or_feature_only",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000057",
+                "evidence": ""
+              },
+              {
+                "id": "s000058",
+                "label": "none",
+                "basis": "definition_or_feature_only",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000058",
+                "evidence": ""
+              },
+              {
+                "id": "s000059",
+                "label": "none",
+                "basis": "definition_or_feature_only",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000059",
+                "evidence": ""
+              },
+              {
+                "id": "s000060",
+                "label": "processing_and_minimization",
+                "basis": "negative_operation",
+                "practice_scope": "operator_or_partner_practice",
+                "data_operation": "share_sell_or_transfer",
+                "operation_evidence": "will not share any other personal data with anyone else",
+                "limit_dimension": "data_scope",
+                "limiting_evidence": "will not share any other personal data with anyone else",
+                "evidence_source_id": "s000060",
+                "evidence": "will not share any other personal data with anyone else"
+              },
+              {
+                "id": "s000061",
+                "label": "none",
+                "basis": "policy_meta_or_heading",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000061",
+                "evidence": ""
+              },
+              {
+                "id": "s000062",
+                "label": "processing",
+                "basis": "explicit_operation",
+                "practice_scope": "operator_or_partner_practice",
+                "data_operation": "collect_or_receive",
+                "operation_evidence": "will be collected and processed",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000062",
+                "evidence": "will be collected and processed"
+              },
+              {
+                "id": "s000063",
+                "label": "processing",
+                "basis": "inherited_list_or_table_operation",
+                "practice_scope": "operator_or_partner_practice",
+                "data_operation": "use_or_analyze",
+                "operation_evidence": "To improve the Service",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000063",
+                "evidence": "To improve the Service"
+              },
+              {
+                "id": "s000064",
+                "label": "processing",
+                "basis": "inherited_list_or_table_operation",
+                "practice_scope": "operator_or_partner_practice",
+                "data_operation": "use_or_analyze",
+                "operation_evidence": "To provide you with information and services that are available only to registered users of the Service",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000064",
+                "evidence": "To provide you with information and services that are available only to registered users of the Service"
+              },
+              {
+                "id": "s000065",
+                "label": "processing",
+                "basis": "inherited_list_or_table_operation",
+                "practice_scope": "operator_or_partner_practice",
+                "data_operation": "use_or_analyze",
+                "operation_evidence": "To provide you with information about the Service and allow us to respond to your queries",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000065",
+                "evidence": "To provide you with information about the Service and allow us to respond to your queries"
+              },
+              {
+                "id": "s000066",
+                "label": "processing_and_minimization",
+                "basis": "local_or_on_device",
+                "practice_scope": "operator_or_partner_practice",
+                "data_operation": "store_or_retain",
+                "operation_evidence": "to be stored on your device",
+                "limit_dimension": "storage_location",
+                "limiting_evidence": "to be stored on your device",
+                "evidence_source_id": "s000066",
+                "evidence": "to be stored on your device"
+              },
+              {
+                "id": "s000067",
+                "label": "processing",
+                "basis": "explicit_operation",
+                "practice_scope": "operator_or_partner_practice",
+                "data_operation": "collect_or_receive",
+                "operation_evidence": "we may collect, use and share certain information",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000067",
+                "evidence": "we may collect, use and share certain information"
+              },
+              {
+                "id": "s000068",
+                "label": "processing",
+                "basis": "explicit_operation",
+                "practice_scope": "operator_or_partner_practice",
+                "data_operation": "use_or_analyze",
+                "operation_evidence": "a right to use that Contact Information",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000068",
+                "evidence": "a right to use that Contact Information"
+              },
+              {
+                "id": "s000069",
+                "label": "none",
+                "basis": "policy_meta_or_heading",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000069",
+                "evidence": ""
+              },
+              {
+                "id": "s000070",
+                "label": "none",
+                "basis": "definition_or_feature_only",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000070",
+                "evidence": ""
+              },
+              {
+                "id": "s000071",
+                "label": "none",
+                "basis": "definition_or_feature_only",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000071",
+                "evidence": ""
+              },
+              {
+                "id": "s000072",
+                "label": "none",
+                "basis": "policy_meta_or_heading",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000072",
+                "evidence": ""
+              },
+              {
+                "id": "s000073",
+                "label": "processing",
+                "basis": "explicit_operation",
+                "practice_scope": "operator_or_partner_practice",
+                "data_operation": "use_or_analyze",
+                "operation_evidence": "We use all the information we have",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000073",
+                "evidence": "We use all the information we have"
+              },
+              {
+                "id": "s000074",
+                "label": "processing",
+                "basis": "explicit_operation",
+                "practice_scope": "operator_or_partner_practice",
+                "data_operation": "collect_or_receive",
+                "operation_evidence": "we are collecting",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000074",
+                "evidence": "we are collecting"
+              },
+              {
+                "id": "s000075",
+                "label": "none",
+                "basis": "definition_or_feature_only",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000075",
+                "evidence": ""
+              },
+              {
+                "id": "s000076",
+                "label": "processing_and_minimization",
+                "basis": "negative_operation",
+                "practice_scope": "operator_or_partner_practice",
+                "data_operation": "share_sell_or_transfer",
+                "operation_evidence": "will not share with any third party for any purpose",
+                "limit_dimension": "recipient_or_transfer_scope",
+                "limiting_evidence": "will not share with any third party for any purpose",
+                "evidence_source_id": "s000076",
+                "evidence": "will not share with any third party for any purpose"
+              },
+              {
+                "id": "s000077",
+                "label": "none",
+                "basis": "policy_meta_or_heading",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000077",
+                "evidence": ""
+              },
+              {
+                "id": "s000078",
+                "label": "processing_and_minimization",
+                "basis": "negative_operation",
+                "practice_scope": "operator_or_partner_practice",
+                "data_operation": "share_sell_or_transfer",
+                "operation_evidence": "We do not sell, trade, or otherwise transfer to outside parties",
+                "limit_dimension": "occurrence_condition",
+                "limiting_evidence": "unless we provide users with advance notice",
+                "evidence_source_id": "s000078",
+                "evidence": "We do not sell, trade, or otherwise transfer to outside parties"
+              },
+              {
+                "id": "s000079",
+                "label": "processing_and_minimization",
+                "basis": "negative_operation",
+                "practice_scope": "operator_or_partner_practice",
+                "data_operation": "share_sell_or_transfer",
+                "operation_evidence": "will not share your \"Personal Data\" with any third party for any purpose",
+                "limit_dimension": "recipient_or_transfer_scope",
+                "limiting_evidence": "will not share your \"Personal Data\" with any third party for any purpose",
+                "evidence_source_id": "s000079",
+                "evidence": "will not share your \"Personal Data\" with any third party for any purpose"
+              },
+              {
+                "id": "s000080",
+                "label": "processing",
+                "basis": "explicit_operation",
+                "practice_scope": "operator_or_partner_practice",
+                "data_operation": "share_sell_or_transfer",
+                "operation_evidence": "may make your \"Personal Data\" available to the external technical developers",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000080",
+                "evidence": "may make your \"Personal Data\" available to the external technical developers"
+              },
+              {
+                "id": "s000081",
+                "label": "none",
+                "basis": "definition_or_feature_only",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000081",
+                "evidence": ""
+              },
+              {
+                "id": "s000082",
+                "label": "processing_and_minimization",
+                "basis": "exclusive_purpose_or_condition",
+                "practice_scope": "operator_or_partner_practice",
+                "data_operation": "share_sell_or_transfer",
+                "operation_evidence": "We may also release information when it's release is appropriate to comply with the law, enforce our site policies, or protect ours or others' rights, property or safety",
+                "limit_dimension": "occurrence_condition",
+                "limiting_evidence": "when it's release is appropriate to comply with the law, enforce our site policies, or protect ours or others' rights, property or safety",
+                "evidence_source_id": "s000082",
+                "evidence": "when it's release is appropriate to comply with the law, enforce our site policies, or protect ours or others' rights, property or safety"
+              }
+            ]
+          },
+          "accepted_ids": [
+            "s000041",
+            "s000042",
+            "s000043",
+            "s000044",
+            "s000045",
+            "s000046",
+            "s000047",
+            "s000048",
+            "s000049",
+            "s000050",
+            "s000051",
+            "s000052",
+            "s000053",
+            "s000054",
+            "s000055",
+            "s000056",
+            "s000057",
+            "s000058",
+            "s000059",
+            "s000060",
+            "s000061",
+            "s000062",
+            "s000063",
+            "s000064",
+            "s000065",
+            "s000066",
+            "s000067",
+            "s000068",
+            "s000069",
+            "s000070",
+            "s000071",
+            "s000072",
+            "s000073",
+            "s000074",
+            "s000075",
+            "s000076",
+            "s000077",
+            "s000078",
+            "s000079",
+            "s000080",
+            "s000081",
+            "s000082"
+          ],
+          "unresolved_ids": [],
+          "validation_errors": [],
+          "usage": {
+            "prompt_tokens": 7646,
+            "completion_tokens": 12282,
+            "total_tokens": 19928
+          }
+        }
+      ]
+    },
+    {
+      "chunk_id": 3,
+      "attempts": [
+        {
+          "attempt": 1,
+          "status": "success",
+          "input": {
+            "policy_id": "policy_06847",
+            "chunk_id": 3,
+            "document_outline": [
+              {
+                "id": "s000001",
+                "text": "Show Caller Id"
+              },
+              {
+                "id": "s000002",
+                "text": "PRIVACY POLICY"
+              },
+              {
+                "id": "s000003",
+                "text": "Caller ID Show Caller Location Privacy Policy"
+              },
+              {
+                "id": "s000004",
+                "text": "Revised Apr 26, 2023"
+              },
+              {
+                "id": "s000015",
+                "text": "Information we collected"
+              },
+              {
+                "id": "s000026",
+                "text": "Information you choose to provide us"
+              },
+              {
+                "id": "s000028",
+                "text": "Contacts List:"
+              },
+              {
+                "id": "s000033",
+                "text": "Device IDs"
+              },
+              {
+                "id": "s000035",
+                "text": "Other Permissions"
+              },
+              {
+                "id": "s000036",
+                "text": "Media Images"
+              },
+              {
+                "id": "s000041",
+                "text": "Call Logs"
+              },
+              {
+                "id": "s000046",
+                "text": "Phone State"
+              },
+              {
+                "id": "s000051",
+                "text": "Internet"
+              },
+              {
+                "id": "s000056",
+                "text": "Post Notification (Android 13 Plus)"
+              },
+              {
+                "id": "s000061",
+                "text": "Data Collected and Usage"
+              },
+              {
+                "id": "s000069",
+                "text": "How We Use Collected Data"
+              },
+              {
+                "id": "s000077",
+                "text": "Third-party disclosure"
+              },
+              {
+                "id": "s000083",
+                "text": "Safety"
+              },
+              {
+                "id": "s000090",
+                "text": "Alteration or deletion of your data"
+              },
+              {
+                "id": "s000092",
+                "text": "Child Policy"
+              },
+              {
+                "id": "s000097",
+                "text": "Mobile Apps"
+              }
+            ],
+            "anchors": [
+              {
+                "id": "s000077",
+                "text": "Third-party disclosure"
+              },
+              {
+                "id": "s000083",
+                "text": "Safety"
+              },
+              {
+                "id": "s000090",
+                "text": "Alteration or deletion of your data"
+              },
+              {
+                "id": "s000092",
+                "text": "Child Policy"
+              },
+              {
+                "id": "s000097",
+                "text": "Mobile Apps"
+              }
+            ],
+            "sentences": [
+              {
+                "id": "s000079",
+                "text": "The \"Company\" will keep the \"Compiled Data\", \"Non-identifiable Data\",the \"Company\" will not share your \"Personal Data\" with any third party for any purpose.",
+                "target": false,
+                "paragraph_id": "p000051",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "2",
+                "section_heading_id": "s000077",
+                "section_heading": "Third-party disclosure",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": "",
+                "poligraph": {
+                  "relations": "NOT_BE_SHARED; STORE",
+                  "actors": "UNSPECIFIED_ACTOR; we",
+                  "data_types": "- identifiable data\",the; compiled data; personal information"
+                }
+              },
+              {
+                "id": "s000080",
+                "text": "In order to improve the \"Showcaller Service\" quality, you agree that the \"Company\" may make your \"Personal Data\" available to the external technical developers who have entered into the non-disclosure agreement with the \"Company\".",
+                "target": false,
+                "paragraph_id": "p000052",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000077",
+                "section_heading": "Third-party disclosure",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000081",
+                "text": "This does not include website hosting partners and other parties who assist us in operating our website, conducting our business, or serving our users, so long as those parties agree to keep this information confidential.",
+                "target": false,
+                "paragraph_id": "p000053",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000077",
+                "section_heading": "Third-party disclosure",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000082",
+                "text": "We may also release information when it's release is appropriate to comply with the law, enforce our site policies, or protect ours or others' rights, property or safety.",
+                "target": false,
+                "paragraph_id": "p000053",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "2",
+                "section_heading_id": "s000077",
+                "section_heading": "Third-party disclosure",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": "",
+                "poligraph": {
+                  "relations": "COLLECT",
+                  "actors": "we",
+                  "data_types": "UNSPECIFIED_DATA"
+                }
+              },
+              {
+                "id": "s000083",
+                "text": "Safety",
+                "target": true,
+                "paragraph_id": "p000054",
+                "paragraph_role": "heading",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000083",
+                "section_heading": "Safety",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000084",
+                "text": "You acknowledge and agree that Caller ID Show caller location may transfer Your personal information as described above for purposes consistent with this Privacy Policy.",
+                "target": true,
+                "paragraph_id": "p000055",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000083",
+                "section_heading": "Safety",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000085",
+                "text": "We take all reasonable precautions to protect personal information from misuse, loss and unauthorized access.",
+                "target": true,
+                "paragraph_id": "p000056",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000083",
+                "section_heading": "Safety",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000086",
+                "text": "Caller ID Show Caller Location has implemented physical, electronic, and procedural safeguards in order to protect the information, including that the information will be stored on secured servers and protected by secured networks to which access is limited to a few authorized employees and personnel.",
+                "target": true,
+                "paragraph_id": "p000056",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "2",
+                "section_heading_id": "s000083",
+                "section_heading": "Safety",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000087",
+                "text": "However, no method of transmission over the Internet or method of electronic storage is 100% secure.",
+                "target": true,
+                "paragraph_id": "p000056",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "3",
+                "section_heading_id": "s000083",
+                "section_heading": "Safety",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000088",
+                "text": "The \"Company\" cares about the protection of your \"Personal Data\".",
+                "target": true,
+                "paragraph_id": "p000057",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000083",
+                "section_heading": "Safety",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000089",
+                "text": "In order to protect your data from unauthorized access, Caller ID Show Caller Location will apply the safety standards.",
+                "target": true,
+                "paragraph_id": "p000057",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "2",
+                "section_heading_id": "s000083",
+                "section_heading": "Safety",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000090",
+                "text": "Alteration or deletion of your data",
+                "target": true,
+                "paragraph_id": "p000058",
+                "paragraph_role": "heading",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000090",
+                "section_heading": "Alteration or deletion of your data",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000091",
+                "text": "The user who wishes to delete or hide his \"Caller ID\" data shall e-mail to care@showcaller.zoobidev.com In the email provide your mobile number in international format your email id.",
+                "target": true,
+                "paragraph_id": "p000059",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000090",
+                "section_heading": "Alteration or deletion of your data",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000092",
+                "text": "Child Policy",
+                "target": true,
+                "paragraph_id": "p000060",
+                "paragraph_role": "heading",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000092",
+                "section_heading": "Child Policy",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000093",
+                "text": "Caller ID Show Caller Location will not collect the personal information of any children less than 13 years old intentionally.",
+                "target": true,
+                "paragraph_id": "p000061",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000092",
+                "section_heading": "Child Policy",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000094",
+                "text": "If the parents or guardians of any children find that the children have already provided their personal information to Caller ID Show Caller Location without approval from them, they shall contact us via care@showcaller.zoobidev.com If Caller ID Show Caller Location finds any personal information provided by children less than 13 years old, Caller ID Show Caller Location will delete all related documents, but this does not represent that Caller ID Show Caller Location is able to or obligated to prevent or delete the personal information provided by children less than 13 years old.",
+                "target": true,
+                "paragraph_id": "p000061",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "2",
+                "section_heading_id": "s000092",
+                "section_heading": "Child Policy",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000095",
+                "text": "Terms Privacy",
+                "target": true,
+                "paragraph_id": "p000062",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000092",
+                "section_heading": "Child Policy",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000096",
+                "text": "Android",
+                "target": true,
+                "paragraph_id": "p000063",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000092",
+                "section_heading": "Child Policy",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000097",
+                "text": "Mobile Apps",
+                "target": true,
+                "paragraph_id": "p000064",
+                "paragraph_role": "heading",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000097",
+                "section_heading": "Mobile Apps",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              }
+            ],
+            "target_ids": [
+              "s000083",
+              "s000084",
+              "s000085",
+              "s000086",
+              "s000087",
+              "s000088",
+              "s000089",
+              "s000090",
+              "s000091",
+              "s000092",
+              "s000093",
+              "s000094",
+              "s000095",
+              "s000096",
+              "s000097"
+            ]
+          },
+          "response": {
+            "decisions": [
+              {
+                "id": "s000083",
+                "label": "none",
+                "basis": "policy_meta_or_heading",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "",
+                "evidence": ""
+              },
+              {
+                "id": "s000084",
+                "label": "processing",
+                "basis": "explicit_operation",
+                "practice_scope": "operator_or_partner_practice",
+                "data_operation": "share_sell_or_transfer",
+                "operation_evidence": "may transfer Your personal information",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000084",
+                "evidence": "may transfer Your personal information"
+              },
+              {
+                "id": "s000085",
+                "label": "none",
+                "basis": "generic_assurance",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "",
+                "evidence": ""
+              },
+              {
+                "id": "s000086",
+                "label": "processing",
+                "basis": "security_transformation_only",
+                "practice_scope": "operator_or_partner_practice",
+                "data_operation": "store_or_retain",
+                "operation_evidence": "will be stored on secured servers",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000086",
+                "evidence": "will be stored on secured servers"
+              },
+              {
+                "id": "s000087",
+                "label": "none",
+                "basis": "generic_assurance",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "",
+                "evidence": ""
+              },
+              {
+                "id": "s000088",
+                "label": "none",
+                "basis": "generic_assurance",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "",
+                "evidence": ""
+              },
+              {
+                "id": "s000089",
+                "label": "none",
+                "basis": "generic_assurance",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "",
+                "evidence": ""
+              },
+              {
+                "id": "s000090",
+                "label": "none",
+                "basis": "policy_meta_or_heading",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "",
+                "evidence": ""
+              },
+              {
+                "id": "s000091",
+                "label": "none",
+                "basis": "right_or_request_only",
+                "practice_scope": "data_subject_right_or_request",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "",
+                "evidence": ""
+              },
+              {
+                "id": "s000092",
+                "label": "none",
+                "basis": "policy_meta_or_heading",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "",
+                "evidence": ""
+              },
+              {
+                "id": "s000093",
+                "label": "processing_and_minimization",
+                "basis": "negative_operation",
+                "practice_scope": "operator_or_partner_practice",
+                "data_operation": "collect_or_receive",
+                "operation_evidence": "will not collect the personal information of any children less than 13 years old intentionally",
+                "limit_dimension": "data_scope",
+                "limiting_evidence": "will not collect the personal information of any children less than 13 years old intentionally",
+                "evidence_source_id": "s000093",
+                "evidence": "will not collect the personal information of any children less than 13 years old intentionally"
+              },
+              {
+                "id": "s000094",
+                "label": "processing_and_minimization",
+                "basis": "conditional_deletion_or_anonymization",
+                "practice_scope": "operator_or_partner_practice",
+                "data_operation": "delete_or_erase",
+                "operation_evidence": "will delete all related documents",
+                "limit_dimension": "occurrence_condition",
+                "limiting_evidence": "If Caller ID Show Caller Location finds any personal information provided by children less than 13 years old",
+                "evidence_source_id": "s000094",
+                "evidence": "will delete all related documents"
+              },
+              {
+                "id": "s000095",
+                "label": "none",
+                "basis": "policy_meta_or_heading",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "",
+                "evidence": ""
+              },
+              {
+                "id": "s000096",
+                "label": "none",
+                "basis": "policy_meta_or_heading",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "",
+                "evidence": ""
+              },
+              {
+                "id": "s000097",
+                "label": "none",
+                "basis": "policy_meta_or_heading",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "",
+                "evidence": ""
+              }
+            ]
+          },
+          "accepted_ids": [
+            "s000083",
+            "s000084",
+            "s000085",
+            "s000086",
+            "s000087",
+            "s000088",
+            "s000089",
+            "s000090",
+            "s000091",
+            "s000092",
+            "s000093",
+            "s000094",
+            "s000095",
+            "s000096",
+            "s000097"
+          ],
+          "unresolved_ids": [],
+          "validation_errors": [],
+          "usage": {
+            "prompt_tokens": 3875,
+            "completion_tokens": 2505,
+            "total_tokens": 6380
+          }
+        }
+      ]
+    }
+  ]
+}

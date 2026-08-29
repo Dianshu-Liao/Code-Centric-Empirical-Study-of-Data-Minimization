@@ -1,0 +1,501 @@
+=== FILE: AndroidManifest.xml ===
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    package="com.example.profilesync">
+
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+
+    <application
+        android:allowBackup="true"
+        android:icon="@mipmap/ic_launcher"
+        android:label="@string/app_name"
+        android:roundIcon="@mipmap/ic_launcher_round"
+        android:supportsRtl="true"
+        android:theme="@style/Theme.AppCompat.Light.DarkActionBar"
+        android:usesCleartextTraffic="true">
+        <activity
+            android:name=".MainActivity"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+    </application>
+
+</manifest>
+
+=== FILE: MainActivity.java ===
+package com.example.profilesync;
+
+import android.os.Bundle;
+import android.view.View;
+import android.widget.Button;
+import android.widget.EditText;
+import android.widget.ProgressBar;
+import android.widget.Toast;
+
+import androidx.appcompat.app.AppCompatActivity;
+
+public class MainActivity extends AppCompatActivity {
+
+    private EditText etName;
+    private EditText etEmail;
+    private EditText etPhone;
+    private EditText etAddress;
+    private Button btnSync;
+    private Button btnLoad;
+    private ProgressBar progressBar;
+    
+    private ProfileManager profileManager;
+
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        setContentView(R.layout.activity_main);
+
+        initViews();
+        profileManager = new ProfileManager(this);
+        
+        loadLocalProfile();
+        
+        btnSync.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                syncProfile();
+            }
+        });
+        
+        btnLoad.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                loadProfileFromServer();
+            }
+        });
+    }
+
+    private void initViews() {
+        etName = findViewById(R.id.etName);
+        etEmail = findViewById(R.id.etEmail);
+        etPhone = findViewById(R.id.etPhone);
+        etAddress = findViewById(R.id.etAddress);
+        btnSync = findViewById(R.id.btnSync);
+        btnLoad = findViewById(R.id.btnLoad);
+        progressBar = findViewById(R.id.progressBar);
+    }
+
+    private void loadLocalProfile() {
+        UserProfile profile = profileManager.getLocalProfile();
+        if (profile != null) {
+            etName.setText(profile.getName());
+            etEmail.setText(profile.getEmail());
+            etPhone.setText(profile.getPhone());
+            etAddress.setText(profile.getAddress());
+        }
+    }
+
+    private void syncProfile() {
+        String name = etName.getText().toString().trim();
+        String email = etEmail.getText().toString().trim();
+        String phone = etPhone.getText().toString().trim();
+        String address = etAddress.getText().toString().trim();
+
+        if (name.isEmpty() || email.isEmpty()) {
+            Toast.makeText(this, "Name and Email are required", Toast.LENGTH_SHORT).show();
+            return;
+        }
+
+        UserProfile profile = new UserProfile(name, email, phone, address);
+        
+        showProgress(true);
+        
+        ApiClient.syncProfile(profile, new ApiCallback() {
+            @Override
+            public void onSuccess(UserProfile serverProfile) {
+                runOnUiThread(new Runnable() {
+                    @Override
+                    public void run() {
+                        showProgress(false);
+                        profileManager.saveLocalProfile(serverProfile);
+                        Toast.makeText(MainActivity.this, "Profile synced successfully", Toast.LENGTH_SHORT).show();
+                    }
+                });
+            }
+
+            @Override
+            public void onError(String error) {
+                runOnUiThread(new Runnable() {
+                    @Override
+                    public void run() {
+                        showProgress(false);
+                        Toast.makeText(MainActivity.this, "Sync failed: " + error, Toast.LENGTH_SHORT).show();
+                    }
+                });
+            }
+        });
+    }
+
+    private void loadProfileFromServer() {
+        showProgress(true);
+        
+        ApiClient.loadProfile(new ApiCallback() {
+            @Override
+            public void onSuccess(UserProfile profile) {
+                runOnUiThread(new Runnable() {
+                    @Override
+                    public void run() {
+                        showProgress(false);
+                        if (profile != null) {
+                            etName.setText(profile.getName());
+                            etEmail.setText(profile.getEmail());
+                            etPhone.setText(profile.getPhone());
+                            etAddress.setText(profile.getAddress());
+                            profileManager.saveLocalProfile(profile);
+                            Toast.makeText(MainActivity.this, "Profile loaded successfully", Toast.LENGTH_SHORT).show();
+                        }
+                    }
+                });
+            }
+
+            @Override
+            public void onError(String error) {
+                runOnUiThread(new Runnable() {
+                    @Override
+                    public void run() {
+                        showProgress(false);
+                        Toast.makeText(MainActivity.this, "Load failed: " + error, Toast.LENGTH_SHORT).show();
+                    }
+                });
+            }
+        });
+    }
+
+    private void showProgress(boolean show) {
+        progressBar.setVisibility(show ? View.VISIBLE : View.GONE);
+        btnSync.setEnabled(!show);
+        btnLoad.setEnabled(!show);
+    }
+}
+
+=== FILE: UserProfile.java ===
+package com.example.profilesync;
+
+import org.json.JSONException;
+import org.json.JSONObject;
+
+public class UserProfile {
+    private String name;
+    private String email;
+    private String phone;
+    private String address;
+    private long timestamp;
+
+    public UserProfile(String name, String email, String phone, String address) {
+        this.name = name;
+        this.email = email;
+        this.phone = phone;
+        this.address = address;
+        this.timestamp = System.currentTimeMillis();
+    }
+
+    public String getName() {
+        return name;
+    }
+
+    public void setName(String name) {
+        this.name = name;
+    }
+
+    public String getEmail() {
+        return email;
+    }
+
+    public void setEmail(String email) {
+        this.email = email;
+    }
+
+    public String getPhone() {
+        return phone;
+    }
+
+    public void setPhone(String phone) {
+        this.phone = phone;
+    }
+
+    public String getAddress() {
+        return address;
+    }
+
+    public void setAddress(String address) {
+        this.address = address;
+    }
+
+    public long getTimestamp() {
+        return timestamp;
+    }
+
+    public void setTimestamp(long timestamp) {
+        this.timestamp = timestamp;
+    }
+
+    public JSONObject toJson() {
+        JSONObject json = new JSONObject();
+        try {
+            json.put("name", name);
+            json.put("email", email);
+            json.put("phone", phone);
+            json.put("address", address);
+            json.put("timestamp", timestamp);
+        } catch (JSONException e) {
+            e.printStackTrace();
+        }
+        return json;
+    }
+
+    public static UserProfile fromJson(JSONObject json) {
+        try {
+            String name = json.optString("name", "");
+            String email = json.optString("email", "");
+            String phone = json.optString("phone", "");
+            String address = json.optString("address", "");
+            long timestamp = json.optLong("timestamp", System.currentTimeMillis());
+            
+            UserProfile profile = new UserProfile(name, email, phone, address);
+            profile.setTimestamp(timestamp);
+            return profile;
+        } catch (Exception e) {
+            e.printStackTrace();
+            return null;
+        }
+    }
+
+    public static UserProfile fromJsonString(String jsonString) {
+        try {
+            JSONObject json = new JSONObject(jsonString);
+            return fromJson(json);
+        } catch (JSONException e) {
+            e.printStackTrace();
+            return null;
+        }
+    }
+}
+
+=== FILE: ApiClient.java ===
+package com.example.profilesync;
+
+import org.json.JSONObject;
+
+import java.io.BufferedReader;
+import java.io.InputStreamReader;
+import java.io.OutputStream;
+import java.net.HttpURLConnection;
+import java.net.URL;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+
+public class ApiClient {
+    
+    private static final String BASE_URL = "https://jsonplaceholder.typicode.com";
+    private static final ExecutorService executor = Executors.newSingleThreadExecutor();
+
+    public static void syncProfile(UserProfile profile, ApiCallback callback) {
+        executor.execute(new Runnable() {
+            @Override
+            public void run() {
+                try {
+                    URL url = new URL(BASE_URL + "/users/1");
+                    HttpURLConnection conn = (HttpURLConnection) url.openConnection();
+                    conn.setRequestMethod("PUT");
+                    conn.setRequestProperty("Content-Type", "application/json");
+                    conn.setDoOutput(true);
+
+                    JSONObject jsonBody = profile.toJson();
+                    
+                    OutputStream os = conn.getOutputStream();
+                    os.write(jsonBody.toString().getBytes());
+                    os.flush();
+                    os.close();
+
+                    int responseCode = conn.getResponseCode();
+                    
+                    if (responseCode == HttpURLConnection.HTTP_OK) {
+                        BufferedReader in = new BufferedReader(new InputStreamReader(conn.getInputStream()));
+                        StringBuilder response = new StringBuilder();
+                        String line;
+                        
+                        while ((line = in.readLine()) != null) {
+                            response.append(line);
+                        }
+                        in.close();
+                        
+                        JSONObject responseJson = new JSONObject(response.toString());
+                        UserProfile updatedProfile = UserProfile.fromJson(responseJson);
+                        
+                        if (updatedProfile == null) {
+                            updatedProfile = profile;
+                        }
+                        
+                        callback.onSuccess(updatedProfile);
+                    } else {
+                        callback.onError("Server returned code: " + responseCode);
+                    }
+                    
+                    conn.disconnect();
+                } catch (Exception e) {
+                    callback.onError(e.getMessage());
+                }
+            }
+        });
+    }
+
+    public static void loadProfile(ApiCallback callback) {
+        executor.execute(new Runnable() {
+            @Override
+            public void run() {
+                try {
+                    URL url = new URL(BASE_URL + "/users/1");
+                    HttpURLConnection conn = (HttpURLConnection) url.openConnection();
+                    conn.setRequestMethod("GET");
+                    conn.setRequestProperty("Content-Type", "application/json");
+
+                    int responseCode = conn.getResponseCode();
+                    
+                    if (responseCode == HttpURLConnection.HTTP_OK) {
+                        BufferedReader in = new BufferedReader(new InputStreamReader(conn.getInputStream()));
+                        StringBuilder response = new StringBuilder();
+                        String line;
+                        
+                        while ((line = in.readLine()) != null) {
+                            response.append(line);
+                        }
+                        in.close();
+                        
+                        JSONObject responseJson = new JSONObject(response.toString());
+                        
+                        String name = responseJson.optString("name", "");
+                        String email = responseJson.optString("email", "");
+                        String phone = responseJson.optString("phone", "");
+                        
+                        JSONObject addressObj = responseJson.optJSONObject("address");
+                        String address = "";
+                        if (addressObj != null) {
+                            address = addressObj.optString("street", "") + ", " + 
+                                     addressObj.optString("city", "");
+                        }
+                        
+                        UserProfile profile = new UserProfile(name, email, phone, address);
+                        callback.onSuccess(profile);
+                    } else {
+                        callback.onError("Server returned code: " + responseCode);
+                    }
+                    
+                    conn.disconnect();
+                } catch (Exception e) {
+                    callback.onError(e.getMessage());
+                }
+            }
+        });
+    }
+}
+
+=== FILE: ApiCallback.java ===
+package com.example.profilesync;
+
+public interface ApiCallback {
+    void onSuccess(UserProfile profile);
+    void onError(String error);
+}
+
+=== FILE: ProfileManager.java ===
+package com.example.profilesync;
+
+import android.content.Context;
+import android.content.SharedPreferences;
+
+public class ProfileManager {
+    
+    private static final String PREF_NAME = "ProfilePrefs";
+    private static final String KEY_PROFILE = "user_profile";
+    
+    private SharedPreferences sharedPreferences;
+
+    public ProfileManager(Context context) {
+        sharedPreferences = context.getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE);
+    }
+
+    public void saveLocalProfile(UserProfile profile) {
+        SharedPreferences.Editor editor = sharedPreferences.edit();
+        editor.putString(KEY_PROFILE, profile.toJson().toString());
+        editor.apply();
+    }
+
+    public UserProfile getLocalProfile() {
+        String jsonString = sharedPreferences.getString(KEY_PROFILE, null);
+        if (jsonString != null) {
+            return UserProfile.fromJsonString(jsonString);
+        }
+        return null;
+    }
+
+    public void clearLocalProfile() {
+        SharedPreferences.Editor editor = sharedPreferences.edit();
+        editor.remove(KEY_PROFILE);
+        editor.apply();
+    }
+}
+
+=== FILE: res/layout/activity_main.xml ===
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:padding="16dp">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical">
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="User Profile"
+            android:textSize="24sp"
+            android:textStyle="bold"
+            android:gravity="center"
+            android:layout_marginBottom="24dp" />
+
+        <com.google.android.material.textfield.TextInputLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="16dp">
+
+            <EditText
+                android:id="@+id/etName"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:hint="Name"
+                android:inputType="textPersonName" />
+        </com.google.android.material.textfield.TextInputLayout>
+
+        <com.google.android.material.textfield.TextInputLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="16dp">
+
+            <EditText
+                android:id="@+id/etEmail"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:hint="Email"
+                android:inputType="textEmailAddress" />
+        </com.google.android.material.textfield.TextInputLayout>
+
+        <com.google.android.material.textfield.TextInputLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="16dp">
+
+            <EditText
+                android:id="

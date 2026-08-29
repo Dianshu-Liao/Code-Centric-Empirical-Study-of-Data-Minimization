@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Data minimization notes:
+    - No CAMERA permission is declared because the app delegates capture to the
+      system camera app via ACTION_IMAGE_CAPTURE + FileProvider, which does not
+      require the CAMERA runtime permission for the calling app.
+    - No READ/WRITE_EXTERNAL_STORAGE: avatar is stored in app-private storage.
+    - android:allowBackup=true is paired with explicit backup rules that
+      exclude caches, tokens and reconstructible artifacts.
+-->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    package="com.example.avatarapp">
+
+    <!--
+        <uses-feature> is declared as not required so the app remains installable
+        on devices without a camera; capture is user-initiated and gracefully
+        handled if no camera app is present.
+    -->
+    <uses-feature
+        android:name="android.hardware.camera.any"
+        android:required="false" />
+
+    <application
+        android:allowBackup="true"
+        android:fullBackupContent="@xml/backup_rules"
+        android:dataExtractionRules="@xml/data_extraction_rules"
+        android:label="@string/app_name"
+        android:theme="@style/Theme.AvatarApp"
+        android:supportsRtl="true">
+
+        <activity
+            android:name=".MainActivity"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+
+        <!--
+            FileProvider is used to grant a scoped, one-shot URI to the camera
+            app for writing the captured photo into app-private storage.
+        -->
+        <provider
+            android:name="androidx.core.content.FileProvider"
+            android:authorities="${applicationId}.fileprovider"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/file_paths" />
+        </provider>
+    </application>
+</manifest>

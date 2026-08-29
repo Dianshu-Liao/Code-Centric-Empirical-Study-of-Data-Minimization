@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <!--
+      DATA MINIMIZATION — PERMISSION JUSTIFICATION
+      ============================================
+      Only ONE permission is declared, and it is tied directly to a
+      user-initiated feature (tapping "Enable auto sign-in" / auto sign-in
+      unlock), never requested on launch or in a lifecycle callback.
+
+        USE_BIOMETRIC
+          Feature:  Biometric unlock of the AES-GCM key that protects the
+                    stored credentials (BiometricPrompt + CryptoObject).
+          Reached from: LoginActivity.onEnableAutoLoginClicked() and
+                        MainActivity auto sign-in flow (both user visible).
+          Static reachability: BiometricAuthHelper.authenticate(...) is the
+                        sole caller of BiometricPrompt and is invoked only
+                        from the above user-triggered paths.
+
+      NO INTERNET, NO STORAGE, NO IDENTIFIER permissions are declared —
+      this app performs local-only credential storage and never transmits
+      data, so no such permissions are required or requested.
+    -->
+    <uses-permission android:name="android.permission.USE_BIOMETRIC" />
+
+    <application
+        android:allowBackup="true"
+        android:fullBackupContent="@xml/backup_rules"
+        android:dataExtractionRules="@xml/data_extraction_rules"
+        android:label="@string/app_name"
+        android:supportsRtl="true"
+        android:theme="@style/Theme.AutoLogin">
+
+        <!-- Router / launcher. Decides between auto sign-in and login. -->
+        <activity
+            android:name=".MainActivity"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+
+        <activity
+            android:name=".LoginActivity"
+            android:exported="false" />
+
+        <activity
+            android:name=".HomeActivity"
+            android:exported="false" />
+
+    </application>
+
+</manifest>

@@ -1,0 +1,85 @@
+plugins {
+    id 'com.android.application'
+}
+
+android {
+    namespace 'com.weatherapp'
+    compileSdk 34
+
+    defaultConfig {
+        applicationId "com.weatherapp"
+        minSdk 26
+        targetSdk 34
+        versionCode 1
+        versionName "1.0"
+
+        // API key injected at build time — never hardcoded in source
+        buildConfigField "String", "WEATHER_API_KEY", "\"${project.findProperty('weatherApiKey') ?: ''}\""
+        buildConfigField "String", "WEATHER_API_BASE_URL", "\"https://api.openweathermap.org/data/2.5/\""
+
+        testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
+    }
+
+    signingConfigs {
+        release {
+            // Signing config managed via environment / CI — no hardcoded credentials
+        }
+    }
+
+    buildTypes {
+        debug {
+            // Debug-only: allow verbose logging for development
+            buildConfigField "boolean", "LOG_ENABLED", "true"
+        }
+        release {
+            minifyEnabled true
+            shrinkResources true
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+            buildConfigField "boolean", "LOG_ENABLED", "false"
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+
+    buildFeatures {
+        buildConfig true
+    }
+}
+
+dependencies {
+    // AndroidX core
+    implementation 'androidx.core:core:1.12.0'
+    implementation 'androidx.appcompat:appcompat:1.6.1'
+    implementation 'com.google.android.material:material:1.11.0'
+    implementation 'androidx.constraintlayout:constraintlayout:2.1.4'
+
+    // Lifecycle + ViewModel
+    implementation 'androidx.lifecycle:lifecycle-viewmodel:2.7.0'
+    implementation 'androidx.lifecycle:lifecycle-livedata:2.7.0'
+    implementation 'androidx.lifecycle:lifecycle-runtime:2.7.0'
+
+    // Room — local caching with column-whitelisted queries
+    implementation 'androidx.room:room-runtime:2.6.1'
+    annotationProcessor 'androidx.room:room-compiler:2.6.1'
+
+    // Location — Google Play services Fused Location Provider
+    implementation 'com.google.android.gms:play-services-location:21.0.1'
+
+    // Security — EncryptedSharedPreferences + AndroidKeyStore-backed crypto
+    implementation 'androidx.security:security-crypto:1.1.0-alpha06'
+
+    // BiometricPrompt (built into AndroidX Biometric)
+    implementation 'androidx.biometric:biometric:1.1.0'
+
+    // JSON parsing (included in Android SDK, no extra dep needed)
+    // org.json is available in the Android SDK
+
+    // WorkManager — periodic cache cleanup
+    implementation 'androidx.work:work-runtime:2.9.0'
+
+    testImplementation 'junit:junit:4.13.2'
+    androidTestImplementation 'androidx.test.ext:junit:1.1.5'
+}

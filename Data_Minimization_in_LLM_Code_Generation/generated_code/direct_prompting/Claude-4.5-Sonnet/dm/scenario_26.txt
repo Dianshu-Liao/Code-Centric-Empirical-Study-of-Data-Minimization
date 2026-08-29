@@ -1,0 +1,435 @@
+=== FILE: AndroidManifest.xml ===
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    package="com.finance.dashboard">
+
+    <application
+        android:allowBackup="false"
+        android:icon="@mipmap/ic_launcher"
+        android:label="@string/app_name"
+        android:roundIcon="@mipmap/ic_launcher_round"
+        android:supportsRtl="true"
+        android:theme="@style/Theme.AppCompat.Light.DarkActionBar"
+        android:fullBackupContent="@xml/backup_rules"
+        android:dataExtractionRules="@xml/data_extraction_rules">
+        <activity
+            android:name=".MainActivity"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+        <activity
+            android:name=".LoginActivity"
+            android:exported="false" />
+        <activity
+            android:name=".DashboardActivity"
+            android:exported="false" />
+    </application>
+
+</manifest>
+
+=== FILE: res/xml/backup_rules.xml ===
+<?xml version="1.0" encoding="utf-8"?>
+<full-backup-content>
+    <exclude domain="sharedpref" path="." />
+    <exclude domain="database" path="." />
+    <exclude domain="file" path="." />
+    <exclude domain="cache" path="." />
+</full-backup-content>
+
+=== FILE: res/xml/data_extraction_rules.xml ===
+<?xml version="1.0" encoding="utf-8"?>
+<data-extraction-rules>
+    <cloud-backup>
+        <exclude domain="sharedpref" path="." />
+        <exclude domain="database" path="." />
+        <exclude domain="file" path="." />
+    </cloud-backup>
+    <device-transfer>
+        <exclude domain="sharedpref" path="." />
+        <exclude domain="database" path="." />
+        <exclude domain="file" path="." />
+    </device-transfer>
+</data-extraction-rules>
+
+=== FILE: res/values/strings.xml ===
+<resources>
+    <string name="app_name">Finance Dashboard</string>
+    <string name="login">Login</string>
+    <string name="username">Username</string>
+    <string name="password">Password</string>
+    <string name="dashboard">Dashboard</string>
+    <string name="logout">Logout</string>
+    <string name="account_info">Account Information</string>
+    <string name="session_info">Session Information</string>
+    <string name="authenticate">Authenticate</string>
+    <string name="biometric_prompt_title">Authenticate to access dashboard</string>
+    <string name="biometric_prompt_subtitle">Use your biometric credential</string>
+    <string name="biometric_prompt_negative">Cancel</string>
+    <string name="login_failed">Login failed</string>
+    <string name="authentication_required">Authentication required</string>
+    <string name="view_account">View Account</string>
+    <string name="account_name">Account Name:</string>
+    <string name="account_balance">Balance:</string>
+    <string name="session_token">Session Token:</string>
+    <string name="session_expiry">Expires:</string>
+</resources>
+
+=== FILE: res/layout/activity_main.xml ===
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:gravity="center"
+    android:padding="24dp">
+
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="@string/app_name"
+        android:textSize="24sp"
+        android:textStyle="bold"
+        android:layout_marginBottom="32dp" />
+
+    <Button
+        android:id="@+id/btnLogin"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="@string/login" />
+
+</LinearLayout>
+
+=== FILE: res/layout/activity_login.xml ===
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:gravity="center"
+    android:padding="24dp">
+
+    <EditText
+        android:id="@+id/etUsername"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:hint="@string/username"
+        android:inputType="text"
+        android:layout_marginBottom="16dp" />
+
+    <EditText
+        android:id="@+id/etPassword"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:hint="@string/password"
+        android:inputType="textPassword"
+        android:layout_marginBottom="24dp" />
+
+    <Button
+        android:id="@+id/btnSubmitLogin"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="@string/login" />
+
+</LinearLayout>
+
+=== FILE: res/layout/activity_dashboard.xml ===
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:padding="16dp">
+
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="@string/dashboard"
+        android:textSize="24sp"
+        android:textStyle="bold"
+        android:layout_marginBottom="24dp" />
+
+    <Button
+        android:id="@+id/btnViewAccount"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="@string/view_account"
+        android:layout_marginBottom="16dp" />
+
+    <TextView
+        android:id="@+id/tvAccountInfo"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text=""
+        android:textSize="16sp"
+        android:layout_marginBottom="24dp"
+        android:visibility="gone" />
+
+    <Button
+        android:id="@+id/btnLogout"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="@string/logout" />
+
+</LinearLayout>
+
+=== FILE: MainActivity.java ===
+package com.finance.dashboard;
+
+import android.content.Intent;
+import android.os.Bundle;
+import android.widget.Button;
+import androidx.appcompat.app.AppCompatActivity;
+
+public class MainActivity extends AppCompatActivity {
+
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        setContentView(R.layout.activity_main);
+
+        Button btnLogin = findViewById(R.id.btnLogin);
+        btnLogin.setOnClickListener(v -> {
+            Intent intent = new Intent(MainActivity.this, LoginActivity.class);
+            startActivity(intent);
+        });
+    }
+}
+
+=== FILE: LoginActivity.java ===
+package com.finance.dashboard;
+
+import android.content.Intent;
+import android.os.Bundle;
+import android.widget.Button;
+import android.widget.EditText;
+import android.widget.Toast;
+import androidx.appcompat.app.AppCompatActivity;
+
+public class LoginActivity extends AppCompatActivity {
+
+    private EditText etUsername;
+    private EditText etPassword;
+    private DatabaseHelper databaseHelper;
+    private SessionManager sessionManager;
+
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        setContentView(R.layout.activity_login);
+
+        databaseHelper = new DatabaseHelper(this);
+        sessionManager = new SessionManager(this);
+
+        etUsername = findViewById(R.id.etUsername);
+        etPassword = findViewById(R.id.etPassword);
+        Button btnSubmitLogin = findViewById(R.id.btnSubmitLogin);
+
+        btnSubmitLogin.setOnClickListener(v -> performLogin());
+    }
+
+    private void performLogin() {
+        String username = etUsername.getText().toString().trim();
+        String password = etPassword.getText().toString().trim();
+
+        if (username.isEmpty() || password.isEmpty()) {
+            Toast.makeText(this, R.string.login_failed, Toast.LENGTH_SHORT).show();
+            return;
+        }
+
+        // Simulate authentication - in production, validate against secure backend
+        if (authenticateUser(username, password)) {
+            // Create session with short-lived token
+            String sessionToken = TokenGenerator.generateToken();
+            long expiryTime = System.currentTimeMillis() + (30 * 60 * 1000); // 30 minutes
+            
+            sessionManager.createSession(username, sessionToken, expiryTime);
+            
+            // Store minimal account info
+            databaseHelper.insertAccount(username, "Checking Account", 5000.00);
+            
+            Intent intent = new Intent(LoginActivity.this, DashboardActivity.class);
+            startActivity(intent);
+            finish();
+        } else {
+            Toast.makeText(this, R.string.login_failed, Toast.LENGTH_SHORT).show();
+        }
+    }
+
+    private boolean authenticateUser(String username, String password) {
+        // Simplified authentication - in production, use secure backend validation
+        return username.equals("demo") && password.equals("demo123");
+    }
+
+    @Override
+    protected void onPause() {
+        super.onPause();
+        // Clear sensitive input fields
+        if (etPassword != null) {
+            etPassword.setText("");
+        }
+    }
+}
+
+=== FILE: DashboardActivity.java ===
+package com.finance.dashboard;
+
+import android.content.Intent;
+import android.os.Bundle;
+import android.widget.Button;
+import android.widget.TextView;
+import android.widget.Toast;
+import androidx.annotation.NonNull;
+import androidx.appcompat.app.AppCompatActivity;
+import androidx.biometric.BiometricPrompt;
+import androidx.core.content.ContextCompat;
+import java.util.concurrent.Executor;
+
+public class DashboardActivity extends AppCompatActivity {
+
+    private SessionManager sessionManager;
+    private DatabaseHelper databaseHelper;
+    private TextView tvAccountInfo;
+    private BiometricPrompt biometricPrompt;
+    private BiometricPrompt.PromptInfo promptInfo;
+
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        setContentView(R.layout.activity_dashboard);
+
+        sessionManager = new SessionManager(this);
+        databaseHelper = new DatabaseHelper(this);
+
+        // Check if session is valid
+        if (!sessionManager.isSessionValid()) {
+            redirectToLogin();
+            return;
+        }
+
+        tvAccountInfo = findViewById(R.id.tvAccountInfo);
+        Button btnViewAccount = findViewById(R.id.btnViewAccount);
+        Button btnLogout = findViewById(R.id.btnLogout);
+
+        setupBiometricAuthentication();
+
+        btnViewAccount.setOnClickListener(v -> {
+            // Require biometric authentication before showing sensitive data
+            biometricPrompt.authenticate(promptInfo);
+        });
+
+        btnLogout.setOnClickListener(v -> performLogout());
+    }
+
+    private void setupBiometricAuthentication() {
+        Executor executor = ContextCompat.getMainExecutor(this);
+        
+        biometricPrompt = new BiometricPrompt(this, executor,
+                new BiometricPrompt.AuthenticationCallback() {
+                    @Override
+                    public void onAuthenticationSucceeded(@NonNull BiometricPrompt.AuthenticationResult result) {
+                        super.onAuthenticationSucceeded(result);
+                        displayAccountInfo();
+                    }
+
+                    @Override
+                    public void onAuthenticationError(int errorCode, @NonNull CharSequence errString) {
+                        super.onAuthenticationError(errorCode, errString);
+                        Toast.makeText(DashboardActivity.this, 
+                            getString(R.string.authentication_required), Toast.LENGTH_SHORT).show();
+                    }
+
+                    @Override
+                    public void onAuthenticationFailed() {
+                        super.onAuthenticationFailed();
+                        Toast.makeText(DashboardActivity.this, 
+                            getString(R.string.authentication_required), Toast.LENGTH_SHORT).show();
+                    }
+                });
+
+        promptInfo = new BiometricPrompt.PromptInfo.Builder()
+                .setTitle(getString(R.string.biometric_prompt_title))
+                .setSubtitle(getString(R.string.biometric_prompt_subtitle))
+                .setNegativeButtonText(getString(R.string.biometric_prompt_negative))
+                .build();
+    }
+
+    private void displayAccountInfo() {
+        String username = sessionManager.getUsername();
+        AccountInfo account = databaseHelper.getAccountByUsername(username);
+        
+        if (account != null) {
+            StringBuilder info = new StringBuilder();
+            info.append(getString(R.string.account_name)).append(" ").append(account.getAccountName()).append("\n");
+            info.append(getString(R.string.account_balance)).append(" $").append(account.getBalance()).append("\n\n");
+            info.append(getString(R.string.session_info)).append("\n");
+            info.append(getString(R.string.session_token)).append(" ").append(maskToken(sessionManager.getSessionToken())).append("\n");
+            info.append(getString(R.string.session_expiry)).append(" ").append(sessionManager.getSessionExpiryFormatted());
+            
+            tvAccountInfo.setText(info.toString());
+            tvAccountInfo.setVisibility(TextView.VISIBLE);
+        }
+    }
+
+    private String maskToken(String token) {
+        if (token == null || token.length() < 8) {
+            return "****";
+        }
+        return token.substring(0, 4) + "****" + token.substring(token.length() - 4);
+    }
+
+    private void performLogout() {
+        // Clear session data
+        sessionManager.clearSession();
+        
+        // Clear account data
+        databaseHelper.clearAllAccounts();
+        
+        redirectToLogin();
+    }
+
+    private void redirectToLogin() {
+        Intent intent = new Intent(DashboardActivity.this, MainActivity.class);
+        intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
+        startActivity(intent);
+        finish();
+    }
+
+    @Override
+    protected void onPause() {
+        super.onPause();
+        // Hide sensitive information when app goes to background
+        if (tvAccountInfo != null) {
+            tvAccountInfo.setVisibility(TextView.GONE);
+            tvAccountInfo.setText("");
+        }
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        // Revalidate session on resume
+        if (!sessionManager.isSessionValid()) {
+            redirectToLogin();
+        }
+    }
+}
+
+=== FILE: SessionManager.java ===
+package com.finance.dashboard;
+
+import android.content.Context;
+import android.security.keystore.KeyGenParameterSpec;
+import android.security.keystore.KeyProperties;
+import androidx.security.crypto.EncryptedSharedPreferences;
+import androidx.security.crypto.MasterKey;
+import java.io.IOException;
+import java.security.GeneralSecurityException;
+import java.text.SimpleDateFormat;
+import java.util.Date;
+import java.util.Locale;
+
+public class SessionManager {
+    private static final String PREF_NAME

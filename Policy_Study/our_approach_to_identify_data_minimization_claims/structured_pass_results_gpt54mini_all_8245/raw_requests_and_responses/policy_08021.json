@@ -1,0 +1,3707 @@
+{
+  "sample_id": "policy_08021",
+  "model": "gpt-5.4-mini",
+  "system_prompt": "You label sentence-level units from a privacy policy using this exact three-class ontology:\n\n- none = (data_processing=0, dm_claim=0)\n- processing = (data_processing=1, dm_claim=0)\n- processing_and_minimization = (data_processing=1, dm_claim=1)\n\nThe combination (data_processing=0, dm_claim=1) is impossible. Decide data processing first, then data minimization.\n\nDATA PROCESSING\nA unit is processing only when it asserts a concrete operation on data: collect, receive, access, obtain, use, analyze, infer, store, retain, share, disclose, sell, transfer, delete, erase, anonymize, aggregate, encrypt, hash, mask, pseudonymize, modify, or another concrete transformation. A negative practice such as \"we do not collect location\" still describes processing. A short list or table item may inherit an operation from an explicit anchor such as \"We collect the following:\".\n\nUse none for headings, definitions, policy-update history, contact details, descriptions of what the policy explains, product features without a data operation, generic security/privacy assurances, and bare rights or request mechanisms. \"You may request deletion\" is none. \"We delete data after verifying a request\" is processing_and_minimization. \"We provide a copy after verifying a request\" is processing.\n\nDATA MINIMIZATION\nBefore deciding DM, reconstruct the complete proposition. If composed_with_anchor is present, read it as one grammatical statement: the anchor supplies the operation or limitation and the target supplies its list item. Apply an explicit limiting anchor to every governed item, even when the item has no verb. Do not import a limitation across a new heading or into an unrelated sentence.\n\nUse processing_and_minimization only when that complete proposition states a concrete boundary that reduces, avoids, conditions, or terminates processing. Valid boundaries include:\n- only necessary/minimum/limited data;\n- processing only for an exclusive purpose, feature, time, or condition;\n- not collecting, using, selling, sharing, retaining, or transferring data;\n- disclosure or transfer limited to minimum/necessary information or explicitly prohibited outside a narrow scope;\n- local/on-device processing or data not leaving the device;\n- a fixed or necessity-bounded retention period;\n- actual deletion/anonymization after an event or when no longer needed;\n- an opt-out, setting, or uninstall explicitly stated to stop or reduce processing;\n- permission explicitly required before a specified collection or access.\n\nHard negatives for minimization:\n- An ordinary purpose is processing, not minimization: \"We use data to improve services.\"\n- A legal basis is not a scope limit: \"We process data as required by law.\"\n- A bare right/request is none: \"You may request deletion\" or \"You may withdraw consent.\"\n- A right, control, button, setting, or opt-out is not DM unless the text explicitly states which collection, use, sharing, sale, or retention actually stops or decreases when exercised.\n- A deletion request or right is not DM unless the operator commits to delete/anonymize data after the request or another event.\n- Consent, authorization, a named recipient, or an enumerated legal disclosure exception states who may process or why processing is allowed; none is DM by itself. Require an additional explicit reduction in data type, amount, purpose, time, or occurrence.\n- \"Necessary\" is not DM when it merely describes a legal basis, service dependency, cookie category, password, purchase, or ordinary purpose. It must grammatically limit the data or operation.\n- UI labels and fragments such as \"Do not sell my information\", \"Necessary\", and \"Always Enabled\" are none unless surrounding policy prose turns them into an operator commitment.\n- Encryption, hashing, access control, Keystore, and generic security alone are processing but not minimization.\n- A bare data-type list item inherits its processing operation, but does not inherit a nearby minimization label unless an explicit limiting anchor grammatically governs that item.\n- Consent alone is not minimization unless it concretely controls whether/when a specified operation occurs.\n- A terms-of-use command prohibiting the user from collecting another person's data is a user_conduct_rule, not the operator's privacy practice, and is none.\n\nMANDATORY HARD-NEGATIVE GATE\nBefore returning processing_and_minimization, explicitly reject all five cases below\nunless the quoted limiting evidence states the required reduction:\n1. Ordinary purpose: naming why data is used is not an exclusive-purpose limit.\n2. Named recipient: naming who receives data is not a disclosure-scope limit.\n3. Consent/legal basis: permission or legal authorization is not minimization unless\n    it concretely controls whether or when the specified operation occurs.\n4. Deletion right: a request/right is not an operator commitment to delete.\n5. Opt-out/control: a choice or setting is not DM unless processing explicitly stops,\n    decreases, or is prevented when exercised.\n\nMANDATORY SEMANTIC DECOMPOSITION\nFor every target, first identify practice_scope. Use operator_or_partner_practice only for an actual practice of the policy operator or a service provider/partner processing on its behalf. Use data_subject_right_or_request for bare rights and request instructions, user_conduct_rule for commands governing what a user must not do, and no_data_practice otherwise.\n\nIdentify data_operation and quote operation_evidence from the target's own text or composed_with_anchor proposition. A neighboring sentence may clarify meaning but cannot supply the entire data operation. \"These services do not address children\" has no data operation; \"We do not collect children's data\" has collect_or_receive.\n\nThen identify limit_dimension. Use a non-none dimension only when the complete target proposition contains a concrete boundary on the operator_or_partner_practice. Quote that boundary verbatim in limiting_evidence. A DM decision is invalid unless practice_scope is operator_or_partner_practice, data_operation is non-none, limit_dimension is non-none, and limiting_evidence states how processing is reduced, avoided, conditioned, or terminated. For processing or none, limit_dimension must be none and limiting_evidence empty.\n\nExamples:\n\"We collect your email address.\" -> processing\n\"We collect only the email required to create an account.\" -> processing_and_minimization\n\"We use information to provide and improve services.\" -> processing\n\"We use location solely to provide navigation.\" -> processing_and_minimization\n\"We may share information with advertising partners.\" -> processing\n\"We do not sell personal information.\" -> processing_and_minimization\n\"We encrypt information in transit.\" -> processing\n\"We take reasonable security measures.\" -> none\n\"You have the right to request deletion.\" -> none\n\"We delete server logs after seven days.\" -> processing_and_minimization\n\nSTRUCTURE AND EVIDENCE\nEach target contains structural context. PoliGraph is auxiliary and can be wrong; never label a sentence solely because PoliGraph selected it. Return every target ID exactly once. For a positive class, provide a short verbatim evidence span and the ID containing that span. Evidence may come from the target or its supplied anchor/context. For none, return empty evidence fields. The basis must match the decisive reason.",
+  "configuration": {
+    "api_mode": "responses",
+    "max_targets": 40,
+    "context_sentences": 4
+  },
+  "chunks": [
+    {
+      "chunk_id": 1,
+      "attempts": [
+        {
+          "attempt": 1,
+          "status": "partial_attempt",
+          "input": {
+            "policy_id": "policy_08021",
+            "chunk_id": 1,
+            "document_outline": [
+              {
+                "id": "s000002",
+                "text": "Privacy policy"
+              },
+              {
+                "id": "s000004",
+                "text": "What information does the application obtain and how is it used?"
+              },
+              {
+                "id": "s000005",
+                "text": "Information provided by the user:"
+              },
+              {
+                "id": "s000007",
+                "text": "Information obtained automatically:"
+              },
+              {
+                "id": "s000009",
+                "text": "Does the application obtain accurate and real-time information from the device?"
+              },
+              {
+                "id": "s000012",
+                "text": "Can third parties obtain access to the information obtained by the application?"
+              },
+              {
+                "id": "s000013",
+                "text": "Amalgam Apps may share the information obtained automatically in the following cases:"
+              },
+              {
+                "id": "s000017",
+                "text": "Automatic data collection and advertising"
+              },
+              {
+                "id": "s000020",
+                "text": "Information retention and management policy"
+              },
+              {
+                "id": "s000022",
+                "text": "Security"
+              },
+              {
+                "id": "s000025",
+                "text": "Comply with EU user consent policy (GDPR)"
+              },
+              {
+                "id": "s000030",
+                "text": "Changes"
+              },
+              {
+                "id": "s000033",
+                "text": "Last update"
+              }
+            ],
+            "anchors": [
+              {
+                "id": "s000002",
+                "text": "Privacy policy"
+              },
+              {
+                "id": "s000004",
+                "text": "What information does the application obtain and how is it used?"
+              },
+              {
+                "id": "s000003",
+                "text": "This privacy policy establishes the use of mobile applications created and maintained by Amalgam Apps :"
+              },
+              {
+                "id": "s000005",
+                "text": "Information provided by the user:"
+              },
+              {
+                "id": "s000007",
+                "text": "Information obtained automatically:"
+              },
+              {
+                "id": "s000009",
+                "text": "Does the application obtain accurate and real-time information from the device?"
+              },
+              {
+                "id": "s000012",
+                "text": "Can third parties obtain access to the information obtained by the application?"
+              },
+              {
+                "id": "s000013",
+                "text": "Amalgam Apps may share the information obtained automatically in the following cases:"
+              },
+              {
+                "id": "s000017",
+                "text": "Automatic data collection and advertising"
+              },
+              {
+                "id": "s000020",
+                "text": "Information retention and management policy"
+              },
+              {
+                "id": "s000022",
+                "text": "Security"
+              },
+              {
+                "id": "s000025",
+                "text": "Comply with EU user consent policy (GDPR)"
+              },
+              {
+                "id": "s000030",
+                "text": "Changes"
+              },
+              {
+                "id": "s000033",
+                "text": "Last update"
+              }
+            ],
+            "sentences": [
+              {
+                "id": "s000001",
+                "text": "English / Español / Català",
+                "target": true,
+                "paragraph_id": "p000001",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "",
+                "section_heading": "",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000002",
+                "text": "Privacy policy",
+                "target": true,
+                "paragraph_id": "p000002",
+                "paragraph_role": "heading",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000002",
+                "section_heading": "Privacy policy",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000003",
+                "text": "This privacy policy establishes the use of mobile applications created and maintained by Amalgam Apps :",
+                "target": true,
+                "paragraph_id": "p000003",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000002",
+                "section_heading": "Privacy policy",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000004",
+                "text": "What information does the application obtain and how is it used?",
+                "target": true,
+                "paragraph_id": "p000004",
+                "paragraph_role": "heading",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000004",
+                "section_heading": "What information does the application obtain and how is it used?",
+                "list_anchor_id": "s000003",
+                "list_anchor": "This privacy policy establishes the use of mobile applications created and maintained by Amalgam Apps :",
+                "composed_with_anchor": "This privacy policy establishes the use of mobile applications created and maintained by Amalgam Apps : What information does the application obtain and how is it used?"
+              },
+              {
+                "id": "s000005",
+                "text": "Information provided by the user:",
+                "target": true,
+                "paragraph_id": "p000005",
+                "paragraph_role": "heading",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000005",
+                "section_heading": "Information provided by the user:",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000006",
+                "text": "The application does not require any type of registration with Amalgam Apps , but it does require that the user maintain an account in the Google Play Store for Android in order to download the applications.",
+                "target": true,
+                "paragraph_id": "p000006",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000005",
+                "section_heading": "Information provided by the user:",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000007",
+                "text": "Information obtained automatically:",
+                "target": true,
+                "paragraph_id": "p000007",
+                "paragraph_role": "heading",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000007",
+                "section_heading": "Information obtained automatically:",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000008",
+                "text": "Additionally, the application can automatically collect other types of information, such as: type of mobile device, country of the user, IP address, operating system of the mobile device and information on how the application is used.",
+                "target": true,
+                "paragraph_id": "p000008",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000007",
+                "section_heading": "Information obtained automatically:",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": "",
+                "poligraph": {
+                  "relations": "COLLECT",
+                  "actors": "we",
+                  "data_types": "type of mobile device"
+                }
+              },
+              {
+                "id": "s000009",
+                "text": "Does the application obtain accurate and real-time information from the device?",
+                "target": true,
+                "paragraph_id": "p000009",
+                "paragraph_role": "heading",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000009",
+                "section_heading": "Does the application obtain accurate and real-time information from the device?",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000010",
+                "text": "The application does not collect accurate or real-time information on the location or cameras of the device.",
+                "target": true,
+                "paragraph_id": "p000010",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000009",
+                "section_heading": "Does the application obtain accurate and real-time information from the device?",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": "",
+                "poligraph": {
+                  "relations": "NOT_COLLECT",
+                  "actors": "we",
+                  "data_types": "geolocation"
+                }
+              },
+              {
+                "id": "s000011",
+                "text": "If the application has the option to take photos, permission will be requested and the photos are not stored on any server.",
+                "target": true,
+                "paragraph_id": "p000010",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "2",
+                "section_heading_id": "s000009",
+                "section_heading": "Does the application obtain accurate and real-time information from the device?",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000012",
+                "text": "Can third parties obtain access to the information obtained by the application?",
+                "target": true,
+                "paragraph_id": "p000011",
+                "paragraph_role": "heading",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000012",
+                "section_heading": "Can third parties obtain access to the information obtained by the application?",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000013",
+                "text": "Amalgam Apps may share the information obtained automatically in the following cases:",
+                "target": true,
+                "paragraph_id": "p000012",
+                "paragraph_role": "heading",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000013",
+                "section_heading": "Amalgam Apps may share the information obtained automatically in the following cases:",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": "",
+                "poligraph": {
+                  "relations": "COLLECT",
+                  "actors": "amalgam apps",
+                  "data_types": "information obtain in case"
+                }
+              },
+              {
+                "id": "s000014",
+                "text": "When required by law.",
+                "target": true,
+                "paragraph_id": "p000013",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000013",
+                "section_heading": "Amalgam Apps may share the information obtained automatically in the following cases:",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000015",
+                "text": "When the company considers it necessary to protect security, investigate fraud or in response to a government request.",
+                "target": true,
+                "paragraph_id": "p000013",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "2",
+                "section_heading_id": "s000013",
+                "section_heading": "Amalgam Apps may share the information obtained automatically in the following cases:",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000016",
+                "text": "With suppliers who work on our behalf and who have agreed to abide by the rules established in this privacy policy.",
+                "target": true,
+                "paragraph_id": "p000013",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "3",
+                "section_heading_id": "s000013",
+                "section_heading": "Amalgam Apps may share the information obtained automatically in the following cases:",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000017",
+                "text": "Automatic data collection and advertising",
+                "target": true,
+                "paragraph_id": "p000014",
+                "paragraph_role": "heading",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000017",
+                "section_heading": "Automatic data collection and advertising",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000018",
+                "text": "Device IDs, cookies and other information about your device are used to display Ads.",
+                "target": true,
+                "paragraph_id": "p000015",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000017",
+                "section_heading": "Automatic data collection and advertising",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000019",
+                "text": "More information",
+                "target": true,
+                "paragraph_id": "p000015",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "2",
+                "section_heading_id": "s000017",
+                "section_heading": "Automatic data collection and advertising",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000020",
+                "text": "Information retention and management policy",
+                "target": true,
+                "paragraph_id": "p000016",
+                "paragraph_role": "heading",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000020",
+                "section_heading": "Information retention and management policy",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000021",
+                "text": "Amalgam Apps will keep the data collected automatically indefinitely for the correct use of the application.",
+                "target": true,
+                "paragraph_id": "p000017",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000020",
+                "section_heading": "Information retention and management policy",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": "",
+                "poligraph": {
+                  "relations": "STORE",
+                  "actors": "amalgam apps",
+                  "data_types": "datum collect"
+                }
+              },
+              {
+                "id": "s000022",
+                "text": "Security",
+                "target": true,
+                "paragraph_id": "p000018",
+                "paragraph_role": "heading",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000022",
+                "section_heading": "Security",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000023",
+                "text": "In Amalgam Apps we care about safeguarding the confidentiality of user information, so we have the necessary measures to achieve this goal.",
+                "target": true,
+                "paragraph_id": "p000019",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000022",
+                "section_heading": "Security",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000024",
+                "text": "We limit access to this information to authorized employees and contractors who need to know that information to operate, develop or improve our applications.",
+                "target": true,
+                "paragraph_id": "p000019",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "2",
+                "section_heading_id": "s000022",
+                "section_heading": "Security",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000025",
+                "text": "Comply with EU user consent policy (GDPR)",
+                "target": true,
+                "paragraph_id": "p000020",
+                "paragraph_role": "heading",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000025",
+                "section_heading": "Comply with EU user consent policy (GDPR)",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000026",
+                "text": "We have a consent form that we display to users who are located in the EEA or the UK.",
+                "target": true,
+                "paragraph_id": "p000021",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000025",
+                "section_heading": "Comply with EU user consent policy (GDPR)",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000027",
+                "text": "The EEA includes the European Union member states and the UK, Iceland, Liechtenstein, and Norway.",
+                "target": true,
+                "paragraph_id": "p000021",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "2",
+                "section_heading_id": "s000025",
+                "section_heading": "Comply with EU user consent policy (GDPR)",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000028",
+                "text": "You can modify your chosen option from the main menu of the app, touching on \"Privacy Policy\" and then \" GDPR Form \".",
+                "target": true,
+                "paragraph_id": "p000021",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "3",
+                "section_heading_id": "s000025",
+                "section_heading": "Comply with EU user consent policy (GDPR)",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000029",
+                "text": "The changes will take effect after restarting the app.",
+                "target": true,
+                "paragraph_id": "p000021",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "4",
+                "section_heading_id": "s000025",
+                "section_heading": "Comply with EU user consent policy (GDPR)",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000030",
+                "text": "Changes",
+                "target": true,
+                "paragraph_id": "p000022",
+                "paragraph_role": "heading",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000030",
+                "section_heading": "Changes",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000031",
+                "text": "This Privacy Policy may be updated if deemed convenient.",
+                "target": true,
+                "paragraph_id": "p000023",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000030",
+                "section_heading": "Changes",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000032",
+                "text": "We will notify you of any changes to our privacy policy by posting the new privacy policy on this page.",
+                "target": true,
+                "paragraph_id": "p000023",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "2",
+                "section_heading_id": "s000030",
+                "section_heading": "Changes",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000033",
+                "text": "Last update",
+                "target": true,
+                "paragraph_id": "p000024",
+                "paragraph_role": "heading",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000033",
+                "section_heading": "Last update",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000034",
+                "text": "December 4, 2023",
+                "target": true,
+                "paragraph_id": "p000025",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000033",
+                "section_heading": "Last update",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              }
+            ],
+            "target_ids": [
+              "s000001",
+              "s000002",
+              "s000003",
+              "s000004",
+              "s000005",
+              "s000006",
+              "s000007",
+              "s000008",
+              "s000009",
+              "s000010",
+              "s000011",
+              "s000012",
+              "s000013",
+              "s000014",
+              "s000015",
+              "s000016",
+              "s000017",
+              "s000018",
+              "s000019",
+              "s000020",
+              "s000021",
+              "s000022",
+              "s000023",
+              "s000024",
+              "s000025",
+              "s000026",
+              "s000027",
+              "s000028",
+              "s000029",
+              "s000030",
+              "s000031",
+              "s000032",
+              "s000033",
+              "s000034"
+            ]
+          },
+          "response": {
+            "decisions": [
+              {
+                "id": "s000001",
+                "label": "none",
+                "basis": "invalid_or_nonpolicy_text",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "",
+                "evidence": ""
+              },
+              {
+                "id": "s000002",
+                "label": "none",
+                "basis": "policy_meta_or_heading",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "",
+                "evidence": ""
+              },
+              {
+                "id": "s000003",
+                "label": "none",
+                "basis": "no_data_operation",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "",
+                "evidence": ""
+              },
+              {
+                "id": "s000004",
+                "label": "none",
+                "basis": "policy_meta_or_heading",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "",
+                "evidence": ""
+              },
+              {
+                "id": "s000005",
+                "label": "none",
+                "basis": "policy_meta_or_heading",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "",
+                "evidence": ""
+              },
+              {
+                "id": "s000006",
+                "label": "none",
+                "basis": "no_data_operation",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "",
+                "evidence": ""
+              },
+              {
+                "id": "s000007",
+                "label": "none",
+                "basis": "policy_meta_or_heading",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "",
+                "evidence": ""
+              },
+              {
+                "id": "s000008",
+                "label": "processing",
+                "basis": "explicit_operation",
+                "practice_scope": "operator_or_partner_practice",
+                "data_operation": "collect_or_receive",
+                "operation_evidence": "can automatically collect other types of information",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000008",
+                "evidence": "can automatically collect other types of information"
+              },
+              {
+                "id": "s000009",
+                "label": "none",
+                "basis": "policy_meta_or_heading",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "",
+                "evidence": ""
+              },
+              {
+                "id": "s000010",
+                "label": "processing_and_minimization",
+                "basis": "negative_operation",
+                "practice_scope": "operator_or_partner_practice",
+                "data_operation": "collect_or_receive",
+                "operation_evidence": "does not collect accurate or real-time information on the location or cameras of the device",
+                "limit_dimension": "data_scope",
+                "limiting_evidence": "does not collect accurate or real-time information on the location or cameras of the device",
+                "evidence_source_id": "s000010",
+                "evidence": "does not collect accurate or real-time information on the location or cameras of the device"
+              },
+              {
+                "id": "s000011",
+                "label": "processing_and_minimization",
+                "basis": "permission_before_processing",
+                "practice_scope": "operator_or_partner_practice",
+                "data_operation": "collect_or_receive",
+                "operation_evidence": "take photos",
+                "limit_dimension": "occurrence_condition",
+                "limiting_evidence": "permission will be requested",
+                "evidence_source_id": "s000011",
+                "evidence": "permission will be requested"
+              },
+              {
+                "id": "s000012",
+                "label": "none",
+                "basis": "policy_meta_or_heading",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "",
+                "evidence": ""
+              },
+              {
+                "id": "s000013",
+                "label": "processing",
+                "basis": "explicit_operation",
+                "practice_scope": "operator_or_partner_practice",
+                "data_operation": "share_sell_or_transfer",
+                "operation_evidence": "may share the information obtained automatically",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000013",
+                "evidence": "may share the information obtained automatically"
+              },
+              {
+                "id": "s000014",
+                "label": "processing",
+                "basis": "inherited_list_or_table_operation",
+                "practice_scope": "operator_or_partner_practice",
+                "data_operation": "share_sell_or_transfer",
+                "operation_evidence": "may share the information obtained automatically",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000013",
+                "evidence": "may share the information obtained automatically"
+              },
+              {
+                "id": "s000015",
+                "label": "processing",
+                "basis": "inherited_list_or_table_operation",
+                "practice_scope": "operator_or_partner_practice",
+                "data_operation": "share_sell_or_transfer",
+                "operation_evidence": "may share the information obtained automatically",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000013",
+                "evidence": "may share the information obtained automatically"
+              },
+              {
+                "id": "s000016",
+                "label": "processing",
+                "basis": "inherited_list_or_table_operation",
+                "practice_scope": "operator_or_partner_practice",
+                "data_operation": "share_sell_or_transfer",
+                "operation_evidence": "may share the information obtained automatically",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000013",
+                "evidence": "may share the information obtained automatically"
+              },
+              {
+                "id": "s000017",
+                "label": "none",
+                "basis": "policy_meta_or_heading",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "",
+                "evidence": ""
+              },
+              {
+                "id": "s000018",
+                "label": "processing",
+                "basis": "explicit_operation",
+                "practice_scope": "operator_or_partner_practice",
+                "data_operation": "use_or_analyze",
+                "operation_evidence": "are used to display Ads",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000018",
+                "evidence": "are used to display Ads"
+              },
+              {
+                "id": "s000019",
+                "label": "none",
+                "basis": "no_data_operation",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "",
+                "evidence": ""
+              },
+              {
+                "id": "s000020",
+                "label": "none",
+                "basis": "policy_meta_or_heading",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "",
+                "evidence": ""
+              },
+              {
+                "id": "s000021",
+                "label": "processing",
+                "basis": "explicit_operation",
+                "practice_scope": "operator_or_partner_practice",
+                "data_operation": "store_or_retain",
+                "operation_evidence": "will keep the data collected automatically indefinitely",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000021",
+                "evidence": "will keep the data collected automatically indefinitely"
+              },
+              {
+                "id": "s000022",
+                "label": "none",
+                "basis": "policy_meta_or_heading",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "",
+                "evidence": ""
+              },
+              {
+                "id": "s000023",
+                "label": "none",
+                "basis": "generic_assurance",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "",
+                "evidence": ""
+              },
+              {
+                "id": "s000024",
+                "label": "processing_and_minimization",
+                "basis": "restricted_disclosure_or_transfer",
+                "practice_scope": "operator_or_partner_practice",
+                "data_operation": "access_or_obtain",
+                "operation_evidence": "limit access to this information to authorized employees and contractors",
+                "limit_dimension": "recipient_or_transfer_scope",
+                "limiting_evidence": "limit access to this information to authorized employees and contractors",
+                "evidence_source_id": "s000024",
+                "evidence": "limit access to this information to authorized employees and contractors"
+              },
+              {
+                "id": "s000025",
+                "label": "none",
+                "basis": "policy_meta_or_heading",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "",
+                "evidence": ""
+              },
+              {
+                "id": "s000026",
+                "label": "none",
+                "basis": "no_data_operation",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "",
+                "evidence": ""
+              },
+              {
+                "id": "s000027",
+                "label": "none",
+                "basis": "definition_or_feature_only",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "",
+                "evidence": ""
+              },
+              {
+                "id": "s000028",
+                "label": "none",
+                "basis": "right_or_request_only",
+                "practice_scope": "data_subject_right_or_request",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "",
+                "evidence": ""
+              },
+              {
+                "id": "s000029",
+                "label": "none",
+                "basis": "no_data_operation",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "",
+                "evidence": ""
+              },
+              {
+                "id": "s000030",
+                "label": "none",
+                "basis": "policy_meta_or_heading",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "",
+                "evidence": ""
+              },
+              {
+                "id": "s000031",
+                "label": "none",
+                "basis": "no_data_operation",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "",
+                "evidence": ""
+              },
+              {
+                "id": "s000032",
+                "label": "none",
+                "basis": "no_data_operation",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "",
+                "evidence": ""
+              },
+              {
+                "id": "s000033",
+                "label": "none",
+                "basis": "policy_meta_or_heading",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "",
+                "evidence": ""
+              },
+              {
+                "id": "s000034",
+                "label": "none",
+                "basis": "invalid_or_nonpolicy_text",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "",
+                "evidence": ""
+              }
+            ]
+          },
+          "accepted_ids": [
+            "s000001",
+            "s000002",
+            "s000003",
+            "s000004",
+            "s000005",
+            "s000006",
+            "s000007",
+            "s000008",
+            "s000009",
+            "s000010",
+            "s000011",
+            "s000012",
+            "s000013",
+            "s000017",
+            "s000018",
+            "s000019",
+            "s000020",
+            "s000021",
+            "s000022",
+            "s000023",
+            "s000024",
+            "s000025",
+            "s000026",
+            "s000027",
+            "s000028",
+            "s000029",
+            "s000030",
+            "s000031",
+            "s000032",
+            "s000033",
+            "s000034"
+          ],
+          "unresolved_ids": [
+            "s000014",
+            "s000015",
+            "s000016"
+          ],
+          "validation_errors": [
+            "ValueError: s000014: operation evidence must be in the target proposition",
+            "ValueError: s000015: operation evidence must be in the target proposition",
+            "ValueError: s000016: operation evidence must be in the target proposition"
+          ],
+          "usage": {
+            "prompt_tokens": 5181,
+            "completion_tokens": 8625,
+            "total_tokens": 13806
+          }
+        },
+        {
+          "attempt": 2,
+          "status": "partial_attempt",
+          "input": {
+            "policy_id": "policy_08021",
+            "chunk_id": 1,
+            "document_outline": [
+              {
+                "id": "s000002",
+                "text": "Privacy policy"
+              },
+              {
+                "id": "s000004",
+                "text": "What information does the application obtain and how is it used?"
+              },
+              {
+                "id": "s000005",
+                "text": "Information provided by the user:"
+              },
+              {
+                "id": "s000007",
+                "text": "Information obtained automatically:"
+              },
+              {
+                "id": "s000009",
+                "text": "Does the application obtain accurate and real-time information from the device?"
+              },
+              {
+                "id": "s000012",
+                "text": "Can third parties obtain access to the information obtained by the application?"
+              },
+              {
+                "id": "s000013",
+                "text": "Amalgam Apps may share the information obtained automatically in the following cases:"
+              },
+              {
+                "id": "s000017",
+                "text": "Automatic data collection and advertising"
+              },
+              {
+                "id": "s000020",
+                "text": "Information retention and management policy"
+              },
+              {
+                "id": "s000022",
+                "text": "Security"
+              },
+              {
+                "id": "s000025",
+                "text": "Comply with EU user consent policy (GDPR)"
+              },
+              {
+                "id": "s000030",
+                "text": "Changes"
+              },
+              {
+                "id": "s000033",
+                "text": "Last update"
+              }
+            ],
+            "anchors": [
+              {
+                "id": "s000002",
+                "text": "Privacy policy"
+              },
+              {
+                "id": "s000004",
+                "text": "What information does the application obtain and how is it used?"
+              },
+              {
+                "id": "s000003",
+                "text": "This privacy policy establishes the use of mobile applications created and maintained by Amalgam Apps :"
+              },
+              {
+                "id": "s000005",
+                "text": "Information provided by the user:"
+              },
+              {
+                "id": "s000007",
+                "text": "Information obtained automatically:"
+              },
+              {
+                "id": "s000009",
+                "text": "Does the application obtain accurate and real-time information from the device?"
+              },
+              {
+                "id": "s000012",
+                "text": "Can third parties obtain access to the information obtained by the application?"
+              },
+              {
+                "id": "s000013",
+                "text": "Amalgam Apps may share the information obtained automatically in the following cases:"
+              },
+              {
+                "id": "s000017",
+                "text": "Automatic data collection and advertising"
+              },
+              {
+                "id": "s000020",
+                "text": "Information retention and management policy"
+              },
+              {
+                "id": "s000022",
+                "text": "Security"
+              },
+              {
+                "id": "s000025",
+                "text": "Comply with EU user consent policy (GDPR)"
+              },
+              {
+                "id": "s000030",
+                "text": "Changes"
+              },
+              {
+                "id": "s000033",
+                "text": "Last update"
+              }
+            ],
+            "sentences": [
+              {
+                "id": "s000001",
+                "text": "English / Español / Català",
+                "target": false,
+                "paragraph_id": "p000001",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "",
+                "section_heading": "",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000002",
+                "text": "Privacy policy",
+                "target": false,
+                "paragraph_id": "p000002",
+                "paragraph_role": "heading",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000002",
+                "section_heading": "Privacy policy",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000003",
+                "text": "This privacy policy establishes the use of mobile applications created and maintained by Amalgam Apps :",
+                "target": false,
+                "paragraph_id": "p000003",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000002",
+                "section_heading": "Privacy policy",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000004",
+                "text": "What information does the application obtain and how is it used?",
+                "target": false,
+                "paragraph_id": "p000004",
+                "paragraph_role": "heading",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000004",
+                "section_heading": "What information does the application obtain and how is it used?",
+                "list_anchor_id": "s000003",
+                "list_anchor": "This privacy policy establishes the use of mobile applications created and maintained by Amalgam Apps :",
+                "composed_with_anchor": "This privacy policy establishes the use of mobile applications created and maintained by Amalgam Apps : What information does the application obtain and how is it used?"
+              },
+              {
+                "id": "s000005",
+                "text": "Information provided by the user:",
+                "target": false,
+                "paragraph_id": "p000005",
+                "paragraph_role": "heading",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000005",
+                "section_heading": "Information provided by the user:",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000006",
+                "text": "The application does not require any type of registration with Amalgam Apps , but it does require that the user maintain an account in the Google Play Store for Android in order to download the applications.",
+                "target": false,
+                "paragraph_id": "p000006",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000005",
+                "section_heading": "Information provided by the user:",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000007",
+                "text": "Information obtained automatically:",
+                "target": false,
+                "paragraph_id": "p000007",
+                "paragraph_role": "heading",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000007",
+                "section_heading": "Information obtained automatically:",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000008",
+                "text": "Additionally, the application can automatically collect other types of information, such as: type of mobile device, country of the user, IP address, operating system of the mobile device and information on how the application is used.",
+                "target": false,
+                "paragraph_id": "p000008",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000007",
+                "section_heading": "Information obtained automatically:",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": "",
+                "poligraph": {
+                  "relations": "COLLECT",
+                  "actors": "we",
+                  "data_types": "type of mobile device"
+                }
+              },
+              {
+                "id": "s000009",
+                "text": "Does the application obtain accurate and real-time information from the device?",
+                "target": false,
+                "paragraph_id": "p000009",
+                "paragraph_role": "heading",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000009",
+                "section_heading": "Does the application obtain accurate and real-time information from the device?",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000010",
+                "text": "The application does not collect accurate or real-time information on the location or cameras of the device.",
+                "target": false,
+                "paragraph_id": "p000010",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000009",
+                "section_heading": "Does the application obtain accurate and real-time information from the device?",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": "",
+                "poligraph": {
+                  "relations": "NOT_COLLECT",
+                  "actors": "we",
+                  "data_types": "geolocation"
+                }
+              },
+              {
+                "id": "s000011",
+                "text": "If the application has the option to take photos, permission will be requested and the photos are not stored on any server.",
+                "target": false,
+                "paragraph_id": "p000010",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "2",
+                "section_heading_id": "s000009",
+                "section_heading": "Does the application obtain accurate and real-time information from the device?",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000012",
+                "text": "Can third parties obtain access to the information obtained by the application?",
+                "target": false,
+                "paragraph_id": "p000011",
+                "paragraph_role": "heading",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000012",
+                "section_heading": "Can third parties obtain access to the information obtained by the application?",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000013",
+                "text": "Amalgam Apps may share the information obtained automatically in the following cases:",
+                "target": false,
+                "paragraph_id": "p000012",
+                "paragraph_role": "heading",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000013",
+                "section_heading": "Amalgam Apps may share the information obtained automatically in the following cases:",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": "",
+                "poligraph": {
+                  "relations": "COLLECT",
+                  "actors": "amalgam apps",
+                  "data_types": "information obtain in case"
+                }
+              },
+              {
+                "id": "s000014",
+                "text": "When required by law.",
+                "target": true,
+                "paragraph_id": "p000013",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000013",
+                "section_heading": "Amalgam Apps may share the information obtained automatically in the following cases:",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000015",
+                "text": "When the company considers it necessary to protect security, investigate fraud or in response to a government request.",
+                "target": true,
+                "paragraph_id": "p000013",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "2",
+                "section_heading_id": "s000013",
+                "section_heading": "Amalgam Apps may share the information obtained automatically in the following cases:",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000016",
+                "text": "With suppliers who work on our behalf and who have agreed to abide by the rules established in this privacy policy.",
+                "target": true,
+                "paragraph_id": "p000013",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "3",
+                "section_heading_id": "s000013",
+                "section_heading": "Amalgam Apps may share the information obtained automatically in the following cases:",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000017",
+                "text": "Automatic data collection and advertising",
+                "target": false,
+                "paragraph_id": "p000014",
+                "paragraph_role": "heading",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000017",
+                "section_heading": "Automatic data collection and advertising",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000018",
+                "text": "Device IDs, cookies and other information about your device are used to display Ads.",
+                "target": false,
+                "paragraph_id": "p000015",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000017",
+                "section_heading": "Automatic data collection and advertising",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000019",
+                "text": "More information",
+                "target": false,
+                "paragraph_id": "p000015",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "2",
+                "section_heading_id": "s000017",
+                "section_heading": "Automatic data collection and advertising",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000020",
+                "text": "Information retention and management policy",
+                "target": false,
+                "paragraph_id": "p000016",
+                "paragraph_role": "heading",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000020",
+                "section_heading": "Information retention and management policy",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000021",
+                "text": "Amalgam Apps will keep the data collected automatically indefinitely for the correct use of the application.",
+                "target": false,
+                "paragraph_id": "p000017",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000020",
+                "section_heading": "Information retention and management policy",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": "",
+                "poligraph": {
+                  "relations": "STORE",
+                  "actors": "amalgam apps",
+                  "data_types": "datum collect"
+                }
+              },
+              {
+                "id": "s000022",
+                "text": "Security",
+                "target": false,
+                "paragraph_id": "p000018",
+                "paragraph_role": "heading",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000022",
+                "section_heading": "Security",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000023",
+                "text": "In Amalgam Apps we care about safeguarding the confidentiality of user information, so we have the necessary measures to achieve this goal.",
+                "target": false,
+                "paragraph_id": "p000019",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000022",
+                "section_heading": "Security",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000024",
+                "text": "We limit access to this information to authorized employees and contractors who need to know that information to operate, develop or improve our applications.",
+                "target": false,
+                "paragraph_id": "p000019",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "2",
+                "section_heading_id": "s000022",
+                "section_heading": "Security",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000025",
+                "text": "Comply with EU user consent policy (GDPR)",
+                "target": false,
+                "paragraph_id": "p000020",
+                "paragraph_role": "heading",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000025",
+                "section_heading": "Comply with EU user consent policy (GDPR)",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000026",
+                "text": "We have a consent form that we display to users who are located in the EEA or the UK.",
+                "target": false,
+                "paragraph_id": "p000021",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000025",
+                "section_heading": "Comply with EU user consent policy (GDPR)",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000027",
+                "text": "The EEA includes the European Union member states and the UK, Iceland, Liechtenstein, and Norway.",
+                "target": false,
+                "paragraph_id": "p000021",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "2",
+                "section_heading_id": "s000025",
+                "section_heading": "Comply with EU user consent policy (GDPR)",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000028",
+                "text": "You can modify your chosen option from the main menu of the app, touching on \"Privacy Policy\" and then \" GDPR Form \".",
+                "target": false,
+                "paragraph_id": "p000021",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "3",
+                "section_heading_id": "s000025",
+                "section_heading": "Comply with EU user consent policy (GDPR)",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000029",
+                "text": "The changes will take effect after restarting the app.",
+                "target": false,
+                "paragraph_id": "p000021",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "4",
+                "section_heading_id": "s000025",
+                "section_heading": "Comply with EU user consent policy (GDPR)",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000030",
+                "text": "Changes",
+                "target": false,
+                "paragraph_id": "p000022",
+                "paragraph_role": "heading",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000030",
+                "section_heading": "Changes",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000031",
+                "text": "This Privacy Policy may be updated if deemed convenient.",
+                "target": false,
+                "paragraph_id": "p000023",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000030",
+                "section_heading": "Changes",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000032",
+                "text": "We will notify you of any changes to our privacy policy by posting the new privacy policy on this page.",
+                "target": false,
+                "paragraph_id": "p000023",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "2",
+                "section_heading_id": "s000030",
+                "section_heading": "Changes",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000033",
+                "text": "Last update",
+                "target": false,
+                "paragraph_id": "p000024",
+                "paragraph_role": "heading",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000033",
+                "section_heading": "Last update",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000034",
+                "text": "December 4, 2023",
+                "target": false,
+                "paragraph_id": "p000025",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000033",
+                "section_heading": "Last update",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              }
+            ],
+            "target_ids": [
+              "s000014",
+              "s000015",
+              "s000016"
+            ],
+            "repair_errors": [
+              "ValueError: s000014: operation evidence must be in the target proposition",
+              "ValueError: s000015: operation evidence must be in the target proposition",
+              "ValueError: s000016: operation evidence must be in the target proposition"
+            ]
+          },
+          "response": {
+            "decisions": [
+              {
+                "id": "s000014",
+                "label": "processing",
+                "basis": "inherited_list_or_table_operation",
+                "practice_scope": "operator_or_partner_practice",
+                "data_operation": "share_sell_or_transfer",
+                "operation_evidence": "may share the information obtained automatically",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000013",
+                "evidence": "may share the information obtained automatically"
+              },
+              {
+                "id": "s000015",
+                "label": "processing",
+                "basis": "inherited_list_or_table_operation",
+                "practice_scope": "operator_or_partner_practice",
+                "data_operation": "share_sell_or_transfer",
+                "operation_evidence": "may share the information obtained automatically",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000013",
+                "evidence": "may share the information obtained automatically"
+              },
+              {
+                "id": "s000016",
+                "label": "processing",
+                "basis": "inherited_list_or_table_operation",
+                "practice_scope": "operator_or_partner_practice",
+                "data_operation": "share_sell_or_transfer",
+                "operation_evidence": "may share the information obtained automatically",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000013",
+                "evidence": "may share the information obtained automatically"
+              }
+            ]
+          },
+          "accepted_ids": [],
+          "unresolved_ids": [
+            "s000014",
+            "s000015",
+            "s000016"
+          ],
+          "validation_errors": [
+            "ValueError: s000014: operation evidence must be in the target proposition",
+            "ValueError: s000015: operation evidence must be in the target proposition",
+            "ValueError: s000016: operation evidence must be in the target proposition"
+          ],
+          "usage": {
+            "prompt_tokens": 5109,
+            "completion_tokens": 763,
+            "total_tokens": 5872
+          }
+        },
+        {
+          "attempt": 3,
+          "status": "partial_attempt",
+          "input": {
+            "policy_id": "policy_08021",
+            "chunk_id": 1,
+            "document_outline": [
+              {
+                "id": "s000002",
+                "text": "Privacy policy"
+              },
+              {
+                "id": "s000004",
+                "text": "What information does the application obtain and how is it used?"
+              },
+              {
+                "id": "s000005",
+                "text": "Information provided by the user:"
+              },
+              {
+                "id": "s000007",
+                "text": "Information obtained automatically:"
+              },
+              {
+                "id": "s000009",
+                "text": "Does the application obtain accurate and real-time information from the device?"
+              },
+              {
+                "id": "s000012",
+                "text": "Can third parties obtain access to the information obtained by the application?"
+              },
+              {
+                "id": "s000013",
+                "text": "Amalgam Apps may share the information obtained automatically in the following cases:"
+              },
+              {
+                "id": "s000017",
+                "text": "Automatic data collection and advertising"
+              },
+              {
+                "id": "s000020",
+                "text": "Information retention and management policy"
+              },
+              {
+                "id": "s000022",
+                "text": "Security"
+              },
+              {
+                "id": "s000025",
+                "text": "Comply with EU user consent policy (GDPR)"
+              },
+              {
+                "id": "s000030",
+                "text": "Changes"
+              },
+              {
+                "id": "s000033",
+                "text": "Last update"
+              }
+            ],
+            "anchors": [
+              {
+                "id": "s000002",
+                "text": "Privacy policy"
+              },
+              {
+                "id": "s000004",
+                "text": "What information does the application obtain and how is it used?"
+              },
+              {
+                "id": "s000003",
+                "text": "This privacy policy establishes the use of mobile applications created and maintained by Amalgam Apps :"
+              },
+              {
+                "id": "s000005",
+                "text": "Information provided by the user:"
+              },
+              {
+                "id": "s000007",
+                "text": "Information obtained automatically:"
+              },
+              {
+                "id": "s000009",
+                "text": "Does the application obtain accurate and real-time information from the device?"
+              },
+              {
+                "id": "s000012",
+                "text": "Can third parties obtain access to the information obtained by the application?"
+              },
+              {
+                "id": "s000013",
+                "text": "Amalgam Apps may share the information obtained automatically in the following cases:"
+              },
+              {
+                "id": "s000017",
+                "text": "Automatic data collection and advertising"
+              },
+              {
+                "id": "s000020",
+                "text": "Information retention and management policy"
+              },
+              {
+                "id": "s000022",
+                "text": "Security"
+              },
+              {
+                "id": "s000025",
+                "text": "Comply with EU user consent policy (GDPR)"
+              },
+              {
+                "id": "s000030",
+                "text": "Changes"
+              },
+              {
+                "id": "s000033",
+                "text": "Last update"
+              }
+            ],
+            "sentences": [
+              {
+                "id": "s000001",
+                "text": "English / Español / Català",
+                "target": false,
+                "paragraph_id": "p000001",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "",
+                "section_heading": "",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000002",
+                "text": "Privacy policy",
+                "target": false,
+                "paragraph_id": "p000002",
+                "paragraph_role": "heading",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000002",
+                "section_heading": "Privacy policy",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000003",
+                "text": "This privacy policy establishes the use of mobile applications created and maintained by Amalgam Apps :",
+                "target": false,
+                "paragraph_id": "p000003",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000002",
+                "section_heading": "Privacy policy",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000004",
+                "text": "What information does the application obtain and how is it used?",
+                "target": false,
+                "paragraph_id": "p000004",
+                "paragraph_role": "heading",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000004",
+                "section_heading": "What information does the application obtain and how is it used?",
+                "list_anchor_id": "s000003",
+                "list_anchor": "This privacy policy establishes the use of mobile applications created and maintained by Amalgam Apps :",
+                "composed_with_anchor": "This privacy policy establishes the use of mobile applications created and maintained by Amalgam Apps : What information does the application obtain and how is it used?"
+              },
+              {
+                "id": "s000005",
+                "text": "Information provided by the user:",
+                "target": false,
+                "paragraph_id": "p000005",
+                "paragraph_role": "heading",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000005",
+                "section_heading": "Information provided by the user:",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000006",
+                "text": "The application does not require any type of registration with Amalgam Apps , but it does require that the user maintain an account in the Google Play Store for Android in order to download the applications.",
+                "target": false,
+                "paragraph_id": "p000006",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000005",
+                "section_heading": "Information provided by the user:",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000007",
+                "text": "Information obtained automatically:",
+                "target": false,
+                "paragraph_id": "p000007",
+                "paragraph_role": "heading",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000007",
+                "section_heading": "Information obtained automatically:",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000008",
+                "text": "Additionally, the application can automatically collect other types of information, such as: type of mobile device, country of the user, IP address, operating system of the mobile device and information on how the application is used.",
+                "target": false,
+                "paragraph_id": "p000008",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000007",
+                "section_heading": "Information obtained automatically:",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": "",
+                "poligraph": {
+                  "relations": "COLLECT",
+                  "actors": "we",
+                  "data_types": "type of mobile device"
+                }
+              },
+              {
+                "id": "s000009",
+                "text": "Does the application obtain accurate and real-time information from the device?",
+                "target": false,
+                "paragraph_id": "p000009",
+                "paragraph_role": "heading",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000009",
+                "section_heading": "Does the application obtain accurate and real-time information from the device?",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000010",
+                "text": "The application does not collect accurate or real-time information on the location or cameras of the device.",
+                "target": false,
+                "paragraph_id": "p000010",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000009",
+                "section_heading": "Does the application obtain accurate and real-time information from the device?",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": "",
+                "poligraph": {
+                  "relations": "NOT_COLLECT",
+                  "actors": "we",
+                  "data_types": "geolocation"
+                }
+              },
+              {
+                "id": "s000011",
+                "text": "If the application has the option to take photos, permission will be requested and the photos are not stored on any server.",
+                "target": false,
+                "paragraph_id": "p000010",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "2",
+                "section_heading_id": "s000009",
+                "section_heading": "Does the application obtain accurate and real-time information from the device?",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000012",
+                "text": "Can third parties obtain access to the information obtained by the application?",
+                "target": false,
+                "paragraph_id": "p000011",
+                "paragraph_role": "heading",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000012",
+                "section_heading": "Can third parties obtain access to the information obtained by the application?",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000013",
+                "text": "Amalgam Apps may share the information obtained automatically in the following cases:",
+                "target": false,
+                "paragraph_id": "p000012",
+                "paragraph_role": "heading",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000013",
+                "section_heading": "Amalgam Apps may share the information obtained automatically in the following cases:",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": "",
+                "poligraph": {
+                  "relations": "COLLECT",
+                  "actors": "amalgam apps",
+                  "data_types": "information obtain in case"
+                }
+              },
+              {
+                "id": "s000014",
+                "text": "When required by law.",
+                "target": true,
+                "paragraph_id": "p000013",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000013",
+                "section_heading": "Amalgam Apps may share the information obtained automatically in the following cases:",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000015",
+                "text": "When the company considers it necessary to protect security, investigate fraud or in response to a government request.",
+                "target": true,
+                "paragraph_id": "p000013",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "2",
+                "section_heading_id": "s000013",
+                "section_heading": "Amalgam Apps may share the information obtained automatically in the following cases:",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000016",
+                "text": "With suppliers who work on our behalf and who have agreed to abide by the rules established in this privacy policy.",
+                "target": true,
+                "paragraph_id": "p000013",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "3",
+                "section_heading_id": "s000013",
+                "section_heading": "Amalgam Apps may share the information obtained automatically in the following cases:",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000017",
+                "text": "Automatic data collection and advertising",
+                "target": false,
+                "paragraph_id": "p000014",
+                "paragraph_role": "heading",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000017",
+                "section_heading": "Automatic data collection and advertising",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000018",
+                "text": "Device IDs, cookies and other information about your device are used to display Ads.",
+                "target": false,
+                "paragraph_id": "p000015",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000017",
+                "section_heading": "Automatic data collection and advertising",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000019",
+                "text": "More information",
+                "target": false,
+                "paragraph_id": "p000015",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "2",
+                "section_heading_id": "s000017",
+                "section_heading": "Automatic data collection and advertising",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000020",
+                "text": "Information retention and management policy",
+                "target": false,
+                "paragraph_id": "p000016",
+                "paragraph_role": "heading",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000020",
+                "section_heading": "Information retention and management policy",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000021",
+                "text": "Amalgam Apps will keep the data collected automatically indefinitely for the correct use of the application.",
+                "target": false,
+                "paragraph_id": "p000017",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000020",
+                "section_heading": "Information retention and management policy",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": "",
+                "poligraph": {
+                  "relations": "STORE",
+                  "actors": "amalgam apps",
+                  "data_types": "datum collect"
+                }
+              },
+              {
+                "id": "s000022",
+                "text": "Security",
+                "target": false,
+                "paragraph_id": "p000018",
+                "paragraph_role": "heading",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000022",
+                "section_heading": "Security",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000023",
+                "text": "In Amalgam Apps we care about safeguarding the confidentiality of user information, so we have the necessary measures to achieve this goal.",
+                "target": false,
+                "paragraph_id": "p000019",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000022",
+                "section_heading": "Security",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000024",
+                "text": "We limit access to this information to authorized employees and contractors who need to know that information to operate, develop or improve our applications.",
+                "target": false,
+                "paragraph_id": "p000019",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "2",
+                "section_heading_id": "s000022",
+                "section_heading": "Security",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000025",
+                "text": "Comply with EU user consent policy (GDPR)",
+                "target": false,
+                "paragraph_id": "p000020",
+                "paragraph_role": "heading",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000025",
+                "section_heading": "Comply with EU user consent policy (GDPR)",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000026",
+                "text": "We have a consent form that we display to users who are located in the EEA or the UK.",
+                "target": false,
+                "paragraph_id": "p000021",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000025",
+                "section_heading": "Comply with EU user consent policy (GDPR)",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000027",
+                "text": "The EEA includes the European Union member states and the UK, Iceland, Liechtenstein, and Norway.",
+                "target": false,
+                "paragraph_id": "p000021",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "2",
+                "section_heading_id": "s000025",
+                "section_heading": "Comply with EU user consent policy (GDPR)",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000028",
+                "text": "You can modify your chosen option from the main menu of the app, touching on \"Privacy Policy\" and then \" GDPR Form \".",
+                "target": false,
+                "paragraph_id": "p000021",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "3",
+                "section_heading_id": "s000025",
+                "section_heading": "Comply with EU user consent policy (GDPR)",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000029",
+                "text": "The changes will take effect after restarting the app.",
+                "target": false,
+                "paragraph_id": "p000021",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "4",
+                "section_heading_id": "s000025",
+                "section_heading": "Comply with EU user consent policy (GDPR)",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000030",
+                "text": "Changes",
+                "target": false,
+                "paragraph_id": "p000022",
+                "paragraph_role": "heading",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000030",
+                "section_heading": "Changes",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000031",
+                "text": "This Privacy Policy may be updated if deemed convenient.",
+                "target": false,
+                "paragraph_id": "p000023",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000030",
+                "section_heading": "Changes",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000032",
+                "text": "We will notify you of any changes to our privacy policy by posting the new privacy policy on this page.",
+                "target": false,
+                "paragraph_id": "p000023",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "2",
+                "section_heading_id": "s000030",
+                "section_heading": "Changes",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000033",
+                "text": "Last update",
+                "target": false,
+                "paragraph_id": "p000024",
+                "paragraph_role": "heading",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000033",
+                "section_heading": "Last update",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000034",
+                "text": "December 4, 2023",
+                "target": false,
+                "paragraph_id": "p000025",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000033",
+                "section_heading": "Last update",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              }
+            ],
+            "target_ids": [
+              "s000014",
+              "s000015",
+              "s000016"
+            ],
+            "repair_errors": [
+              "ValueError: s000014: operation evidence must be in the target proposition",
+              "ValueError: s000015: operation evidence must be in the target proposition",
+              "ValueError: s000016: operation evidence must be in the target proposition"
+            ]
+          },
+          "response": {
+            "decisions": [
+              {
+                "id": "s000014",
+                "label": "processing",
+                "basis": "inherited_list_or_table_operation",
+                "practice_scope": "operator_or_partner_practice",
+                "data_operation": "share_sell_or_transfer",
+                "operation_evidence": "may share the information obtained automatically",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000013",
+                "evidence": "Amalgam Apps may share the information obtained automatically in the following cases:"
+              },
+              {
+                "id": "s000015",
+                "label": "processing",
+                "basis": "inherited_list_or_table_operation",
+                "practice_scope": "operator_or_partner_practice",
+                "data_operation": "share_sell_or_transfer",
+                "operation_evidence": "may share the information obtained automatically",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000013",
+                "evidence": "Amalgam Apps may share the information obtained automatically in the following cases:"
+              },
+              {
+                "id": "s000016",
+                "label": "processing",
+                "basis": "inherited_list_or_table_operation",
+                "practice_scope": "operator_or_partner_practice",
+                "data_operation": "share_sell_or_transfer",
+                "operation_evidence": "may share the information obtained automatically",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000013",
+                "evidence": "Amalgam Apps may share the information obtained automatically in the following cases:"
+              }
+            ]
+          },
+          "accepted_ids": [],
+          "unresolved_ids": [
+            "s000014",
+            "s000015",
+            "s000016"
+          ],
+          "validation_errors": [
+            "ValueError: s000014: operation evidence must be in the target proposition",
+            "ValueError: s000015: operation evidence must be in the target proposition",
+            "ValueError: s000016: operation evidence must be in the target proposition"
+          ],
+          "usage": {
+            "prompt_tokens": 5109,
+            "completion_tokens": 1555,
+            "total_tokens": 6664
+          }
+        },
+        {
+          "attempt": 4,
+          "status": "partial_attempt",
+          "input": {
+            "policy_id": "policy_08021",
+            "chunk_id": 1,
+            "document_outline": [
+              {
+                "id": "s000002",
+                "text": "Privacy policy"
+              },
+              {
+                "id": "s000004",
+                "text": "What information does the application obtain and how is it used?"
+              },
+              {
+                "id": "s000005",
+                "text": "Information provided by the user:"
+              },
+              {
+                "id": "s000007",
+                "text": "Information obtained automatically:"
+              },
+              {
+                "id": "s000009",
+                "text": "Does the application obtain accurate and real-time information from the device?"
+              },
+              {
+                "id": "s000012",
+                "text": "Can third parties obtain access to the information obtained by the application?"
+              },
+              {
+                "id": "s000013",
+                "text": "Amalgam Apps may share the information obtained automatically in the following cases:"
+              },
+              {
+                "id": "s000017",
+                "text": "Automatic data collection and advertising"
+              },
+              {
+                "id": "s000020",
+                "text": "Information retention and management policy"
+              },
+              {
+                "id": "s000022",
+                "text": "Security"
+              },
+              {
+                "id": "s000025",
+                "text": "Comply with EU user consent policy (GDPR)"
+              },
+              {
+                "id": "s000030",
+                "text": "Changes"
+              },
+              {
+                "id": "s000033",
+                "text": "Last update"
+              }
+            ],
+            "anchors": [
+              {
+                "id": "s000002",
+                "text": "Privacy policy"
+              },
+              {
+                "id": "s000004",
+                "text": "What information does the application obtain and how is it used?"
+              },
+              {
+                "id": "s000003",
+                "text": "This privacy policy establishes the use of mobile applications created and maintained by Amalgam Apps :"
+              },
+              {
+                "id": "s000005",
+                "text": "Information provided by the user:"
+              },
+              {
+                "id": "s000007",
+                "text": "Information obtained automatically:"
+              },
+              {
+                "id": "s000009",
+                "text": "Does the application obtain accurate and real-time information from the device?"
+              },
+              {
+                "id": "s000012",
+                "text": "Can third parties obtain access to the information obtained by the application?"
+              },
+              {
+                "id": "s000013",
+                "text": "Amalgam Apps may share the information obtained automatically in the following cases:"
+              },
+              {
+                "id": "s000017",
+                "text": "Automatic data collection and advertising"
+              },
+              {
+                "id": "s000020",
+                "text": "Information retention and management policy"
+              },
+              {
+                "id": "s000022",
+                "text": "Security"
+              },
+              {
+                "id": "s000025",
+                "text": "Comply with EU user consent policy (GDPR)"
+              },
+              {
+                "id": "s000030",
+                "text": "Changes"
+              },
+              {
+                "id": "s000033",
+                "text": "Last update"
+              }
+            ],
+            "sentences": [
+              {
+                "id": "s000001",
+                "text": "English / Español / Català",
+                "target": false,
+                "paragraph_id": "p000001",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "",
+                "section_heading": "",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000002",
+                "text": "Privacy policy",
+                "target": false,
+                "paragraph_id": "p000002",
+                "paragraph_role": "heading",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000002",
+                "section_heading": "Privacy policy",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000003",
+                "text": "This privacy policy establishes the use of mobile applications created and maintained by Amalgam Apps :",
+                "target": false,
+                "paragraph_id": "p000003",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000002",
+                "section_heading": "Privacy policy",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000004",
+                "text": "What information does the application obtain and how is it used?",
+                "target": false,
+                "paragraph_id": "p000004",
+                "paragraph_role": "heading",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000004",
+                "section_heading": "What information does the application obtain and how is it used?",
+                "list_anchor_id": "s000003",
+                "list_anchor": "This privacy policy establishes the use of mobile applications created and maintained by Amalgam Apps :",
+                "composed_with_anchor": "This privacy policy establishes the use of mobile applications created and maintained by Amalgam Apps : What information does the application obtain and how is it used?"
+              },
+              {
+                "id": "s000005",
+                "text": "Information provided by the user:",
+                "target": false,
+                "paragraph_id": "p000005",
+                "paragraph_role": "heading",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000005",
+                "section_heading": "Information provided by the user:",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000006",
+                "text": "The application does not require any type of registration with Amalgam Apps , but it does require that the user maintain an account in the Google Play Store for Android in order to download the applications.",
+                "target": false,
+                "paragraph_id": "p000006",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000005",
+                "section_heading": "Information provided by the user:",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000007",
+                "text": "Information obtained automatically:",
+                "target": false,
+                "paragraph_id": "p000007",
+                "paragraph_role": "heading",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000007",
+                "section_heading": "Information obtained automatically:",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000008",
+                "text": "Additionally, the application can automatically collect other types of information, such as: type of mobile device, country of the user, IP address, operating system of the mobile device and information on how the application is used.",
+                "target": false,
+                "paragraph_id": "p000008",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000007",
+                "section_heading": "Information obtained automatically:",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": "",
+                "poligraph": {
+                  "relations": "COLLECT",
+                  "actors": "we",
+                  "data_types": "type of mobile device"
+                }
+              },
+              {
+                "id": "s000009",
+                "text": "Does the application obtain accurate and real-time information from the device?",
+                "target": false,
+                "paragraph_id": "p000009",
+                "paragraph_role": "heading",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000009",
+                "section_heading": "Does the application obtain accurate and real-time information from the device?",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000010",
+                "text": "The application does not collect accurate or real-time information on the location or cameras of the device.",
+                "target": false,
+                "paragraph_id": "p000010",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000009",
+                "section_heading": "Does the application obtain accurate and real-time information from the device?",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": "",
+                "poligraph": {
+                  "relations": "NOT_COLLECT",
+                  "actors": "we",
+                  "data_types": "geolocation"
+                }
+              },
+              {
+                "id": "s000011",
+                "text": "If the application has the option to take photos, permission will be requested and the photos are not stored on any server.",
+                "target": false,
+                "paragraph_id": "p000010",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "2",
+                "section_heading_id": "s000009",
+                "section_heading": "Does the application obtain accurate and real-time information from the device?",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000012",
+                "text": "Can third parties obtain access to the information obtained by the application?",
+                "target": false,
+                "paragraph_id": "p000011",
+                "paragraph_role": "heading",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000012",
+                "section_heading": "Can third parties obtain access to the information obtained by the application?",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000013",
+                "text": "Amalgam Apps may share the information obtained automatically in the following cases:",
+                "target": false,
+                "paragraph_id": "p000012",
+                "paragraph_role": "heading",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000013",
+                "section_heading": "Amalgam Apps may share the information obtained automatically in the following cases:",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": "",
+                "poligraph": {
+                  "relations": "COLLECT",
+                  "actors": "amalgam apps",
+                  "data_types": "information obtain in case"
+                }
+              },
+              {
+                "id": "s000014",
+                "text": "When required by law.",
+                "target": true,
+                "paragraph_id": "p000013",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000013",
+                "section_heading": "Amalgam Apps may share the information obtained automatically in the following cases:",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000015",
+                "text": "When the company considers it necessary to protect security, investigate fraud or in response to a government request.",
+                "target": true,
+                "paragraph_id": "p000013",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "2",
+                "section_heading_id": "s000013",
+                "section_heading": "Amalgam Apps may share the information obtained automatically in the following cases:",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000016",
+                "text": "With suppliers who work on our behalf and who have agreed to abide by the rules established in this privacy policy.",
+                "target": true,
+                "paragraph_id": "p000013",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "3",
+                "section_heading_id": "s000013",
+                "section_heading": "Amalgam Apps may share the information obtained automatically in the following cases:",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000017",
+                "text": "Automatic data collection and advertising",
+                "target": false,
+                "paragraph_id": "p000014",
+                "paragraph_role": "heading",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000017",
+                "section_heading": "Automatic data collection and advertising",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000018",
+                "text": "Device IDs, cookies and other information about your device are used to display Ads.",
+                "target": false,
+                "paragraph_id": "p000015",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000017",
+                "section_heading": "Automatic data collection and advertising",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000019",
+                "text": "More information",
+                "target": false,
+                "paragraph_id": "p000015",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "2",
+                "section_heading_id": "s000017",
+                "section_heading": "Automatic data collection and advertising",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000020",
+                "text": "Information retention and management policy",
+                "target": false,
+                "paragraph_id": "p000016",
+                "paragraph_role": "heading",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000020",
+                "section_heading": "Information retention and management policy",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000021",
+                "text": "Amalgam Apps will keep the data collected automatically indefinitely for the correct use of the application.",
+                "target": false,
+                "paragraph_id": "p000017",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000020",
+                "section_heading": "Information retention and management policy",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": "",
+                "poligraph": {
+                  "relations": "STORE",
+                  "actors": "amalgam apps",
+                  "data_types": "datum collect"
+                }
+              },
+              {
+                "id": "s000022",
+                "text": "Security",
+                "target": false,
+                "paragraph_id": "p000018",
+                "paragraph_role": "heading",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000022",
+                "section_heading": "Security",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000023",
+                "text": "In Amalgam Apps we care about safeguarding the confidentiality of user information, so we have the necessary measures to achieve this goal.",
+                "target": false,
+                "paragraph_id": "p000019",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000022",
+                "section_heading": "Security",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000024",
+                "text": "We limit access to this information to authorized employees and contractors who need to know that information to operate, develop or improve our applications.",
+                "target": false,
+                "paragraph_id": "p000019",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "2",
+                "section_heading_id": "s000022",
+                "section_heading": "Security",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000025",
+                "text": "Comply with EU user consent policy (GDPR)",
+                "target": false,
+                "paragraph_id": "p000020",
+                "paragraph_role": "heading",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000025",
+                "section_heading": "Comply with EU user consent policy (GDPR)",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000026",
+                "text": "We have a consent form that we display to users who are located in the EEA or the UK.",
+                "target": false,
+                "paragraph_id": "p000021",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000025",
+                "section_heading": "Comply with EU user consent policy (GDPR)",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000027",
+                "text": "The EEA includes the European Union member states and the UK, Iceland, Liechtenstein, and Norway.",
+                "target": false,
+                "paragraph_id": "p000021",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "2",
+                "section_heading_id": "s000025",
+                "section_heading": "Comply with EU user consent policy (GDPR)",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000028",
+                "text": "You can modify your chosen option from the main menu of the app, touching on \"Privacy Policy\" and then \" GDPR Form \".",
+                "target": false,
+                "paragraph_id": "p000021",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "3",
+                "section_heading_id": "s000025",
+                "section_heading": "Comply with EU user consent policy (GDPR)",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000029",
+                "text": "The changes will take effect after restarting the app.",
+                "target": false,
+                "paragraph_id": "p000021",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "4",
+                "section_heading_id": "s000025",
+                "section_heading": "Comply with EU user consent policy (GDPR)",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000030",
+                "text": "Changes",
+                "target": false,
+                "paragraph_id": "p000022",
+                "paragraph_role": "heading",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000030",
+                "section_heading": "Changes",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000031",
+                "text": "This Privacy Policy may be updated if deemed convenient.",
+                "target": false,
+                "paragraph_id": "p000023",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000030",
+                "section_heading": "Changes",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000032",
+                "text": "We will notify you of any changes to our privacy policy by posting the new privacy policy on this page.",
+                "target": false,
+                "paragraph_id": "p000023",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "2",
+                "section_heading_id": "s000030",
+                "section_heading": "Changes",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000033",
+                "text": "Last update",
+                "target": false,
+                "paragraph_id": "p000024",
+                "paragraph_role": "heading",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000033",
+                "section_heading": "Last update",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000034",
+                "text": "December 4, 2023",
+                "target": false,
+                "paragraph_id": "p000025",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000033",
+                "section_heading": "Last update",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              }
+            ],
+            "target_ids": [
+              "s000014",
+              "s000015",
+              "s000016"
+            ],
+            "repair_errors": [
+              "ValueError: s000014: operation evidence must be in the target proposition",
+              "ValueError: s000015: operation evidence must be in the target proposition",
+              "ValueError: s000016: operation evidence must be in the target proposition"
+            ]
+          },
+          "response": {
+            "decisions": [
+              {
+                "id": "s000014",
+                "label": "processing",
+                "basis": "inherited_list_or_table_operation",
+                "practice_scope": "operator_or_partner_practice",
+                "data_operation": "share_sell_or_transfer",
+                "operation_evidence": "may share the information obtained automatically in the following cases: When required by law.",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000014",
+                "evidence": "may share the information obtained automatically in the following cases: When required by law."
+              },
+              {
+                "id": "s000015",
+                "label": "processing",
+                "basis": "inherited_list_or_table_operation",
+                "practice_scope": "operator_or_partner_practice",
+                "data_operation": "share_sell_or_transfer",
+                "operation_evidence": "may share the information obtained automatically in the following cases: When the company considers it necessary to protect security, investigate fraud or in response to a government request.",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000015",
+                "evidence": "may share the information obtained automatically in the following cases: When the company considers it necessary to protect security, investigate fraud or in response to a government request."
+              },
+              {
+                "id": "s000016",
+                "label": "processing",
+                "basis": "inherited_list_or_table_operation",
+                "practice_scope": "operator_or_partner_practice",
+                "data_operation": "share_sell_or_transfer",
+                "operation_evidence": "may share the information obtained automatically in the following cases: With suppliers who work on our behalf and who have agreed to abide by the rules established in this privacy policy.",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000016",
+                "evidence": "may share the information obtained automatically in the following cases: With suppliers who work on our behalf and who have agreed to abide by the rules established in this privacy policy."
+              }
+            ]
+          },
+          "accepted_ids": [],
+          "unresolved_ids": [
+            "s000014",
+            "s000015",
+            "s000016"
+          ],
+          "validation_errors": [
+            "ValueError: s000014: operation evidence must be in the target proposition",
+            "ValueError: s000015: operation evidence must be in the target proposition",
+            "ValueError: s000016: operation evidence must be in the target proposition"
+          ],
+          "usage": {
+            "prompt_tokens": 5109,
+            "completion_tokens": 2665,
+            "total_tokens": 7774
+          }
+        },
+        {
+          "attempt": 5,
+          "status": "partial_attempt",
+          "input": {
+            "policy_id": "policy_08021",
+            "chunk_id": 1,
+            "document_outline": [
+              {
+                "id": "s000002",
+                "text": "Privacy policy"
+              },
+              {
+                "id": "s000004",
+                "text": "What information does the application obtain and how is it used?"
+              },
+              {
+                "id": "s000005",
+                "text": "Information provided by the user:"
+              },
+              {
+                "id": "s000007",
+                "text": "Information obtained automatically:"
+              },
+              {
+                "id": "s000009",
+                "text": "Does the application obtain accurate and real-time information from the device?"
+              },
+              {
+                "id": "s000012",
+                "text": "Can third parties obtain access to the information obtained by the application?"
+              },
+              {
+                "id": "s000013",
+                "text": "Amalgam Apps may share the information obtained automatically in the following cases:"
+              },
+              {
+                "id": "s000017",
+                "text": "Automatic data collection and advertising"
+              },
+              {
+                "id": "s000020",
+                "text": "Information retention and management policy"
+              },
+              {
+                "id": "s000022",
+                "text": "Security"
+              },
+              {
+                "id": "s000025",
+                "text": "Comply with EU user consent policy (GDPR)"
+              },
+              {
+                "id": "s000030",
+                "text": "Changes"
+              },
+              {
+                "id": "s000033",
+                "text": "Last update"
+              }
+            ],
+            "anchors": [
+              {
+                "id": "s000002",
+                "text": "Privacy policy"
+              },
+              {
+                "id": "s000004",
+                "text": "What information does the application obtain and how is it used?"
+              },
+              {
+                "id": "s000003",
+                "text": "This privacy policy establishes the use of mobile applications created and maintained by Amalgam Apps :"
+              },
+              {
+                "id": "s000005",
+                "text": "Information provided by the user:"
+              },
+              {
+                "id": "s000007",
+                "text": "Information obtained automatically:"
+              },
+              {
+                "id": "s000009",
+                "text": "Does the application obtain accurate and real-time information from the device?"
+              },
+              {
+                "id": "s000012",
+                "text": "Can third parties obtain access to the information obtained by the application?"
+              },
+              {
+                "id": "s000013",
+                "text": "Amalgam Apps may share the information obtained automatically in the following cases:"
+              },
+              {
+                "id": "s000017",
+                "text": "Automatic data collection and advertising"
+              },
+              {
+                "id": "s000020",
+                "text": "Information retention and management policy"
+              },
+              {
+                "id": "s000022",
+                "text": "Security"
+              },
+              {
+                "id": "s000025",
+                "text": "Comply with EU user consent policy (GDPR)"
+              },
+              {
+                "id": "s000030",
+                "text": "Changes"
+              },
+              {
+                "id": "s000033",
+                "text": "Last update"
+              }
+            ],
+            "sentences": [
+              {
+                "id": "s000001",
+                "text": "English / Español / Català",
+                "target": false,
+                "paragraph_id": "p000001",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "",
+                "section_heading": "",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000002",
+                "text": "Privacy policy",
+                "target": false,
+                "paragraph_id": "p000002",
+                "paragraph_role": "heading",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000002",
+                "section_heading": "Privacy policy",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000003",
+                "text": "This privacy policy establishes the use of mobile applications created and maintained by Amalgam Apps :",
+                "target": false,
+                "paragraph_id": "p000003",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000002",
+                "section_heading": "Privacy policy",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000004",
+                "text": "What information does the application obtain and how is it used?",
+                "target": false,
+                "paragraph_id": "p000004",
+                "paragraph_role": "heading",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000004",
+                "section_heading": "What information does the application obtain and how is it used?",
+                "list_anchor_id": "s000003",
+                "list_anchor": "This privacy policy establishes the use of mobile applications created and maintained by Amalgam Apps :",
+                "composed_with_anchor": "This privacy policy establishes the use of mobile applications created and maintained by Amalgam Apps : What information does the application obtain and how is it used?"
+              },
+              {
+                "id": "s000005",
+                "text": "Information provided by the user:",
+                "target": false,
+                "paragraph_id": "p000005",
+                "paragraph_role": "heading",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000005",
+                "section_heading": "Information provided by the user:",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000006",
+                "text": "The application does not require any type of registration with Amalgam Apps , but it does require that the user maintain an account in the Google Play Store for Android in order to download the applications.",
+                "target": false,
+                "paragraph_id": "p000006",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000005",
+                "section_heading": "Information provided by the user:",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000007",
+                "text": "Information obtained automatically:",
+                "target": false,
+                "paragraph_id": "p000007",
+                "paragraph_role": "heading",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000007",
+                "section_heading": "Information obtained automatically:",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000008",
+                "text": "Additionally, the application can automatically collect other types of information, such as: type of mobile device, country of the user, IP address, operating system of the mobile device and information on how the application is used.",
+                "target": false,
+                "paragraph_id": "p000008",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000007",
+                "section_heading": "Information obtained automatically:",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": "",
+                "poligraph": {
+                  "relations": "COLLECT",
+                  "actors": "we",
+                  "data_types": "type of mobile device"
+                }
+              },
+              {
+                "id": "s000009",
+                "text": "Does the application obtain accurate and real-time information from the device?",
+                "target": false,
+                "paragraph_id": "p000009",
+                "paragraph_role": "heading",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000009",
+                "section_heading": "Does the application obtain accurate and real-time information from the device?",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000010",
+                "text": "The application does not collect accurate or real-time information on the location or cameras of the device.",
+                "target": false,
+                "paragraph_id": "p000010",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000009",
+                "section_heading": "Does the application obtain accurate and real-time information from the device?",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": "",
+                "poligraph": {
+                  "relations": "NOT_COLLECT",
+                  "actors": "we",
+                  "data_types": "geolocation"
+                }
+              },
+              {
+                "id": "s000011",
+                "text": "If the application has the option to take photos, permission will be requested and the photos are not stored on any server.",
+                "target": false,
+                "paragraph_id": "p000010",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "2",
+                "section_heading_id": "s000009",
+                "section_heading": "Does the application obtain accurate and real-time information from the device?",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000012",
+                "text": "Can third parties obtain access to the information obtained by the application?",
+                "target": false,
+                "paragraph_id": "p000011",
+                "paragraph_role": "heading",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000012",
+                "section_heading": "Can third parties obtain access to the information obtained by the application?",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000013",
+                "text": "Amalgam Apps may share the information obtained automatically in the following cases:",
+                "target": false,
+                "paragraph_id": "p000012",
+                "paragraph_role": "heading",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000013",
+                "section_heading": "Amalgam Apps may share the information obtained automatically in the following cases:",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": "",
+                "poligraph": {
+                  "relations": "COLLECT",
+                  "actors": "amalgam apps",
+                  "data_types": "information obtain in case"
+                }
+              },
+              {
+                "id": "s000014",
+                "text": "When required by law.",
+                "target": true,
+                "paragraph_id": "p000013",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000013",
+                "section_heading": "Amalgam Apps may share the information obtained automatically in the following cases:",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000015",
+                "text": "When the company considers it necessary to protect security, investigate fraud or in response to a government request.",
+                "target": true,
+                "paragraph_id": "p000013",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "2",
+                "section_heading_id": "s000013",
+                "section_heading": "Amalgam Apps may share the information obtained automatically in the following cases:",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000016",
+                "text": "With suppliers who work on our behalf and who have agreed to abide by the rules established in this privacy policy.",
+                "target": true,
+                "paragraph_id": "p000013",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "3",
+                "section_heading_id": "s000013",
+                "section_heading": "Amalgam Apps may share the information obtained automatically in the following cases:",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000017",
+                "text": "Automatic data collection and advertising",
+                "target": false,
+                "paragraph_id": "p000014",
+                "paragraph_role": "heading",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000017",
+                "section_heading": "Automatic data collection and advertising",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000018",
+                "text": "Device IDs, cookies and other information about your device are used to display Ads.",
+                "target": false,
+                "paragraph_id": "p000015",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000017",
+                "section_heading": "Automatic data collection and advertising",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000019",
+                "text": "More information",
+                "target": false,
+                "paragraph_id": "p000015",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "2",
+                "section_heading_id": "s000017",
+                "section_heading": "Automatic data collection and advertising",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000020",
+                "text": "Information retention and management policy",
+                "target": false,
+                "paragraph_id": "p000016",
+                "paragraph_role": "heading",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000020",
+                "section_heading": "Information retention and management policy",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000021",
+                "text": "Amalgam Apps will keep the data collected automatically indefinitely for the correct use of the application.",
+                "target": false,
+                "paragraph_id": "p000017",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000020",
+                "section_heading": "Information retention and management policy",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": "",
+                "poligraph": {
+                  "relations": "STORE",
+                  "actors": "amalgam apps",
+                  "data_types": "datum collect"
+                }
+              },
+              {
+                "id": "s000022",
+                "text": "Security",
+                "target": false,
+                "paragraph_id": "p000018",
+                "paragraph_role": "heading",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000022",
+                "section_heading": "Security",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000023",
+                "text": "In Amalgam Apps we care about safeguarding the confidentiality of user information, so we have the necessary measures to achieve this goal.",
+                "target": false,
+                "paragraph_id": "p000019",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000022",
+                "section_heading": "Security",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000024",
+                "text": "We limit access to this information to authorized employees and contractors who need to know that information to operate, develop or improve our applications.",
+                "target": false,
+                "paragraph_id": "p000019",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "2",
+                "section_heading_id": "s000022",
+                "section_heading": "Security",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000025",
+                "text": "Comply with EU user consent policy (GDPR)",
+                "target": false,
+                "paragraph_id": "p000020",
+                "paragraph_role": "heading",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000025",
+                "section_heading": "Comply with EU user consent policy (GDPR)",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000026",
+                "text": "We have a consent form that we display to users who are located in the EEA or the UK.",
+                "target": false,
+                "paragraph_id": "p000021",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000025",
+                "section_heading": "Comply with EU user consent policy (GDPR)",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000027",
+                "text": "The EEA includes the European Union member states and the UK, Iceland, Liechtenstein, and Norway.",
+                "target": false,
+                "paragraph_id": "p000021",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "2",
+                "section_heading_id": "s000025",
+                "section_heading": "Comply with EU user consent policy (GDPR)",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000028",
+                "text": "You can modify your chosen option from the main menu of the app, touching on \"Privacy Policy\" and then \" GDPR Form \".",
+                "target": false,
+                "paragraph_id": "p000021",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "3",
+                "section_heading_id": "s000025",
+                "section_heading": "Comply with EU user consent policy (GDPR)",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000029",
+                "text": "The changes will take effect after restarting the app.",
+                "target": false,
+                "paragraph_id": "p000021",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "4",
+                "section_heading_id": "s000025",
+                "section_heading": "Comply with EU user consent policy (GDPR)",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000030",
+                "text": "Changes",
+                "target": false,
+                "paragraph_id": "p000022",
+                "paragraph_role": "heading",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000030",
+                "section_heading": "Changes",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000031",
+                "text": "This Privacy Policy may be updated if deemed convenient.",
+                "target": false,
+                "paragraph_id": "p000023",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000030",
+                "section_heading": "Changes",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000032",
+                "text": "We will notify you of any changes to our privacy policy by posting the new privacy policy on this page.",
+                "target": false,
+                "paragraph_id": "p000023",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "2",
+                "section_heading_id": "s000030",
+                "section_heading": "Changes",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000033",
+                "text": "Last update",
+                "target": false,
+                "paragraph_id": "p000024",
+                "paragraph_role": "heading",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000033",
+                "section_heading": "Last update",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000034",
+                "text": "December 4, 2023",
+                "target": false,
+                "paragraph_id": "p000025",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000033",
+                "section_heading": "Last update",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              }
+            ],
+            "target_ids": [
+              "s000014",
+              "s000015",
+              "s000016"
+            ],
+            "repair_errors": [
+              "ValueError: s000014: operation evidence must be in the target proposition",
+              "ValueError: s000015: operation evidence must be in the target proposition",
+              "ValueError: s000016: operation evidence must be in the target proposition"
+            ]
+          },
+          "response": {
+            "decisions": [
+              {
+                "id": "s000014",
+                "label": "processing",
+                "basis": "inherited_list_or_table_operation",
+                "practice_scope": "operator_or_partner_practice",
+                "data_operation": "share_sell_or_transfer",
+                "operation_evidence": "Amalgam Apps may share the information obtained automatically in the following cases: When required by law.",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000013",
+                "evidence": "Amalgam Apps may share the information obtained automatically in the following cases: When required by law."
+              },
+              {
+                "id": "s000015",
+                "label": "processing",
+                "basis": "inherited_list_or_table_operation",
+                "practice_scope": "operator_or_partner_practice",
+                "data_operation": "share_sell_or_transfer",
+                "operation_evidence": "Amalgam Apps may share the information obtained automatically in the following cases: When the company considers it necessary to protect security, investigate fraud or in response to a government request.",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000013",
+                "evidence": "Amalgam Apps may share the information obtained automatically in the following cases: When the company considers it necessary to protect security, investigate fraud or in response to a government request."
+              },
+              {
+                "id": "s000016",
+                "label": "processing",
+                "basis": "inherited_list_or_table_operation",
+                "practice_scope": "operator_or_partner_practice",
+                "data_operation": "share_sell_or_transfer",
+                "operation_evidence": "Amalgam Apps may share the information obtained automatically in the following cases: With suppliers who work on our behalf and who have agreed to abide by the rules established in this privacy policy.",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000013",
+                "evidence": "Amalgam Apps may share the information obtained automatically in the following cases: With suppliers who work on our behalf and who have agreed to abide by the rules established in this privacy policy."
+              }
+            ]
+          },
+          "accepted_ids": [],
+          "unresolved_ids": [
+            "s000014",
+            "s000015",
+            "s000016"
+          ],
+          "validation_errors": [
+            "ValueError: s000014: operation evidence must be in the target proposition",
+            "ValueError: s000015: operation evidence must be in the target proposition",
+            "ValueError: s000016: operation evidence must be in the target proposition"
+          ],
+          "usage": {
+            "prompt_tokens": 5109,
+            "completion_tokens": 2126,
+            "total_tokens": 7235
+          }
+        },
+        {
+          "status": "deterministic_fallback",
+          "accepted_ids": [
+            "s000014",
+            "s000015",
+            "s000016"
+          ],
+          "unresolved_ids": [],
+          "validation_errors": []
+        }
+      ]
+    }
+  ]
+}

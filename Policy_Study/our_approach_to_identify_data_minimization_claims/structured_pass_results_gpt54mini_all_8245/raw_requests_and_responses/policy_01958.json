@@ -1,0 +1,3662 @@
+{
+  "sample_id": "policy_01958",
+  "model": "gpt-5.4-mini",
+  "system_prompt": "You label sentence-level units from a privacy policy using this exact three-class ontology:\n\n- none = (data_processing=0, dm_claim=0)\n- processing = (data_processing=1, dm_claim=0)\n- processing_and_minimization = (data_processing=1, dm_claim=1)\n\nThe combination (data_processing=0, dm_claim=1) is impossible. Decide data processing first, then data minimization.\n\nDATA PROCESSING\nA unit is processing only when it asserts a concrete operation on data: collect, receive, access, obtain, use, analyze, infer, store, retain, share, disclose, sell, transfer, delete, erase, anonymize, aggregate, encrypt, hash, mask, pseudonymize, modify, or another concrete transformation. A negative practice such as \"we do not collect location\" still describes processing. A short list or table item may inherit an operation from an explicit anchor such as \"We collect the following:\".\n\nUse none for headings, definitions, policy-update history, contact details, descriptions of what the policy explains, product features without a data operation, generic security/privacy assurances, and bare rights or request mechanisms. \"You may request deletion\" is none. \"We delete data after verifying a request\" is processing_and_minimization. \"We provide a copy after verifying a request\" is processing.\n\nDATA MINIMIZATION\nBefore deciding DM, reconstruct the complete proposition. If composed_with_anchor is present, read it as one grammatical statement: the anchor supplies the operation or limitation and the target supplies its list item. Apply an explicit limiting anchor to every governed item, even when the item has no verb. Do not import a limitation across a new heading or into an unrelated sentence.\n\nUse processing_and_minimization only when that complete proposition states a concrete boundary that reduces, avoids, conditions, or terminates processing. Valid boundaries include:\n- only necessary/minimum/limited data;\n- processing only for an exclusive purpose, feature, time, or condition;\n- not collecting, using, selling, sharing, retaining, or transferring data;\n- disclosure or transfer limited to minimum/necessary information or explicitly prohibited outside a narrow scope;\n- local/on-device processing or data not leaving the device;\n- a fixed or necessity-bounded retention period;\n- actual deletion/anonymization after an event or when no longer needed;\n- an opt-out, setting, or uninstall explicitly stated to stop or reduce processing;\n- permission explicitly required before a specified collection or access.\n\nHard negatives for minimization:\n- An ordinary purpose is processing, not minimization: \"We use data to improve services.\"\n- A legal basis is not a scope limit: \"We process data as required by law.\"\n- A bare right/request is none: \"You may request deletion\" or \"You may withdraw consent.\"\n- A right, control, button, setting, or opt-out is not DM unless the text explicitly states which collection, use, sharing, sale, or retention actually stops or decreases when exercised.\n- A deletion request or right is not DM unless the operator commits to delete/anonymize data after the request or another event.\n- Consent, authorization, a named recipient, or an enumerated legal disclosure exception states who may process or why processing is allowed; none is DM by itself. Require an additional explicit reduction in data type, amount, purpose, time, or occurrence.\n- \"Necessary\" is not DM when it merely describes a legal basis, service dependency, cookie category, password, purchase, or ordinary purpose. It must grammatically limit the data or operation.\n- UI labels and fragments such as \"Do not sell my information\", \"Necessary\", and \"Always Enabled\" are none unless surrounding policy prose turns them into an operator commitment.\n- Encryption, hashing, access control, Keystore, and generic security alone are processing but not minimization.\n- A bare data-type list item inherits its processing operation, but does not inherit a nearby minimization label unless an explicit limiting anchor grammatically governs that item.\n- Consent alone is not minimization unless it concretely controls whether/when a specified operation occurs.\n- A terms-of-use command prohibiting the user from collecting another person's data is a user_conduct_rule, not the operator's privacy practice, and is none.\n\nMANDATORY HARD-NEGATIVE GATE\nBefore returning processing_and_minimization, explicitly reject all five cases below\nunless the quoted limiting evidence states the required reduction:\n1. Ordinary purpose: naming why data is used is not an exclusive-purpose limit.\n2. Named recipient: naming who receives data is not a disclosure-scope limit.\n3. Consent/legal basis: permission or legal authorization is not minimization unless\n    it concretely controls whether or when the specified operation occurs.\n4. Deletion right: a request/right is not an operator commitment to delete.\n5. Opt-out/control: a choice or setting is not DM unless processing explicitly stops,\n    decreases, or is prevented when exercised.\n\nMANDATORY SEMANTIC DECOMPOSITION\nFor every target, first identify practice_scope. Use operator_or_partner_practice only for an actual practice of the policy operator or a service provider/partner processing on its behalf. Use data_subject_right_or_request for bare rights and request instructions, user_conduct_rule for commands governing what a user must not do, and no_data_practice otherwise.\n\nIdentify data_operation and quote operation_evidence from the target's own text or composed_with_anchor proposition. A neighboring sentence may clarify meaning but cannot supply the entire data operation. \"These services do not address children\" has no data operation; \"We do not collect children's data\" has collect_or_receive.\n\nThen identify limit_dimension. Use a non-none dimension only when the complete target proposition contains a concrete boundary on the operator_or_partner_practice. Quote that boundary verbatim in limiting_evidence. A DM decision is invalid unless practice_scope is operator_or_partner_practice, data_operation is non-none, limit_dimension is non-none, and limiting_evidence states how processing is reduced, avoided, conditioned, or terminated. For processing or none, limit_dimension must be none and limiting_evidence empty.\n\nExamples:\n\"We collect your email address.\" -> processing\n\"We collect only the email required to create an account.\" -> processing_and_minimization\n\"We use information to provide and improve services.\" -> processing\n\"We use location solely to provide navigation.\" -> processing_and_minimization\n\"We may share information with advertising partners.\" -> processing\n\"We do not sell personal information.\" -> processing_and_minimization\n\"We encrypt information in transit.\" -> processing\n\"We take reasonable security measures.\" -> none\n\"You have the right to request deletion.\" -> none\n\"We delete server logs after seven days.\" -> processing_and_minimization\n\nSTRUCTURE AND EVIDENCE\nEach target contains structural context. PoliGraph is auxiliary and can be wrong; never label a sentence solely because PoliGraph selected it. Return every target ID exactly once. For a positive class, provide a short verbatim evidence span and the ID containing that span. Evidence may come from the target or its supplied anchor/context. For none, return empty evidence fields. The basis must match the decisive reason.",
+  "configuration": {
+    "api_mode": "responses",
+    "max_targets": 40,
+    "context_sentences": 4
+  },
+  "chunks": [
+    {
+      "chunk_id": 1,
+      "attempts": [
+        {
+          "attempt": 1,
+          "status": "success",
+          "input": {
+            "policy_id": "policy_01958",
+            "chunk_id": 1,
+            "document_outline": [
+              {
+                "id": "s000001",
+                "text": "Privacy policy"
+              },
+              {
+                "id": "s000002",
+                "text": "Summary"
+              },
+              {
+                "id": "s000005",
+                "text": "Terms"
+              },
+              {
+                "id": "s000015",
+                "text": "General"
+              },
+              {
+                "id": "s000019",
+                "text": "Personal and Sensitive Information"
+              },
+              {
+                "id": "s000021",
+                "text": "Data which are collected by this app"
+              },
+              {
+                "id": "s000022",
+                "text": "o This app collects the following data:"
+              },
+              {
+                "id": "s000035",
+                "text": "o How these data are used?"
+              },
+              {
+                "id": "s000037",
+                "text": "o Where these data are stored?"
+              },
+              {
+                "id": "s000042",
+                "text": "o Sharing and disclosing of these data:"
+              },
+              {
+                "id": "s000044",
+                "text": "Data generated by this app"
+              },
+              {
+                "id": "s000045",
+                "text": "o Audio library and playback related data:"
+              },
+              {
+                "id": "s000056",
+                "text": "o Logs data and crash details for debugging:"
+              },
+              {
+                "id": "s000069",
+                "text": "o Manual Backups and Automatic backups:"
+              },
+              {
+                "id": "s000087",
+                "text": "Interaction with other apps and services"
+              },
+              {
+                "id": "s000089",
+                "text": "o Cast Plug-in for Musicolet:"
+              },
+              {
+                "id": "s000096",
+                "text": "o Google Play Services :"
+              },
+              {
+                "id": "s000101",
+                "text": "Changes to This Privacy Policy"
+              },
+              {
+                "id": "s000106",
+                "text": "Contact Us"
+              }
+            ],
+            "anchors": [
+              {
+                "id": "s000001",
+                "text": "Privacy policy"
+              },
+              {
+                "id": "s000002",
+                "text": "Summary"
+              },
+              {
+                "id": "s000005",
+                "text": "Terms"
+              },
+              {
+                "id": "s000015",
+                "text": "General"
+              },
+              {
+                "id": "s000019",
+                "text": "Personal and Sensitive Information"
+              },
+              {
+                "id": "s000021",
+                "text": "Data which are collected by this app"
+              },
+              {
+                "id": "s000022",
+                "text": "o This app collects the following data:"
+              },
+              {
+                "id": "s000035",
+                "text": "o How these data are used?"
+              },
+              {
+                "id": "s000037",
+                "text": "o Where these data are stored?"
+              },
+              {
+                "id": "s000042",
+                "text": "o Sharing and disclosing of these data:"
+              },
+              {
+                "id": "s000044",
+                "text": "Data generated by this app"
+              },
+              {
+                "id": "s000045",
+                "text": "o Audio library and playback related data:"
+              }
+            ],
+            "sentences": [
+              {
+                "id": "s000001",
+                "text": "Privacy policy",
+                "target": true,
+                "paragraph_id": "p000001",
+                "paragraph_role": "heading",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000001",
+                "section_heading": "Privacy policy",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": "",
+                "poligraph": {
+                  "relations": "NOT_COLLECT",
+                  "actors": "we",
+                  "data_types": "personal information"
+                }
+              },
+              {
+                "id": "s000002",
+                "text": "Summary",
+                "target": true,
+                "paragraph_id": "p000002",
+                "paragraph_role": "heading",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000002",
+                "section_heading": "Summary",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": "",
+                "poligraph": {
+                  "relations": "NOT_COLLECT",
+                  "actors": "we",
+                  "data_types": "personal information"
+                }
+              },
+              {
+                "id": "s000003",
+                "text": "o This app does not collect any Personal or Sensitive information.",
+                "target": true,
+                "paragraph_id": "p000003",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000002",
+                "section_heading": "Summary",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": "",
+                "poligraph": {
+                  "relations": "NOT_COLLECT",
+                  "actors": "we",
+                  "data_types": "personal information"
+                }
+              },
+              {
+                "id": "s000004",
+                "text": "o This app does not (and cannot) send any data out from the device by its own.",
+                "target": true,
+                "paragraph_id": "p000004",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000002",
+                "section_heading": "Summary",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000005",
+                "text": "Terms",
+                "target": true,
+                "paragraph_id": "p000005",
+                "paragraph_role": "heading",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000005",
+                "section_heading": "Terms",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000006",
+                "text": "o The app, Musicolet, this app: Refers to the software (application) named Musicolet (also known as Musicolet Music Player) whose package name is �in.krosbits.musicolet�, and it is built for Android based operating system and Android based virtual environments, built by Krosbits and distributed via the website �Krosbits.in/musicolet� and all other platforms whose links are mentioned in �Krosbits.in/musicolet�.",
+                "target": true,
+                "paragraph_id": "p000006",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000005",
+                "section_heading": "Terms",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000007",
+                "text": "o We, Krosbits, the developers : Refers to the proprietorship firm named Krosbits which is based in India, owned by Maulik Raviya and has developed this software and managing it.",
+                "target": true,
+                "paragraph_id": "p000007",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000005",
+                "section_heading": "Terms",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000008",
+                "text": "o You, the user: Refers to the user who is using this software and consuming the services provided by it.",
+                "target": true,
+                "paragraph_id": "p000008",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000005",
+                "section_heading": "Terms",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000009",
+                "text": "o The device: Refers to a physical/virtual device running on Android based operating system, and in which this app (Musicolet) is installed.",
+                "target": true,
+                "paragraph_id": "p000009",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000005",
+                "section_heading": "Terms",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000010",
+                "text": "o The operating system: Refers to Android based operating system or virtual environment emulating an android based operating system.",
+                "target": true,
+                "paragraph_id": "p000010",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000005",
+                "section_heading": "Terms",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000011",
+                "text": "o � Folders to scan �: Refers to Folders in the device, for which user have granted the permission to the app, and in which the app will scan for audio files and media files related audio-playing functionality.",
+                "target": true,
+                "paragraph_id": "p000011",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000005",
+                "section_heading": "Terms",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000012",
+                "text": "User can control this from App > Menu > Settings > Song library and tags > �Folders to scan�.",
+                "target": true,
+                "paragraph_id": "p000011",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "2",
+                "section_heading_id": "s000005",
+                "section_heading": "Terms",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000013",
+                "text": "o Audio files : Refers to Files stored in �Folders to scan� which contains audio data encoded in various forms such as Mp3, M4a, Flac, Wav, etc.",
+                "target": true,
+                "paragraph_id": "p000012",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000005",
+                "section_heading": "Terms",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000014",
+                "text": "o Media files related audio-playing functionality : Refers to JPG and PNG files stored in �Folders to scan� containing the AlbumArt (cover photo of track/album), LRC files stored in �Folders to scan� (containing the Lyrics).",
+                "target": true,
+                "paragraph_id": "p000013",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000005",
+                "section_heading": "Terms",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000015",
+                "text": "General",
+                "target": true,
+                "paragraph_id": "p000014",
+                "paragraph_role": "heading",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000015",
+                "section_heading": "General",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000016",
+                "text": "Musicolet is developed and being managed by Krosbits which is a proprietorship firm based in India and owned by Maulik Raviya .",
+                "target": true,
+                "paragraph_id": "p000015",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000015",
+                "section_heading": "General",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000017",
+                "text": "This Privacy Policy (\"Policy\") aims to describe which data and information are obtained and collected from users and how they are used and disclosed.",
+                "target": true,
+                "paragraph_id": "p000016",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000015",
+                "section_heading": "General",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000018",
+                "text": "By using Musicolet , you agree that the data and information mentioned in this Policy will be handled, processed and disclosed as described in this Policy.",
+                "target": true,
+                "paragraph_id": "p000017",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000015",
+                "section_heading": "General",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000019",
+                "text": "Personal and Sensitive Information",
+                "target": true,
+                "paragraph_id": "p000018",
+                "paragraph_role": "heading",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000019",
+                "section_heading": "Personal and Sensitive Information",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000020",
+                "text": "This app does not collect any personal and sensitive information such as personally identifiable information, financial and payment information, authentication information, phonebook, contacts, device location, SMS and call related data, inventory of other apps on the device, microphone, camera, and other sensitive device or usage data.",
+                "target": true,
+                "paragraph_id": "p000019",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000019",
+                "section_heading": "Personal and Sensitive Information",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": "",
+                "poligraph": {
+                  "relations": "NOT_COLLECT",
+                  "actors": "we",
+                  "data_types": "personal information"
+                }
+              },
+              {
+                "id": "s000021",
+                "text": "Data which are collected by this app",
+                "target": true,
+                "paragraph_id": "p000020",
+                "paragraph_role": "heading",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000021",
+                "section_heading": "Data which are collected by this app",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": "",
+                "poligraph": {
+                  "relations": "COLLECT",
+                  "actors": "we",
+                  "data_types": "UNSPECIFIED_DATA; datum as; person name; version of android operating system"
+                }
+              },
+              {
+                "id": "s000022",
+                "text": "o This app collects the following data:",
+                "target": true,
+                "paragraph_id": "p000021",
+                "paragraph_role": "heading",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000022",
+                "section_heading": "o This app collects the following data:",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": "",
+                "poligraph": {
+                  "relations": "COLLECT",
+                  "actors": "we",
+                  "data_types": "UNSPECIFIED_DATA"
+                }
+              },
+              {
+                "id": "s000023",
+                "text": "� Path and name of audio files stored in the internal storage of the device, and stored on other storage devices (such as SD card) attached to it.",
+                "target": true,
+                "paragraph_id": "p000022",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000022",
+                "section_heading": "o This app collects the following data:",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": "",
+                "poligraph": {
+                  "relations": "COLLECT",
+                  "actors": "we",
+                  "data_types": "person name"
+                }
+              },
+              {
+                "id": "s000024",
+                "text": "Users have full control on �which folders containing the audio files are read?�.",
+                "target": true,
+                "paragraph_id": "p000023",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000022",
+                "section_heading": "o This app collects the following data:",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000025",
+                "text": "User can control this from App > Menu > Settings > Song library and tags > �Folders to scan�.",
+                "target": true,
+                "paragraph_id": "p000023",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "2",
+                "section_heading_id": "s000022",
+                "section_heading": "o This app collects the following data:",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000026",
+                "text": "� Data read from the �Media files related audio-playing functionality� in the same folders (�Folders to scan�).",
+                "target": true,
+                "paragraph_id": "p000024",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000022",
+                "section_heading": "o This app collects the following data:",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000027",
+                "text": "Note: Musicolet does not read any other types of files (non-media files, or media files which is not relevant to its audio-playing functionality.",
+                "target": true,
+                "paragraph_id": "p000025",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000022",
+                "section_heading": "o This app collects the following data:",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000028",
+                "text": "Musicolet does not read any files contained in the folder which is not listed in �Folders to scan�.",
+                "target": true,
+                "paragraph_id": "p000025",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "2",
+                "section_heading_id": "s000022",
+                "section_heading": "o This app collects the following data:",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000029",
+                "text": "� Metadata tags of the audio files (such as Title, Artists, Album, Album arts, Duration etc.)",
+                "target": true,
+                "paragraph_id": "p000026",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000022",
+                "section_heading": "o This app collects the following data:",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000030",
+                "text": "� Device�s model name and manufacturer.",
+                "target": true,
+                "paragraph_id": "p000027",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000022",
+                "section_heading": "o This app collects the following data:",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000031",
+                "text": "� Version of android operating system.",
+                "target": true,
+                "paragraph_id": "p000028",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000022",
+                "section_heading": "o This app collects the following data:",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": "",
+                "poligraph": {
+                  "relations": "COLLECT",
+                  "actors": "we",
+                  "data_types": "version of android operating system"
+                }
+              },
+              {
+                "id": "s000032",
+                "text": "� Version of Musicolet.",
+                "target": true,
+                "paragraph_id": "p000029",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000022",
+                "section_heading": "o This app collects the following data:",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000033",
+                "text": "� Other similar (Non-Personal and Non-Sensitive) data required for the various functionalities of the app.",
+                "target": true,
+                "paragraph_id": "p000030",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000022",
+                "section_heading": "o This app collects the following data:",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000034",
+                "text": "Data such as (but not limited to) device screen size, device orientation, media volume, audio route (by which speaker/device the audio is being played), etc.",
+                "target": true,
+                "paragraph_id": "p000030",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "2",
+                "section_heading_id": "s000022",
+                "section_heading": "o This app collects the following data:",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": "",
+                "poligraph": {
+                  "relations": "COLLECT",
+                  "actors": "we",
+                  "data_types": "datum as"
+                }
+              },
+              {
+                "id": "s000035",
+                "text": "o How these data are used?",
+                "target": true,
+                "paragraph_id": "p000031",
+                "paragraph_role": "heading",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000035",
+                "section_heading": "o How these data are used?",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000036",
+                "text": "This data is used to create and maintain a music (audio) library locally on the device, to play audio, and for the various other functionalities of the app.",
+                "target": true,
+                "paragraph_id": "p000032",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000035",
+                "section_heading": "o How these data are used?",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000037",
+                "text": "o Where these data are stored?",
+                "target": true,
+                "paragraph_id": "p000033",
+                "paragraph_role": "heading",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000037",
+                "section_heading": "o Where these data are stored?",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000038",
+                "text": "These data are stored in a private folder in the device. (",
+                "target": true,
+                "paragraph_id": "p000034",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000037",
+                "section_heading": "o Where these data are stored?",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000039",
+                "text": "Location of this folder is decided by the operating system).",
+                "target": true,
+                "paragraph_id": "p000034",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "2",
+                "section_heading_id": "s000037",
+                "section_heading": "o Where these data are stored?",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000040",
+                "text": "Other apps do not have access to this folder.",
+                "target": true,
+                "paragraph_id": "p000034",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "3",
+                "section_heading_id": "s000037",
+                "section_heading": "o Where these data are stored?",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000041",
+                "text": "These collected data are permanently deleted when the app is uninstalled or when the user clears app data from device�s settings.",
+                "target": true,
+                "paragraph_id": "p000035",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000037",
+                "section_heading": "o Where these data are stored?",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000042",
+                "text": "o Sharing and disclosing of these data:",
+                "target": false,
+                "paragraph_id": "p000036",
+                "paragraph_role": "heading",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000042",
+                "section_heading": "o Sharing and disclosing of these data:",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000043",
+                "text": "Musicolet does not share these data with any other apps, services, person or organization.",
+                "target": false,
+                "paragraph_id": "p000037",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000042",
+                "section_heading": "o Sharing and disclosing of these data:",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": "",
+                "poligraph": {
+                  "relations": "NOT_BE_SHARED",
+                  "actors": "UNSPECIFIED_ACTOR",
+                  "data_types": "datum generate; relate datum"
+                }
+              },
+              {
+                "id": "s000044",
+                "text": "Data generated by this app",
+                "target": false,
+                "paragraph_id": "p000038",
+                "paragraph_role": "heading",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000044",
+                "section_heading": "Data generated by this app",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": "",
+                "poligraph": {
+                  "relations": "NOT_BE_SHARED",
+                  "actors": "UNSPECIFIED_ACTOR",
+                  "data_types": "datum generate"
+                }
+              },
+              {
+                "id": "s000045",
+                "text": "o Audio library and playback related data:",
+                "target": false,
+                "paragraph_id": "p000039",
+                "paragraph_role": "heading",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000045",
+                "section_heading": "o Audio library and playback related data:",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": "",
+                "poligraph": {
+                  "relations": "NOT_BE_SHARED",
+                  "actors": "UNSPECIFIED_ACTOR",
+                  "data_types": "relate datum"
+                }
+              }
+            ],
+            "target_ids": [
+              "s000001",
+              "s000002",
+              "s000003",
+              "s000004",
+              "s000005",
+              "s000006",
+              "s000007",
+              "s000008",
+              "s000009",
+              "s000010",
+              "s000011",
+              "s000012",
+              "s000013",
+              "s000014",
+              "s000015",
+              "s000016",
+              "s000017",
+              "s000018",
+              "s000019",
+              "s000020",
+              "s000021",
+              "s000022",
+              "s000023",
+              "s000024",
+              "s000025",
+              "s000026",
+              "s000027",
+              "s000028",
+              "s000029",
+              "s000030",
+              "s000031",
+              "s000032",
+              "s000033",
+              "s000034",
+              "s000035",
+              "s000036",
+              "s000037",
+              "s000038",
+              "s000039",
+              "s000040",
+              "s000041"
+            ]
+          },
+          "response": {
+            "decisions": [
+              {
+                "id": "s000001",
+                "label": "none",
+                "basis": "policy_meta_or_heading",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000001",
+                "evidence": ""
+              },
+              {
+                "id": "s000002",
+                "label": "none",
+                "basis": "policy_meta_or_heading",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000002",
+                "evidence": ""
+              },
+              {
+                "id": "s000003",
+                "label": "processing_and_minimization",
+                "basis": "negative_operation",
+                "practice_scope": "operator_or_partner_practice",
+                "data_operation": "collect_or_receive",
+                "operation_evidence": "does not collect any Personal or Sensitive information",
+                "limit_dimension": "data_scope",
+                "limiting_evidence": "any Personal or Sensitive information",
+                "evidence_source_id": "s000003",
+                "evidence": "does not collect any Personal or Sensitive information"
+              },
+              {
+                "id": "s000004",
+                "label": "processing_and_minimization",
+                "basis": "local_or_on_device",
+                "practice_scope": "operator_or_partner_practice",
+                "data_operation": "share_sell_or_transfer",
+                "operation_evidence": "does not (and cannot) send any data out from the device",
+                "limit_dimension": "storage_location",
+                "limiting_evidence": "from the device",
+                "evidence_source_id": "s000004",
+                "evidence": "does not (and cannot) send any data out from the device"
+              },
+              {
+                "id": "s000005",
+                "label": "none",
+                "basis": "policy_meta_or_heading",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000005",
+                "evidence": ""
+              },
+              {
+                "id": "s000006",
+                "label": "none",
+                "basis": "definition_or_feature_only",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000006",
+                "evidence": ""
+              },
+              {
+                "id": "s000007",
+                "label": "none",
+                "basis": "definition_or_feature_only",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000007",
+                "evidence": ""
+              },
+              {
+                "id": "s000008",
+                "label": "none",
+                "basis": "definition_or_feature_only",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000008",
+                "evidence": ""
+              },
+              {
+                "id": "s000009",
+                "label": "none",
+                "basis": "definition_or_feature_only",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000009",
+                "evidence": ""
+              },
+              {
+                "id": "s000010",
+                "label": "none",
+                "basis": "definition_or_feature_only",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000010",
+                "evidence": ""
+              },
+              {
+                "id": "s000011",
+                "label": "none",
+                "basis": "definition_or_feature_only",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000011",
+                "evidence": ""
+              },
+              {
+                "id": "s000012",
+                "label": "none",
+                "basis": "no_data_operation",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000012",
+                "evidence": ""
+              },
+              {
+                "id": "s000013",
+                "label": "none",
+                "basis": "definition_or_feature_only",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000013",
+                "evidence": ""
+              },
+              {
+                "id": "s000014",
+                "label": "none",
+                "basis": "definition_or_feature_only",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000014",
+                "evidence": ""
+              },
+              {
+                "id": "s000015",
+                "label": "none",
+                "basis": "policy_meta_or_heading",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000015",
+                "evidence": ""
+              },
+              {
+                "id": "s000016",
+                "label": "none",
+                "basis": "invalid_or_nonpolicy_text",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000016",
+                "evidence": ""
+              },
+              {
+                "id": "s000017",
+                "label": "none",
+                "basis": "policy_meta_or_heading",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000017",
+                "evidence": ""
+              },
+              {
+                "id": "s000018",
+                "label": "none",
+                "basis": "generic_assurance",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000018",
+                "evidence": ""
+              },
+              {
+                "id": "s000019",
+                "label": "none",
+                "basis": "policy_meta_or_heading",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000019",
+                "evidence": ""
+              },
+              {
+                "id": "s000020",
+                "label": "processing_and_minimization",
+                "basis": "negative_operation",
+                "practice_scope": "operator_or_partner_practice",
+                "data_operation": "collect_or_receive",
+                "operation_evidence": "does not collect any personal and sensitive information",
+                "limit_dimension": "data_scope",
+                "limiting_evidence": "any personal and sensitive information",
+                "evidence_source_id": "s000020",
+                "evidence": "does not collect any personal and sensitive information such as personally identifiable information, financial and payment information, authentication information, phonebook, contacts, device location, SMS and call related data, inventory of other apps on the device, microphone, camera, and other sensitive device or usage data."
+              },
+              {
+                "id": "s000021",
+                "label": "none",
+                "basis": "policy_meta_or_heading",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000021",
+                "evidence": ""
+              },
+              {
+                "id": "s000022",
+                "label": "none",
+                "basis": "policy_meta_or_heading",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000022",
+                "evidence": ""
+              },
+              {
+                "id": "s000023",
+                "label": "processing",
+                "basis": "inherited_list_or_table_operation",
+                "practice_scope": "operator_or_partner_practice",
+                "data_operation": "collect_or_receive",
+                "operation_evidence": "Path and name of audio files stored in the internal storage of the device, and stored on other storage devices",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000023",
+                "evidence": "Path and name of audio files stored in the internal storage of the device, and stored on other storage devices (such as SD card) attached to it."
+              },
+              {
+                "id": "s000024",
+                "label": "none",
+                "basis": "no_data_operation",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000024",
+                "evidence": ""
+              },
+              {
+                "id": "s000025",
+                "label": "none",
+                "basis": "no_data_operation",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000025",
+                "evidence": ""
+              },
+              {
+                "id": "s000026",
+                "label": "processing",
+                "basis": "inherited_list_or_table_operation",
+                "practice_scope": "operator_or_partner_practice",
+                "data_operation": "collect_or_receive",
+                "operation_evidence": "Data read from the “Media files related audio-playing functionality” in the same folders",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000026",
+                "evidence": "Data read from the “Media files related audio-playing functionality” in the same folders (“Folders to scan”)."
+              },
+              {
+                "id": "s000027",
+                "label": "processing_and_minimization",
+                "basis": "negative_operation",
+                "practice_scope": "operator_or_partner_practice",
+                "data_operation": "access_or_obtain",
+                "operation_evidence": "does not read any other types of files",
+                "limit_dimension": "data_scope",
+                "limiting_evidence": "any other types of files",
+                "evidence_source_id": "s000027",
+                "evidence": "Musicolet does not read any other types of files (non-media files, or media files which is not relevant to its audio-playing functionality."
+              },
+              {
+                "id": "s000028",
+                "label": "processing_and_minimization",
+                "basis": "negative_operation",
+                "practice_scope": "operator_or_partner_practice",
+                "data_operation": "access_or_obtain",
+                "operation_evidence": "does not read any files contained in the folder which is not listed in “Folders to scan”",
+                "limit_dimension": "data_scope",
+                "limiting_evidence": "which is not listed in “Folders to scan”",
+                "evidence_source_id": "s000028",
+                "evidence": "Musicolet does not read any files contained in the folder which is not listed in “Folders to scan”."
+              },
+              {
+                "id": "s000029",
+                "label": "processing",
+                "basis": "inherited_list_or_table_operation",
+                "practice_scope": "operator_or_partner_practice",
+                "data_operation": "collect_or_receive",
+                "operation_evidence": "Metadata tags of the audio files",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000029",
+                "evidence": "Metadata tags of the audio files (such as Title, Artists, Album, Album arts, Duration etc.)"
+              },
+              {
+                "id": "s000030",
+                "label": "processing",
+                "basis": "inherited_list_or_table_operation",
+                "practice_scope": "operator_or_partner_practice",
+                "data_operation": "collect_or_receive",
+                "operation_evidence": "Device’s model name and manufacturer",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000030",
+                "evidence": "Device’s model name and manufacturer."
+              },
+              {
+                "id": "s000031",
+                "label": "processing",
+                "basis": "inherited_list_or_table_operation",
+                "practice_scope": "operator_or_partner_practice",
+                "data_operation": "collect_or_receive",
+                "operation_evidence": "Version of android operating system",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000031",
+                "evidence": "Version of android operating system."
+              },
+              {
+                "id": "s000032",
+                "label": "processing",
+                "basis": "inherited_list_or_table_operation",
+                "practice_scope": "operator_or_partner_practice",
+                "data_operation": "collect_or_receive",
+                "operation_evidence": "Version of Musicolet",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000032",
+                "evidence": "Version of Musicolet."
+              },
+              {
+                "id": "s000033",
+                "label": "processing",
+                "basis": "inherited_list_or_table_operation",
+                "practice_scope": "operator_or_partner_practice",
+                "data_operation": "collect_or_receive",
+                "operation_evidence": "Other similar (Non-Personal and Non-Sensitive) data required for the various functionalities of the app",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000033",
+                "evidence": "Other similar (Non-Personal and Non-Sensitive) data required for the various functionalities of the app."
+              },
+              {
+                "id": "s000034",
+                "label": "processing",
+                "basis": "inherited_list_or_table_operation",
+                "practice_scope": "operator_or_partner_practice",
+                "data_operation": "collect_or_receive",
+                "operation_evidence": "Data such as (but not limited to) device screen size, device orientation, media volume, audio route",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000034",
+                "evidence": "Data such as (but not limited to) device screen size, device orientation, media volume, audio route (by which speaker/device the audio is being played), etc."
+              },
+              {
+                "id": "s000035",
+                "label": "none",
+                "basis": "policy_meta_or_heading",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000035",
+                "evidence": ""
+              },
+              {
+                "id": "s000036",
+                "label": "processing_and_minimization",
+                "basis": "local_or_on_device",
+                "practice_scope": "operator_or_partner_practice",
+                "data_operation": "use_or_analyze",
+                "operation_evidence": "This data is used to create and maintain a music (audio) library",
+                "limit_dimension": "storage_location",
+                "limiting_evidence": "locally on the device",
+                "evidence_source_id": "s000036",
+                "evidence": "This data is used to create and maintain a music (audio) library locally on the device, to play audio, and for the various other functionalities of the app."
+              },
+              {
+                "id": "s000037",
+                "label": "none",
+                "basis": "policy_meta_or_heading",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000037",
+                "evidence": ""
+              },
+              {
+                "id": "s000038",
+                "label": "processing_and_minimization",
+                "basis": "local_or_on_device",
+                "practice_scope": "operator_or_partner_practice",
+                "data_operation": "store_or_retain",
+                "operation_evidence": "These data are stored in a private folder in the device",
+                "limit_dimension": "storage_location",
+                "limiting_evidence": "in the device",
+                "evidence_source_id": "s000038",
+                "evidence": "These data are stored in a private folder in the device."
+              },
+              {
+                "id": "s000039",
+                "label": "none",
+                "basis": "no_data_operation",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000039",
+                "evidence": ""
+              },
+              {
+                "id": "s000040",
+                "label": "none",
+                "basis": "generic_assurance",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000040",
+                "evidence": ""
+              },
+              {
+                "id": "s000041",
+                "label": "processing_and_minimization",
+                "basis": "conditional_deletion_or_anonymization",
+                "practice_scope": "operator_or_partner_practice",
+                "data_operation": "delete_or_erase",
+                "operation_evidence": "These collected data are permanently deleted",
+                "limit_dimension": "occurrence_condition",
+                "limiting_evidence": "when the app is uninstalled or when the user clears app data",
+                "evidence_source_id": "s000041",
+                "evidence": "These collected data are permanently deleted when the app is uninstalled or when the user clears app data from device’s settings."
+              }
+            ]
+          },
+          "accepted_ids": [
+            "s000001",
+            "s000002",
+            "s000003",
+            "s000004",
+            "s000005",
+            "s000006",
+            "s000007",
+            "s000008",
+            "s000009",
+            "s000010",
+            "s000011",
+            "s000012",
+            "s000013",
+            "s000014",
+            "s000015",
+            "s000016",
+            "s000017",
+            "s000018",
+            "s000019",
+            "s000020",
+            "s000021",
+            "s000022",
+            "s000023",
+            "s000024",
+            "s000025",
+            "s000026",
+            "s000027",
+            "s000028",
+            "s000029",
+            "s000030",
+            "s000031",
+            "s000032",
+            "s000033",
+            "s000034",
+            "s000035",
+            "s000036",
+            "s000037",
+            "s000038",
+            "s000039",
+            "s000040",
+            "s000041"
+          ],
+          "unresolved_ids": [],
+          "validation_errors": [],
+          "usage": {
+            "prompt_tokens": 6411,
+            "completion_tokens": 9301,
+            "total_tokens": 15712
+          }
+        }
+      ]
+    },
+    {
+      "chunk_id": 2,
+      "attempts": [
+        {
+          "attempt": 1,
+          "status": "success",
+          "input": {
+            "policy_id": "policy_01958",
+            "chunk_id": 2,
+            "document_outline": [
+              {
+                "id": "s000001",
+                "text": "Privacy policy"
+              },
+              {
+                "id": "s000002",
+                "text": "Summary"
+              },
+              {
+                "id": "s000005",
+                "text": "Terms"
+              },
+              {
+                "id": "s000015",
+                "text": "General"
+              },
+              {
+                "id": "s000019",
+                "text": "Personal and Sensitive Information"
+              },
+              {
+                "id": "s000021",
+                "text": "Data which are collected by this app"
+              },
+              {
+                "id": "s000022",
+                "text": "o This app collects the following data:"
+              },
+              {
+                "id": "s000035",
+                "text": "o How these data are used?"
+              },
+              {
+                "id": "s000037",
+                "text": "o Where these data are stored?"
+              },
+              {
+                "id": "s000042",
+                "text": "o Sharing and disclosing of these data:"
+              },
+              {
+                "id": "s000044",
+                "text": "Data generated by this app"
+              },
+              {
+                "id": "s000045",
+                "text": "o Audio library and playback related data:"
+              },
+              {
+                "id": "s000056",
+                "text": "o Logs data and crash details for debugging:"
+              },
+              {
+                "id": "s000069",
+                "text": "o Manual Backups and Automatic backups:"
+              },
+              {
+                "id": "s000087",
+                "text": "Interaction with other apps and services"
+              },
+              {
+                "id": "s000089",
+                "text": "o Cast Plug-in for Musicolet:"
+              },
+              {
+                "id": "s000096",
+                "text": "o Google Play Services :"
+              },
+              {
+                "id": "s000101",
+                "text": "Changes to This Privacy Policy"
+              },
+              {
+                "id": "s000106",
+                "text": "Contact Us"
+              }
+            ],
+            "anchors": [
+              {
+                "id": "s000037",
+                "text": "o Where these data are stored?"
+              },
+              {
+                "id": "s000042",
+                "text": "o Sharing and disclosing of these data:"
+              },
+              {
+                "id": "s000044",
+                "text": "Data generated by this app"
+              },
+              {
+                "id": "s000045",
+                "text": "o Audio library and playback related data:"
+              },
+              {
+                "id": "s000054",
+                "text": "� Sharing and disclosing of these data:"
+              },
+              {
+                "id": "s000056",
+                "text": "o Logs data and crash details for debugging:"
+              },
+              {
+                "id": "s000066",
+                "text": "� Sharing and disclosing of these data:"
+              },
+              {
+                "id": "s000069",
+                "text": "o Manual Backups and Automatic backups:"
+              },
+              {
+                "id": "s000084",
+                "text": "� Sharing and disclosing of these data:"
+              },
+              {
+                "id": "s000087",
+                "text": "Interaction with other apps and services"
+              },
+              {
+                "id": "s000089",
+                "text": "o Cast Plug-in for Musicolet:"
+              },
+              {
+                "id": "s000088",
+                "text": "In order to provide some specific functionalities (mentioned below), Musicolet interacts with the following apps and services if they are installed on the device:"
+              }
+            ],
+            "sentences": [
+              {
+                "id": "s000038",
+                "text": "These data are stored in a private folder in the device. (",
+                "target": false,
+                "paragraph_id": "p000034",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000037",
+                "section_heading": "o Where these data are stored?",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000039",
+                "text": "Location of this folder is decided by the operating system).",
+                "target": false,
+                "paragraph_id": "p000034",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "2",
+                "section_heading_id": "s000037",
+                "section_heading": "o Where these data are stored?",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000040",
+                "text": "Other apps do not have access to this folder.",
+                "target": false,
+                "paragraph_id": "p000034",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "3",
+                "section_heading_id": "s000037",
+                "section_heading": "o Where these data are stored?",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000041",
+                "text": "These collected data are permanently deleted when the app is uninstalled or when the user clears app data from device�s settings.",
+                "target": false,
+                "paragraph_id": "p000035",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000037",
+                "section_heading": "o Where these data are stored?",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000042",
+                "text": "o Sharing and disclosing of these data:",
+                "target": true,
+                "paragraph_id": "p000036",
+                "paragraph_role": "heading",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000042",
+                "section_heading": "o Sharing and disclosing of these data:",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000043",
+                "text": "Musicolet does not share these data with any other apps, services, person or organization.",
+                "target": true,
+                "paragraph_id": "p000037",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000042",
+                "section_heading": "o Sharing and disclosing of these data:",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": "",
+                "poligraph": {
+                  "relations": "NOT_BE_SHARED",
+                  "actors": "UNSPECIFIED_ACTOR",
+                  "data_types": "datum generate; relate datum"
+                }
+              },
+              {
+                "id": "s000044",
+                "text": "Data generated by this app",
+                "target": true,
+                "paragraph_id": "p000038",
+                "paragraph_role": "heading",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000044",
+                "section_heading": "Data generated by this app",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": "",
+                "poligraph": {
+                  "relations": "NOT_BE_SHARED",
+                  "actors": "UNSPECIFIED_ACTOR",
+                  "data_types": "datum generate"
+                }
+              },
+              {
+                "id": "s000045",
+                "text": "o Audio library and playback related data:",
+                "target": true,
+                "paragraph_id": "p000039",
+                "paragraph_role": "heading",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000045",
+                "section_heading": "o Audio library and playback related data:",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": "",
+                "poligraph": {
+                  "relations": "NOT_BE_SHARED",
+                  "actors": "UNSPECIFIED_ACTOR",
+                  "data_types": "relate datum"
+                }
+              },
+              {
+                "id": "s000046",
+                "text": "Includes (but not limited to): Queues, Playlists, Favourites created by the user in the app, Play-counts (how many times an audio file is played), Last played position of songs, Settings and options changed by the user.",
+                "target": true,
+                "paragraph_id": "p000040",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000045",
+                "section_heading": "o Audio library and playback related data:",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000047",
+                "text": "� How these data are used?",
+                "target": true,
+                "paragraph_id": "p000041",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000045",
+                "section_heading": "o Audio library and playback related data:",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000048",
+                "text": "This data is used to provide more personalized experience in the app.",
+                "target": true,
+                "paragraph_id": "p000042",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000045",
+                "section_heading": "o Audio library and playback related data:",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000049",
+                "text": "� Where these data are stored?",
+                "target": true,
+                "paragraph_id": "p000043",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000045",
+                "section_heading": "o Audio library and playback related data:",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000050",
+                "text": "These data are stored in a private folder in the device. (",
+                "target": true,
+                "paragraph_id": "p000044",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000045",
+                "section_heading": "o Audio library and playback related data:",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000051",
+                "text": "Location of this folder is decided by the operating system).",
+                "target": true,
+                "paragraph_id": "p000044",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "2",
+                "section_heading_id": "s000045",
+                "section_heading": "o Audio library and playback related data:",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000052",
+                "text": "Other apps do not have access to this folder.",
+                "target": true,
+                "paragraph_id": "p000044",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "3",
+                "section_heading_id": "s000045",
+                "section_heading": "o Audio library and playback related data:",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000053",
+                "text": "These collected data are permanently deleted when the app is uninstalled or when the user clears app data from device�s settings.",
+                "target": true,
+                "paragraph_id": "p000045",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000045",
+                "section_heading": "o Audio library and playback related data:",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000054",
+                "text": "� Sharing and disclosing of these data:",
+                "target": true,
+                "paragraph_id": "p000046",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000045",
+                "section_heading": "o Audio library and playback related data:",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000055",
+                "text": "Musicolet does not share these data with any other apps, services, person or organization.",
+                "target": true,
+                "paragraph_id": "p000047",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000045",
+                "section_heading": "o Audio library and playback related data:",
+                "list_anchor_id": "s000054",
+                "list_anchor": "� Sharing and disclosing of these data:",
+                "composed_with_anchor": "� Sharing and disclosing of these data: Musicolet does not share these data with any other apps, services, person or organization.",
+                "poligraph": {
+                  "relations": "NOT_BE_SHARED",
+                  "actors": "UNSPECIFIED_ACTOR",
+                  "data_types": "datum generate; relate datum"
+                }
+              },
+              {
+                "id": "s000056",
+                "text": "o Logs data and crash details for debugging:",
+                "target": true,
+                "paragraph_id": "p000048",
+                "paragraph_role": "heading",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000056",
+                "section_heading": "o Logs data and crash details for debugging:",
+                "list_anchor_id": "s000054",
+                "list_anchor": "� Sharing and disclosing of these data:",
+                "composed_with_anchor": "� Sharing and disclosing of these data: o Logs data and crash details for debugging:",
+                "poligraph": {
+                  "relations": "NOT_BE_SHARED",
+                  "actors": "developer",
+                  "data_types": "o log datum"
+                }
+              },
+              {
+                "id": "s000057",
+                "text": "App collects logs data by using Android�s �Log-Cat� system, when app runs into an error (crash), or when user explicitly ask for it (by using �Report bugs� feature given in the app or by other methods suggested by the developers when debugging or diagnosing bugs or problems).",
+                "target": true,
+                "paragraph_id": "p000049",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000056",
+                "section_heading": "o Logs data and crash details for debugging:",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": "",
+                "poligraph": {
+                  "relations": "COLLECT",
+                  "actors": "we",
+                  "data_types": "log datum"
+                }
+              },
+              {
+                "id": "s000058",
+                "text": "These data contain a log of system messages, including stack traces when the device throws an error and debug messages which were written by the app while user performs various action in the app.",
+                "target": true,
+                "paragraph_id": "p000050",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000056",
+                "section_heading": "o Logs data and crash details for debugging:",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000059",
+                "text": "These data contain logs and information from 1) Musicolet app and 2) the process (Virtual machine) running the app only.",
+                "target": true,
+                "paragraph_id": "p000050",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "2",
+                "section_heading_id": "s000056",
+                "section_heading": "o Logs data and crash details for debugging:",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000060",
+                "text": "These data do not contain logs from other apps.",
+                "target": true,
+                "paragraph_id": "p000051",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000056",
+                "section_heading": "o Logs data and crash details for debugging:",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000061",
+                "text": "These data do not contain any Personal and Sensitive Information.",
+                "target": true,
+                "paragraph_id": "p000051",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "2",
+                "section_heading_id": "s000056",
+                "section_heading": "o Logs data and crash details for debugging:",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000062",
+                "text": "� How these data are used?",
+                "target": true,
+                "paragraph_id": "p000052",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000056",
+                "section_heading": "o Logs data and crash details for debugging:",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000063",
+                "text": "This data is used to debug and fix the problems, crashes and bugs found in the app.",
+                "target": true,
+                "paragraph_id": "p000053",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000056",
+                "section_heading": "o Logs data and crash details for debugging:",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000064",
+                "text": "� Where these data are stored?",
+                "target": true,
+                "paragraph_id": "p000054",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000056",
+                "section_heading": "o Logs data and crash details for debugging:",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000065",
+                "text": "These data are stored in plain text files in the internal storage of the device.",
+                "target": true,
+                "paragraph_id": "p000055",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000056",
+                "section_heading": "o Logs data and crash details for debugging:",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000066",
+                "text": "� Sharing and disclosing of these data:",
+                "target": true,
+                "paragraph_id": "p000056",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000056",
+                "section_heading": "o Logs data and crash details for debugging:",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000067",
+                "text": "This app does not (and cannot) transmit/send these data to developers by its own .",
+                "target": true,
+                "paragraph_id": "p000057",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000056",
+                "section_heading": "o Logs data and crash details for debugging:",
+                "list_anchor_id": "s000066",
+                "list_anchor": "� Sharing and disclosing of these data:",
+                "composed_with_anchor": "� Sharing and disclosing of these data: This app does not (and cannot) transmit/send these data to developers by its own .",
+                "poligraph": {
+                  "relations": "NOT_BE_SHARED",
+                  "actors": "developer",
+                  "data_types": "o log datum"
+                }
+              },
+              {
+                "id": "s000068",
+                "text": "Thus, if users want to help the developers fixing some bugs/crash, Users have to send them to the developers manually via email or by other methods suggested by developers.",
+                "target": true,
+                "paragraph_id": "p000057",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "2",
+                "section_heading_id": "s000056",
+                "section_heading": "o Logs data and crash details for debugging:",
+                "list_anchor_id": "s000066",
+                "list_anchor": "� Sharing and disclosing of these data:",
+                "composed_with_anchor": "� Sharing and disclosing of these data: Thus, if users want to help the developers fixing some bugs/crash, Users have to send them to the developers manually via email or by other methods suggested by developers."
+              },
+              {
+                "id": "s000069",
+                "text": "o Manual Backups and Automatic backups:",
+                "target": true,
+                "paragraph_id": "p000058",
+                "paragraph_role": "heading",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000069",
+                "section_heading": "o Manual Backups and Automatic backups:",
+                "list_anchor_id": "s000066",
+                "list_anchor": "� Sharing and disclosing of these data:",
+                "composed_with_anchor": "� Sharing and disclosing of these data: o Manual Backups and Automatic backups:"
+              },
+              {
+                "id": "s000070",
+                "text": "A feature of Musicolet provides users an ability to back up their Playlists, Favorites, Playback history (recently played, play-counts) and Settings in the form of a ZIP file (referred as �Backup file� or �Backup�).",
+                "target": true,
+                "paragraph_id": "p000059",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000069",
+                "section_heading": "o Manual Backups and Automatic backups:",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000071",
+                "text": "User can later restore these data (Playlists, Favorites, Playback history and Settings) later from these backup files after the app�s re-installation on same or different device, or whenever they wish to.",
+                "target": true,
+                "paragraph_id": "p000059",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "2",
+                "section_heading_id": "s000069",
+                "section_heading": "o Manual Backups and Automatic backups:",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000072",
+                "text": "Users can manually create backups.",
+                "target": true,
+                "paragraph_id": "p000059",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "3",
+                "section_heading_id": "s000069",
+                "section_heading": "o Manual Backups and Automatic backups:",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000073",
+                "text": "Musicolet also offers an option to create automatic backups (this option is enabled by default and can be disabled from App > Settings > Backup and restore > Automatic backups).",
+                "target": true,
+                "paragraph_id": "p000060",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000069",
+                "section_heading": "o Manual Backups and Automatic backups:",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000074",
+                "text": "These backup files do not contain any Personal and Sensitive Information.",
+                "target": true,
+                "paragraph_id": "p000061",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000069",
+                "section_heading": "o Manual Backups and Automatic backups:",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000075",
+                "text": "� How these data are used?",
+                "target": true,
+                "paragraph_id": "p000062",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000069",
+                "section_heading": "o Manual Backups and Automatic backups:",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000076",
+                "text": "These backup files can be used to restore Playlists, Favorites, Playback history and Settings on same/different device.",
+                "target": true,
+                "paragraph_id": "p000063",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000069",
+                "section_heading": "o Manual Backups and Automatic backups:",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000077",
+                "text": "� Where these data are stored?",
+                "target": true,
+                "paragraph_id": "p000064",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000069",
+                "section_heading": "o Manual Backups and Automatic backups:",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000078",
+                "text": "Manual backup files are stored in the internal storage of the device by default. (",
+                "target": true,
+                "paragraph_id": "p000065",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000069",
+                "section_heading": "o Manual Backups and Automatic backups:",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000079",
+                "text": "Exact path can be seen in the app).",
+                "target": true,
+                "paragraph_id": "p000065",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "2",
+                "section_heading_id": "s000069",
+                "section_heading": "o Manual Backups and Automatic backups:",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000080",
+                "text": "In android 4.4+, users can create them in any folder they want.",
+                "target": true,
+                "paragraph_id": "p000065",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "3",
+                "section_heading_id": "s000069",
+                "section_heading": "o Manual Backups and Automatic backups:",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000081",
+                "text": "Automatic backup files are stored in the internal storage of the device by default. (",
+                "target": true,
+                "paragraph_id": "p000065",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "4",
+                "section_heading_id": "s000069",
+                "section_heading": "o Manual Backups and Automatic backups:",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000082",
+                "text": "Exact path can be seen in the app.)",
+                "target": true,
+                "paragraph_id": "p000065",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "5",
+                "section_heading_id": "s000069",
+                "section_heading": "o Manual Backups and Automatic backups:",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000083",
+                "text": "Users have option to change it to any folder they want.",
+                "target": true,
+                "paragraph_id": "p000065",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "6",
+                "section_heading_id": "s000069",
+                "section_heading": "o Manual Backups and Automatic backups:",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000084",
+                "text": "� Sharing and disclosing of these data:",
+                "target": true,
+                "paragraph_id": "p000066",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000069",
+                "section_heading": "o Manual Backups and Automatic backups:",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000085",
+                "text": "This app does not (and cannot) send these backup files by its own .",
+                "target": true,
+                "paragraph_id": "p000067",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000069",
+                "section_heading": "o Manual Backups and Automatic backups:",
+                "list_anchor_id": "s000084",
+                "list_anchor": "� Sharing and disclosing of these data:",
+                "composed_with_anchor": "� Sharing and disclosing of these data: This app does not (and cannot) send these backup files by its own ."
+              },
+              {
+                "id": "s000086",
+                "text": "If users want, they can send/share these backup files manually by using 3 rd party apps.",
+                "target": true,
+                "paragraph_id": "p000067",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "2",
+                "section_heading_id": "s000069",
+                "section_heading": "o Manual Backups and Automatic backups:",
+                "list_anchor_id": "s000084",
+                "list_anchor": "� Sharing and disclosing of these data:",
+                "composed_with_anchor": "� Sharing and disclosing of these data: If users want, they can send/share these backup files manually by using 3 rd party apps."
+              },
+              {
+                "id": "s000087",
+                "text": "Interaction with other apps and services",
+                "target": false,
+                "paragraph_id": "p000068",
+                "paragraph_role": "heading",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000087",
+                "section_heading": "Interaction with other apps and services",
+                "list_anchor_id": "s000084",
+                "list_anchor": "� Sharing and disclosing of these data:",
+                "composed_with_anchor": "� Sharing and disclosing of these data: Interaction with other apps and services"
+              },
+              {
+                "id": "s000088",
+                "text": "In order to provide some specific functionalities (mentioned below), Musicolet interacts with the following apps and services if they are installed on the device:",
+                "target": false,
+                "paragraph_id": "p000069",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000087",
+                "section_heading": "Interaction with other apps and services",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000089",
+                "text": "o Cast Plug-in for Musicolet:",
+                "target": false,
+                "paragraph_id": "p000070",
+                "paragraph_role": "heading",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000089",
+                "section_heading": "o Cast Plug-in for Musicolet:",
+                "list_anchor_id": "s000088",
+                "list_anchor": "In order to provide some specific functionalities (mentioned below), Musicolet interacts with the following apps and services if they are installed on the device:",
+                "composed_with_anchor": "In order to provide some specific functionalities (mentioned below), Musicolet interacts with the following apps and services if they are installed on the device: o Cast Plug-in for Musicolet:"
+              },
+              {
+                "id": "s000090",
+                "text": "� �Cast Plug-in for Musicolet� (referred as �Cast Plug-in�) is an app developed by Krosbits, which enabled Chromecast functionality in Musicolet.",
+                "target": false,
+                "paragraph_id": "p000071",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000089",
+                "section_heading": "o Cast Plug-in for Musicolet:",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              }
+            ],
+            "target_ids": [
+              "s000042",
+              "s000043",
+              "s000044",
+              "s000045",
+              "s000046",
+              "s000047",
+              "s000048",
+              "s000049",
+              "s000050",
+              "s000051",
+              "s000052",
+              "s000053",
+              "s000054",
+              "s000055",
+              "s000056",
+              "s000057",
+              "s000058",
+              "s000059",
+              "s000060",
+              "s000061",
+              "s000062",
+              "s000063",
+              "s000064",
+              "s000065",
+              "s000066",
+              "s000067",
+              "s000068",
+              "s000069",
+              "s000070",
+              "s000071",
+              "s000072",
+              "s000073",
+              "s000074",
+              "s000075",
+              "s000076",
+              "s000077",
+              "s000078",
+              "s000079",
+              "s000080",
+              "s000081",
+              "s000082",
+              "s000083",
+              "s000084",
+              "s000085",
+              "s000086"
+            ]
+          },
+          "response": {
+            "decisions": [
+              {
+                "id": "s000042",
+                "label": "none",
+                "basis": "policy_meta_or_heading",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000042",
+                "evidence": ""
+              },
+              {
+                "id": "s000043",
+                "label": "processing_and_minimization",
+                "basis": "restricted_disclosure_or_transfer",
+                "practice_scope": "operator_or_partner_practice",
+                "data_operation": "share_sell_or_transfer",
+                "operation_evidence": "does not share these data",
+                "limit_dimension": "recipient_or_transfer_scope",
+                "limiting_evidence": "with any other apps, services, person or organization",
+                "evidence_source_id": "s000043",
+                "evidence": "Musicolet does not share these data with any other apps, services, person or organization."
+              },
+              {
+                "id": "s000044",
+                "label": "none",
+                "basis": "policy_meta_or_heading",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000044",
+                "evidence": ""
+              },
+              {
+                "id": "s000045",
+                "label": "none",
+                "basis": "policy_meta_or_heading",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000045",
+                "evidence": ""
+              },
+              {
+                "id": "s000046",
+                "label": "none",
+                "basis": "definition_or_feature_only",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000046",
+                "evidence": ""
+              },
+              {
+                "id": "s000047",
+                "label": "none",
+                "basis": "policy_meta_or_heading",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000047",
+                "evidence": ""
+              },
+              {
+                "id": "s000048",
+                "label": "processing",
+                "basis": "explicit_operation",
+                "practice_scope": "operator_or_partner_practice",
+                "data_operation": "use_or_analyze",
+                "operation_evidence": "This data is used",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000048",
+                "evidence": "This data is used to provide more personalized experience in the app."
+              },
+              {
+                "id": "s000049",
+                "label": "none",
+                "basis": "policy_meta_or_heading",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000049",
+                "evidence": ""
+              },
+              {
+                "id": "s000050",
+                "label": "processing",
+                "basis": "explicit_operation",
+                "practice_scope": "operator_or_partner_practice",
+                "data_operation": "store_or_retain",
+                "operation_evidence": "These data are stored",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000050",
+                "evidence": "These data are stored in a private folder in the device."
+              },
+              {
+                "id": "s000051",
+                "label": "none",
+                "basis": "invalid_or_nonpolicy_text",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000051",
+                "evidence": ""
+              },
+              {
+                "id": "s000052",
+                "label": "none",
+                "basis": "generic_assurance",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000052",
+                "evidence": ""
+              },
+              {
+                "id": "s000053",
+                "label": "processing_and_minimization",
+                "basis": "conditional_deletion_or_anonymization",
+                "practice_scope": "operator_or_partner_practice",
+                "data_operation": "delete_or_erase",
+                "operation_evidence": "These collected data are permanently deleted",
+                "limit_dimension": "occurrence_condition",
+                "limiting_evidence": "when the app is uninstalled or when the user clears app data from device�s settings",
+                "evidence_source_id": "s000053",
+                "evidence": "These collected data are permanently deleted when the app is uninstalled or when the user clears app data from device�s settings."
+              },
+              {
+                "id": "s000054",
+                "label": "none",
+                "basis": "policy_meta_or_heading",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000054",
+                "evidence": ""
+              },
+              {
+                "id": "s000055",
+                "label": "processing_and_minimization",
+                "basis": "restricted_disclosure_or_transfer",
+                "practice_scope": "operator_or_partner_practice",
+                "data_operation": "share_sell_or_transfer",
+                "operation_evidence": "does not share these data",
+                "limit_dimension": "recipient_or_transfer_scope",
+                "limiting_evidence": "with any other apps, services, person or organization",
+                "evidence_source_id": "s000055",
+                "evidence": "Musicolet does not share these data with any other apps, services, person or organization."
+              },
+              {
+                "id": "s000056",
+                "label": "none",
+                "basis": "policy_meta_or_heading",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000056",
+                "evidence": ""
+              },
+              {
+                "id": "s000057",
+                "label": "processing_and_minimization",
+                "basis": "exclusive_purpose_or_condition",
+                "practice_scope": "operator_or_partner_practice",
+                "data_operation": "collect_or_receive",
+                "operation_evidence": "App collects logs data",
+                "limit_dimension": "occurrence_condition",
+                "limiting_evidence": "when app runs into an error (crash), or when user explicitly ask for it",
+                "evidence_source_id": "s000057",
+                "evidence": "App collects logs data by using Android�s �Log-Cat� system, when app runs into an error (crash), or when user explicitly ask for it."
+              },
+              {
+                "id": "s000058",
+                "label": "none",
+                "basis": "definition_or_feature_only",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000058",
+                "evidence": ""
+              },
+              {
+                "id": "s000059",
+                "label": "processing_and_minimization",
+                "basis": "inherited_list_or_table_operation",
+                "practice_scope": "operator_or_partner_practice",
+                "data_operation": "store_or_retain",
+                "operation_evidence": "These data contain logs and information",
+                "limit_dimension": "data_scope",
+                "limiting_evidence": "from 1) Musicolet app and 2) the process (Virtual machine) running the app only",
+                "evidence_source_id": "s000059",
+                "evidence": "These data contain logs and information from 1) Musicolet app and 2) the process (Virtual machine) running the app only."
+              },
+              {
+                "id": "s000060",
+                "label": "processing_and_minimization",
+                "basis": "negative_operation",
+                "practice_scope": "operator_or_partner_practice",
+                "data_operation": "store_or_retain",
+                "operation_evidence": "do not contain logs",
+                "limit_dimension": "data_scope",
+                "limiting_evidence": "These data do not contain logs from other apps",
+                "evidence_source_id": "s000060",
+                "evidence": "These data do not contain logs from other apps."
+              },
+              {
+                "id": "s000061",
+                "label": "processing_and_minimization",
+                "basis": "negative_operation",
+                "practice_scope": "operator_or_partner_practice",
+                "data_operation": "store_or_retain",
+                "operation_evidence": "do not contain any Personal and Sensitive Information",
+                "limit_dimension": "data_scope",
+                "limiting_evidence": "These data do not contain any Personal and Sensitive Information",
+                "evidence_source_id": "s000061",
+                "evidence": "These data do not contain any Personal and Sensitive Information."
+              },
+              {
+                "id": "s000062",
+                "label": "none",
+                "basis": "policy_meta_or_heading",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000062",
+                "evidence": ""
+              },
+              {
+                "id": "s000063",
+                "label": "processing",
+                "basis": "explicit_operation",
+                "practice_scope": "operator_or_partner_practice",
+                "data_operation": "use_or_analyze",
+                "operation_evidence": "This data is used to debug and fix the problems, crashes and bugs found in the app",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000063",
+                "evidence": "This data is used to debug and fix the problems, crashes and bugs found in the app."
+              },
+              {
+                "id": "s000064",
+                "label": "none",
+                "basis": "policy_meta_or_heading",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000064",
+                "evidence": ""
+              },
+              {
+                "id": "s000065",
+                "label": "processing",
+                "basis": "explicit_operation",
+                "practice_scope": "operator_or_partner_practice",
+                "data_operation": "store_or_retain",
+                "operation_evidence": "These data are stored",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000065",
+                "evidence": "These data are stored in plain text files in the internal storage of the device."
+              },
+              {
+                "id": "s000066",
+                "label": "none",
+                "basis": "policy_meta_or_heading",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000066",
+                "evidence": ""
+              },
+              {
+                "id": "s000067",
+                "label": "processing_and_minimization",
+                "basis": "negative_operation",
+                "practice_scope": "operator_or_partner_practice",
+                "data_operation": "share_sell_or_transfer",
+                "operation_evidence": "does not (and cannot) transmit/send these data to developers by its own",
+                "limit_dimension": "recipient_or_transfer_scope",
+                "limiting_evidence": "to developers by its own",
+                "evidence_source_id": "s000067",
+                "evidence": "This app does not (and cannot) transmit/send these data to developers by its own ."
+              },
+              {
+                "id": "s000068",
+                "label": "none",
+                "basis": "right_or_request_only",
+                "practice_scope": "user_conduct_rule",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000068",
+                "evidence": ""
+              },
+              {
+                "id": "s000069",
+                "label": "none",
+                "basis": "policy_meta_or_heading",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000069",
+                "evidence": ""
+              },
+              {
+                "id": "s000070",
+                "label": "processing",
+                "basis": "explicit_operation",
+                "practice_scope": "operator_or_partner_practice",
+                "data_operation": "store_or_retain",
+                "operation_evidence": "provides users an ability to back up their Playlists, Favorites, Playback history",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000070",
+                "evidence": "A feature of Musicolet provides users an ability to back up their Playlists, Favorites, Playback history (recently played, play-counts) and Settings in the form of a ZIP file (referred as �Backup file� or �Backup�)."
+              },
+              {
+                "id": "s000071",
+                "label": "none",
+                "basis": "definition_or_feature_only",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000071",
+                "evidence": ""
+              },
+              {
+                "id": "s000072",
+                "label": "none",
+                "basis": "definition_or_feature_only",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000072",
+                "evidence": ""
+              },
+              {
+                "id": "s000073",
+                "label": "processing_and_minimization",
+                "basis": "optout_stops_processing",
+                "practice_scope": "operator_or_partner_practice",
+                "data_operation": "store_or_retain",
+                "operation_evidence": "offers an option to create automatic backups",
+                "limit_dimension": "occurrence_condition",
+                "limiting_evidence": "can be disabled from App > Settings > Backup and restore > Automatic backups",
+                "evidence_source_id": "s000073",
+                "evidence": "Musicolet also offers an option to create automatic backups (this option is enabled by default and can be disabled from App > Settings > Backup and restore > Automatic backups)."
+              },
+              {
+                "id": "s000074",
+                "label": "processing_and_minimization",
+                "basis": "negative_operation",
+                "practice_scope": "operator_or_partner_practice",
+                "data_operation": "store_or_retain",
+                "operation_evidence": "These backup files",
+                "limit_dimension": "data_scope",
+                "limiting_evidence": "do not contain any Personal and Sensitive Information",
+                "evidence_source_id": "s000074",
+                "evidence": "These backup files do not contain any Personal and Sensitive Information."
+              },
+              {
+                "id": "s000075",
+                "label": "none",
+                "basis": "policy_meta_or_heading",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000075",
+                "evidence": ""
+              },
+              {
+                "id": "s000076",
+                "label": "processing",
+                "basis": "explicit_operation",
+                "practice_scope": "operator_or_partner_practice",
+                "data_operation": "use_or_analyze",
+                "operation_evidence": "can be used to restore Playlists, Favorites, Playback history and Settings",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000076",
+                "evidence": "These backup files can be used to restore Playlists, Favorites, Playback history and Settings on same/different device."
+              },
+              {
+                "id": "s000077",
+                "label": "none",
+                "basis": "policy_meta_or_heading",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000077",
+                "evidence": ""
+              },
+              {
+                "id": "s000078",
+                "label": "processing",
+                "basis": "explicit_operation",
+                "practice_scope": "operator_or_partner_practice",
+                "data_operation": "store_or_retain",
+                "operation_evidence": "Manual backup files are stored",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000078",
+                "evidence": "Manual backup files are stored in the internal storage of the device by default."
+              },
+              {
+                "id": "s000079",
+                "label": "none",
+                "basis": "invalid_or_nonpolicy_text",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000079",
+                "evidence": ""
+              },
+              {
+                "id": "s000080",
+                "label": "none",
+                "basis": "definition_or_feature_only",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000080",
+                "evidence": ""
+              },
+              {
+                "id": "s000081",
+                "label": "processing",
+                "basis": "explicit_operation",
+                "practice_scope": "operator_or_partner_practice",
+                "data_operation": "store_or_retain",
+                "operation_evidence": "Automatic backup files are stored",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000081",
+                "evidence": "Automatic backup files are stored in the internal storage of the device by default."
+              },
+              {
+                "id": "s000082",
+                "label": "none",
+                "basis": "invalid_or_nonpolicy_text",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000082",
+                "evidence": ""
+              },
+              {
+                "id": "s000083",
+                "label": "none",
+                "basis": "definition_or_feature_only",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000083",
+                "evidence": ""
+              },
+              {
+                "id": "s000084",
+                "label": "none",
+                "basis": "policy_meta_or_heading",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000084",
+                "evidence": ""
+              },
+              {
+                "id": "s000085",
+                "label": "processing_and_minimization",
+                "basis": "negative_operation",
+                "practice_scope": "operator_or_partner_practice",
+                "data_operation": "share_sell_or_transfer",
+                "operation_evidence": "does not (and cannot) send these backup files by its own",
+                "limit_dimension": "recipient_or_transfer_scope",
+                "limiting_evidence": "by its own",
+                "evidence_source_id": "s000085",
+                "evidence": "This app does not (and cannot) send these backup files by its own ."
+              },
+              {
+                "id": "s000086",
+                "label": "none",
+                "basis": "right_or_request_only",
+                "practice_scope": "user_conduct_rule",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000086",
+                "evidence": ""
+              }
+            ]
+          },
+          "accepted_ids": [
+            "s000042",
+            "s000043",
+            "s000044",
+            "s000045",
+            "s000046",
+            "s000047",
+            "s000048",
+            "s000049",
+            "s000050",
+            "s000051",
+            "s000052",
+            "s000053",
+            "s000054",
+            "s000055",
+            "s000056",
+            "s000057",
+            "s000058",
+            "s000059",
+            "s000060",
+            "s000061",
+            "s000062",
+            "s000063",
+            "s000064",
+            "s000065",
+            "s000066",
+            "s000067",
+            "s000068",
+            "s000069",
+            "s000070",
+            "s000071",
+            "s000072",
+            "s000073",
+            "s000074",
+            "s000075",
+            "s000076",
+            "s000077",
+            "s000078",
+            "s000079",
+            "s000080",
+            "s000081",
+            "s000082",
+            "s000083",
+            "s000084",
+            "s000085",
+            "s000086"
+          ],
+          "unresolved_ids": [],
+          "validation_errors": [],
+          "usage": {
+            "prompt_tokens": 7389,
+            "completion_tokens": 8724,
+            "total_tokens": 16113
+          }
+        }
+      ]
+    },
+    {
+      "chunk_id": 3,
+      "attempts": [
+        {
+          "attempt": 1,
+          "status": "success",
+          "input": {
+            "policy_id": "policy_01958",
+            "chunk_id": 3,
+            "document_outline": [
+              {
+                "id": "s000001",
+                "text": "Privacy policy"
+              },
+              {
+                "id": "s000002",
+                "text": "Summary"
+              },
+              {
+                "id": "s000005",
+                "text": "Terms"
+              },
+              {
+                "id": "s000015",
+                "text": "General"
+              },
+              {
+                "id": "s000019",
+                "text": "Personal and Sensitive Information"
+              },
+              {
+                "id": "s000021",
+                "text": "Data which are collected by this app"
+              },
+              {
+                "id": "s000022",
+                "text": "o This app collects the following data:"
+              },
+              {
+                "id": "s000035",
+                "text": "o How these data are used?"
+              },
+              {
+                "id": "s000037",
+                "text": "o Where these data are stored?"
+              },
+              {
+                "id": "s000042",
+                "text": "o Sharing and disclosing of these data:"
+              },
+              {
+                "id": "s000044",
+                "text": "Data generated by this app"
+              },
+              {
+                "id": "s000045",
+                "text": "o Audio library and playback related data:"
+              },
+              {
+                "id": "s000056",
+                "text": "o Logs data and crash details for debugging:"
+              },
+              {
+                "id": "s000069",
+                "text": "o Manual Backups and Automatic backups:"
+              },
+              {
+                "id": "s000087",
+                "text": "Interaction with other apps and services"
+              },
+              {
+                "id": "s000089",
+                "text": "o Cast Plug-in for Musicolet:"
+              },
+              {
+                "id": "s000096",
+                "text": "o Google Play Services :"
+              },
+              {
+                "id": "s000101",
+                "text": "Changes to This Privacy Policy"
+              },
+              {
+                "id": "s000106",
+                "text": "Contact Us"
+              }
+            ],
+            "anchors": [
+              {
+                "id": "s000069",
+                "text": "o Manual Backups and Automatic backups:"
+              },
+              {
+                "id": "s000084",
+                "text": "� Sharing and disclosing of these data:"
+              },
+              {
+                "id": "s000087",
+                "text": "Interaction with other apps and services"
+              },
+              {
+                "id": "s000089",
+                "text": "o Cast Plug-in for Musicolet:"
+              },
+              {
+                "id": "s000088",
+                "text": "In order to provide some specific functionalities (mentioned below), Musicolet interacts with the following apps and services if they are installed on the device:"
+              },
+              {
+                "id": "s000096",
+                "text": "o Google Play Services :"
+              },
+              {
+                "id": "s000101",
+                "text": "Changes to This Privacy Policy"
+              },
+              {
+                "id": "s000106",
+                "text": "Contact Us"
+              }
+            ],
+            "sentences": [
+              {
+                "id": "s000083",
+                "text": "Users have option to change it to any folder they want.",
+                "target": false,
+                "paragraph_id": "p000065",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "6",
+                "section_heading_id": "s000069",
+                "section_heading": "o Manual Backups and Automatic backups:",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000084",
+                "text": "� Sharing and disclosing of these data:",
+                "target": false,
+                "paragraph_id": "p000066",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000069",
+                "section_heading": "o Manual Backups and Automatic backups:",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000085",
+                "text": "This app does not (and cannot) send these backup files by its own .",
+                "target": false,
+                "paragraph_id": "p000067",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000069",
+                "section_heading": "o Manual Backups and Automatic backups:",
+                "list_anchor_id": "s000084",
+                "list_anchor": "� Sharing and disclosing of these data:",
+                "composed_with_anchor": "� Sharing and disclosing of these data: This app does not (and cannot) send these backup files by its own ."
+              },
+              {
+                "id": "s000086",
+                "text": "If users want, they can send/share these backup files manually by using 3 rd party apps.",
+                "target": false,
+                "paragraph_id": "p000067",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "2",
+                "section_heading_id": "s000069",
+                "section_heading": "o Manual Backups and Automatic backups:",
+                "list_anchor_id": "s000084",
+                "list_anchor": "� Sharing and disclosing of these data:",
+                "composed_with_anchor": "� Sharing and disclosing of these data: If users want, they can send/share these backup files manually by using 3 rd party apps."
+              },
+              {
+                "id": "s000087",
+                "text": "Interaction with other apps and services",
+                "target": true,
+                "paragraph_id": "p000068",
+                "paragraph_role": "heading",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000087",
+                "section_heading": "Interaction with other apps and services",
+                "list_anchor_id": "s000084",
+                "list_anchor": "� Sharing and disclosing of these data:",
+                "composed_with_anchor": "� Sharing and disclosing of these data: Interaction with other apps and services"
+              },
+              {
+                "id": "s000088",
+                "text": "In order to provide some specific functionalities (mentioned below), Musicolet interacts with the following apps and services if they are installed on the device:",
+                "target": true,
+                "paragraph_id": "p000069",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000087",
+                "section_heading": "Interaction with other apps and services",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000089",
+                "text": "o Cast Plug-in for Musicolet:",
+                "target": true,
+                "paragraph_id": "p000070",
+                "paragraph_role": "heading",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000089",
+                "section_heading": "o Cast Plug-in for Musicolet:",
+                "list_anchor_id": "s000088",
+                "list_anchor": "In order to provide some specific functionalities (mentioned below), Musicolet interacts with the following apps and services if they are installed on the device:",
+                "composed_with_anchor": "In order to provide some specific functionalities (mentioned below), Musicolet interacts with the following apps and services if they are installed on the device: o Cast Plug-in for Musicolet:"
+              },
+              {
+                "id": "s000090",
+                "text": "� �Cast Plug-in for Musicolet� (referred as �Cast Plug-in�) is an app developed by Krosbits, which enabled Chromecast functionality in Musicolet.",
+                "target": true,
+                "paragraph_id": "p000071",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000089",
+                "section_heading": "o Cast Plug-in for Musicolet:",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000091",
+                "text": "� Musicolet can only interacts with Cast Plug-in when user has installed it on the device.",
+                "target": true,
+                "paragraph_id": "p000072",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000089",
+                "section_heading": "o Cast Plug-in for Musicolet:",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000092",
+                "text": "� Musicolet interacts with Cast Plug-in to provide these functionalities: Chromecast.",
+                "target": true,
+                "paragraph_id": "p000073",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000089",
+                "section_heading": "o Cast Plug-in for Musicolet:",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000093",
+                "text": "� Musicolet does not send any Personal and Sensitive Information to this Cast Plug-in.",
+                "target": true,
+                "paragraph_id": "p000074",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000089",
+                "section_heading": "o Cast Plug-in for Musicolet:",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000094",
+                "text": "� Musicolet does not receive any Personal and Sensitive Information from this Cast Plug-in.",
+                "target": true,
+                "paragraph_id": "p000075",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000089",
+                "section_heading": "o Cast Plug-in for Musicolet:",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000095",
+                "text": "� Read the privacy policy of Cast Plug-in .",
+                "target": true,
+                "paragraph_id": "p000076",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000089",
+                "section_heading": "o Cast Plug-in for Musicolet:",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000096",
+                "text": "o Google Play Services :",
+                "target": true,
+                "paragraph_id": "p000077",
+                "paragraph_role": "heading",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000096",
+                "section_heading": "o Google Play Services :",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000097",
+                "text": "o �Google Play Services� is a system app pre-installed in those android devices which comes with other Google�s apps pre-installed (apps like Play Store).",
+                "target": true,
+                "paragraph_id": "p000078",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000096",
+                "section_heading": "o Google Play Services :",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000098",
+                "text": "o Musicolet can interact with Google Play Services if it is installed on the device.",
+                "target": true,
+                "paragraph_id": "p000079",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000096",
+                "section_heading": "o Google Play Services :",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000099",
+                "text": "o Musicolet interacts with Google Play Services to provide these functionalities: In-app purchases and Chromecast.",
+                "target": true,
+                "paragraph_id": "p000080",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000096",
+                "section_heading": "o Google Play Services :",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000100",
+                "text": "o Read the privacy policy of Google Play Services .",
+                "target": true,
+                "paragraph_id": "p000081",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000096",
+                "section_heading": "o Google Play Services :",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000101",
+                "text": "Changes to This Privacy Policy",
+                "target": true,
+                "paragraph_id": "p000082",
+                "paragraph_role": "heading",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000101",
+                "section_heading": "Changes to This Privacy Policy",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000102",
+                "text": "We may update our Privacy Policy from time to time.",
+                "target": true,
+                "paragraph_id": "p000083",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000101",
+                "section_heading": "Changes to This Privacy Policy",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000103",
+                "text": "Thus, you are advised to review this page periodically for any changes.",
+                "target": true,
+                "paragraph_id": "p000083",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "2",
+                "section_heading_id": "s000101",
+                "section_heading": "Changes to This Privacy Policy",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000104",
+                "text": "We will notify you of any changes by posting the new Privacy Policy on this page.",
+                "target": true,
+                "paragraph_id": "p000083",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "3",
+                "section_heading_id": "s000101",
+                "section_heading": "Changes to This Privacy Policy",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000105",
+                "text": "This policy is effective as of 2021-08-10.",
+                "target": true,
+                "paragraph_id": "p000083",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "4",
+                "section_heading_id": "s000101",
+                "section_heading": "Changes to This Privacy Policy",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000106",
+                "text": "Contact Us",
+                "target": true,
+                "paragraph_id": "p000084",
+                "paragraph_role": "heading",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000106",
+                "section_heading": "Contact Us",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000107",
+                "text": "If you have any questions or suggestions about our Privacy Policy, do not hesitate to contact us at musicolet(at)krosbits.in.",
+                "target": true,
+                "paragraph_id": "p000085",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000106",
+                "section_heading": "Contact Us",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              }
+            ],
+            "target_ids": [
+              "s000087",
+              "s000088",
+              "s000089",
+              "s000090",
+              "s000091",
+              "s000092",
+              "s000093",
+              "s000094",
+              "s000095",
+              "s000096",
+              "s000097",
+              "s000098",
+              "s000099",
+              "s000100",
+              "s000101",
+              "s000102",
+              "s000103",
+              "s000104",
+              "s000105",
+              "s000106",
+              "s000107"
+            ]
+          },
+          "response": {
+            "decisions": [
+              {
+                "id": "s000087",
+                "label": "none",
+                "basis": "policy_meta_or_heading",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "",
+                "evidence": ""
+              },
+              {
+                "id": "s000088",
+                "label": "none",
+                "basis": "definition_or_feature_only",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "",
+                "evidence": ""
+              },
+              {
+                "id": "s000089",
+                "label": "none",
+                "basis": "policy_meta_or_heading",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "",
+                "evidence": ""
+              },
+              {
+                "id": "s000090",
+                "label": "none",
+                "basis": "definition_or_feature_only",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "",
+                "evidence": ""
+              },
+              {
+                "id": "s000091",
+                "label": "none",
+                "basis": "exclusive_purpose_or_condition",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "",
+                "evidence": ""
+              },
+              {
+                "id": "s000092",
+                "label": "none",
+                "basis": "definition_or_feature_only",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "",
+                "evidence": ""
+              },
+              {
+                "id": "s000093",
+                "label": "processing_and_minimization",
+                "basis": "restricted_disclosure_or_transfer",
+                "practice_scope": "operator_or_partner_practice",
+                "data_operation": "share_sell_or_transfer",
+                "operation_evidence": "does not send any Personal and Sensitive Information",
+                "limit_dimension": "recipient_or_transfer_scope",
+                "limiting_evidence": "to this Cast Plug-in",
+                "evidence_source_id": "s000093",
+                "evidence": "does not send any Personal and Sensitive Information to this Cast Plug-in"
+              },
+              {
+                "id": "s000094",
+                "label": "processing_and_minimization",
+                "basis": "negative_operation",
+                "practice_scope": "operator_or_partner_practice",
+                "data_operation": "collect_or_receive",
+                "operation_evidence": "does not receive any Personal and Sensitive Information",
+                "limit_dimension": "recipient_or_transfer_scope",
+                "limiting_evidence": "from this Cast Plug-in",
+                "evidence_source_id": "s000094",
+                "evidence": "does not receive any Personal and Sensitive Information from this Cast Plug-in"
+              },
+              {
+                "id": "s000095",
+                "label": "none",
+                "basis": "right_or_request_only",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "",
+                "evidence": ""
+              },
+              {
+                "id": "s000096",
+                "label": "none",
+                "basis": "policy_meta_or_heading",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "",
+                "evidence": ""
+              },
+              {
+                "id": "s000097",
+                "label": "none",
+                "basis": "definition_or_feature_only",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "",
+                "evidence": ""
+              },
+              {
+                "id": "s000098",
+                "label": "none",
+                "basis": "exclusive_purpose_or_condition",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "",
+                "evidence": ""
+              },
+              {
+                "id": "s000099",
+                "label": "none",
+                "basis": "definition_or_feature_only",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "",
+                "evidence": ""
+              },
+              {
+                "id": "s000100",
+                "label": "none",
+                "basis": "right_or_request_only",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "",
+                "evidence": ""
+              },
+              {
+                "id": "s000101",
+                "label": "none",
+                "basis": "policy_meta_or_heading",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "",
+                "evidence": ""
+              },
+              {
+                "id": "s000102",
+                "label": "none",
+                "basis": "generic_assurance",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "",
+                "evidence": ""
+              },
+              {
+                "id": "s000103",
+                "label": "none",
+                "basis": "right_or_request_only",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "",
+                "evidence": ""
+              },
+              {
+                "id": "s000104",
+                "label": "none",
+                "basis": "generic_assurance",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "",
+                "evidence": ""
+              },
+              {
+                "id": "s000105",
+                "label": "none",
+                "basis": "policy_meta_or_heading",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "",
+                "evidence": ""
+              },
+              {
+                "id": "s000106",
+                "label": "none",
+                "basis": "policy_meta_or_heading",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "",
+                "evidence": ""
+              },
+              {
+                "id": "s000107",
+                "label": "none",
+                "basis": "right_or_request_only",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "",
+                "evidence": ""
+              }
+            ]
+          },
+          "accepted_ids": [
+            "s000087",
+            "s000088",
+            "s000089",
+            "s000090",
+            "s000091",
+            "s000092",
+            "s000093",
+            "s000094",
+            "s000095",
+            "s000096",
+            "s000097",
+            "s000098",
+            "s000099",
+            "s000100",
+            "s000101",
+            "s000102",
+            "s000103",
+            "s000104",
+            "s000105",
+            "s000106",
+            "s000107"
+          ],
+          "unresolved_ids": [],
+          "validation_errors": [],
+          "usage": {
+            "prompt_tokens": 4478,
+            "completion_tokens": 2297,
+            "total_tokens": 6775
+          }
+        }
+      ]
+    }
+  ]
+}

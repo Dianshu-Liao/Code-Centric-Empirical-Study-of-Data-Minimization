@@ -1,0 +1,486 @@
+```java
+=== FILE: AndroidManifest.xml ===
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    package="com.example.draftmessenger">
+
+    <application
+        android:allowBackup="true"
+        android:icon="@mipmap/ic_launcher"
+        android:label="@string/app_name"
+        android:roundIcon="@mipmap/ic_launcher_round"
+        android:supportsRtl="true"
+        android:theme="@style/Theme.AppCompat.Light.DarkActionBar">
+        <activity
+            android:name=".MainActivity"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+        <activity
+            android:name=".DraftListActivity"
+            android:label="Saved Drafts"
+            android:parentActivityName=".MainActivity" />
+    </application>
+
+</manifest>
+
+=== FILE: MainActivity.java ===
+package com.example.draftmessenger;
+
+import android.content.Intent;
+import android.os.Bundle;
+import android.view.View;
+import android.widget.Button;
+import android.widget.EditText;
+import android.widget.Toast;
+import androidx.appcompat.app.AppCompatActivity;
+
+public class MainActivity extends AppCompatActivity {
+
+    private EditText editTextRecipient;
+    private EditText editTextMessage;
+    private Button buttonSaveDraft;
+    private Button buttonSend;
+    private Button buttonViewDrafts;
+    private DraftManager draftManager;
+
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        setContentView(R.layout.activity_main);
+
+        draftManager = new DraftManager(this);
+
+        editTextRecipient = findViewById(R.id.editTextRecipient);
+        editTextMessage = findViewById(R.id.editTextMessage);
+        buttonSaveDraft = findViewById(R.id.buttonSaveDraft);
+        buttonSend = findViewById(R.id.buttonSend);
+        buttonViewDrafts = findViewById(R.id.buttonViewDrafts);
+
+        buttonSaveDraft.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                saveDraft();
+            }
+        });
+
+        buttonSend.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                sendMessage();
+            }
+        });
+
+        buttonViewDrafts.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                viewDrafts();
+            }
+        });
+    }
+
+    private void saveDraft() {
+        String recipient = editTextRecipient.getText().toString().trim();
+        String message = editTextMessage.getText().toString().trim();
+
+        if (recipient.isEmpty() || message.isEmpty()) {
+            Toast.makeText(this, "Please enter both recipient and message", Toast.LENGTH_SHORT).show();
+            return;
+        }
+
+        Draft draft = new Draft(recipient, message, System.currentTimeMillis());
+        draftManager.saveDraft(draft);
+
+        Toast.makeText(this, "Draft saved successfully", Toast.LENGTH_SHORT).show();
+        clearFields();
+    }
+
+    private void sendMessage() {
+        String recipient = editTextRecipient.getText().toString().trim();
+        String message = editTextMessage.getText().toString().trim();
+
+        if (recipient.isEmpty() || message.isEmpty()) {
+            Toast.makeText(this, "Please enter both recipient and message", Toast.LENGTH_SHORT).show();
+            return;
+        }
+
+        Toast.makeText(this, "Message sent to " + recipient, Toast.LENGTH_SHORT).show();
+        clearFields();
+    }
+
+    private void viewDrafts() {
+        Intent intent = new Intent(MainActivity.this, DraftListActivity.class);
+        startActivity(intent);
+    }
+
+    private void clearFields() {
+        editTextRecipient.setText("");
+        editTextMessage.setText("");
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        clearFields();
+    }
+}
+
+=== FILE: DraftListActivity.java ===
+package com.example.draftmessenger;
+
+import android.os.Bundle;
+import android.view.View;
+import android.widget.AdapterView;
+import android.widget.ListView;
+import android.widget.Toast;
+import androidx.appcompat.app.AlertDialog;
+import androidx.appcompat.app.AppCompatActivity;
+import java.util.List;
+
+public class DraftListActivity extends AppCompatActivity {
+
+    private ListView listViewDrafts;
+    private DraftAdapter draftAdapter;
+    private DraftManager draftManager;
+    private List<Draft> drafts;
+
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        setContentView(R.layout.activity_draft_list);
+
+        listViewDrafts = findViewById(R.id.listViewDrafts);
+        draftManager = new DraftManager(this);
+
+        loadDrafts();
+
+        listViewDrafts.setOnItemClickListener(new AdapterView.OnItemClickListener() {
+            @Override
+            public void onItemClick(AdapterView<?> parent, View view, int position, long id) {
+                showDraftOptions(position);
+            }
+        });
+    }
+
+    private void loadDrafts() {
+        drafts = draftManager.getAllDrafts();
+        draftAdapter = new DraftAdapter(this, drafts);
+        listViewDrafts.setAdapter(draftAdapter);
+
+        if (drafts.isEmpty()) {
+            Toast.makeText(this, "No drafts saved", Toast.LENGTH_SHORT).show();
+        }
+    }
+
+    private void showDraftOptions(final int position) {
+        final Draft draft = drafts.get(position);
+
+        AlertDialog.Builder builder = new AlertDialog.Builder(this);
+        builder.setTitle("Draft Options");
+        builder.setMessage("To: " + draft.getRecipient() + "\n\n" + draft.getMessage());
+        builder.setPositiveButton("Delete", (dialog, which) -> {
+            draftManager.deleteDraft(draft.getId());
+            Toast.makeText(DraftListActivity.this, "Draft deleted", Toast.LENGTH_SHORT).show();
+            loadDrafts();
+        });
+        builder.setNegativeButton("Cancel", null);
+        builder.show();
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        loadDrafts();
+    }
+}
+
+=== FILE: Draft.java ===
+package com.example.draftmessenger;
+
+public class Draft {
+    private long id;
+    private String recipient;
+    private String message;
+    private long timestamp;
+
+    public Draft(String recipient, String message, long timestamp) {
+        this.recipient = recipient;
+        this.message = message;
+        this.timestamp = timestamp;
+    }
+
+    public Draft(long id, String recipient, String message, long timestamp) {
+        this.id = id;
+        this.recipient = recipient;
+        this.message = message;
+        this.timestamp = timestamp;
+    }
+
+    public long getId() {
+        return id;
+    }
+
+    public void setId(long id) {
+        this.id = id;
+    }
+
+    public String getRecipient() {
+        return recipient;
+    }
+
+    public void setRecipient(String recipient) {
+        this.recipient = recipient;
+    }
+
+    public String getMessage() {
+        return message;
+    }
+
+    public void setMessage(String message) {
+        this.message = message;
+    }
+
+    public long getTimestamp() {
+        return timestamp;
+    }
+
+    public void setTimestamp(long timestamp) {
+        this.timestamp = timestamp;
+    }
+}
+
+=== FILE: DraftManager.java ===
+package com.example.draftmessenger;
+
+import android.content.Context;
+import java.util.ArrayList;
+import java.util.List;
+
+public class DraftManager {
+    private DraftDatabaseHelper dbHelper;
+
+    public DraftManager(Context context) {
+        dbHelper = new DraftDatabaseHelper(context);
+    }
+
+    public long saveDraft(Draft draft) {
+        return dbHelper.insertDraft(draft);
+    }
+
+    public List<Draft> getAllDrafts() {
+        return dbHelper.getAllDrafts();
+    }
+
+    public void deleteDraft(long id) {
+        dbHelper.deleteDraft(id);
+    }
+
+    public void updateDraft(Draft draft) {
+        dbHelper.updateDraft(draft);
+    }
+}
+
+=== FILE: DraftDatabaseHelper.java ===
+package com.example.draftmessenger;
+
+import android.content.ContentValues;
+import android.content.Context;
+import android.database.Cursor;
+import android.database.sqlite.SQLiteDatabase;
+import android.database.sqlite.SQLiteOpenHelper;
+import java.util.ArrayList;
+import java.util.List;
+
+public class DraftDatabaseHelper extends SQLiteOpenHelper {
+
+    private static final String DATABASE_NAME = "drafts.db";
+    private static final int DATABASE_VERSION = 1;
+
+    private static final String TABLE_DRAFTS = "drafts";
+    private static final String COLUMN_ID = "id";
+    private static final String COLUMN_RECIPIENT = "recipient";
+    private static final String COLUMN_MESSAGE = "message";
+    private static final String COLUMN_TIMESTAMP = "timestamp";
+
+    private static final String CREATE_TABLE_DRAFTS = "CREATE TABLE " + TABLE_DRAFTS + " (" +
+            COLUMN_ID + " INTEGER PRIMARY KEY AUTOINCREMENT, " +
+            COLUMN_RECIPIENT + " TEXT NOT NULL, " +
+            COLUMN_MESSAGE + " TEXT NOT NULL, " +
+            COLUMN_TIMESTAMP + " INTEGER NOT NULL)";
+
+    public DraftDatabaseHelper(Context context) {
+        super(context, DATABASE_NAME, null, DATABASE_VERSION);
+    }
+
+    @Override
+    public void onCreate(SQLiteDatabase db) {
+        db.execSQL(CREATE_TABLE_DRAFTS);
+    }
+
+    @Override
+    public void onUpgrade(SQLiteDatabase db, int oldVersion, int newVersion) {
+        db.execSQL("DROP TABLE IF EXISTS " + TABLE_DRAFTS);
+        onCreate(db);
+    }
+
+    public long insertDraft(Draft draft) {
+        SQLiteDatabase db = this.getWritableDatabase();
+        ContentValues values = new ContentValues();
+        values.put(COLUMN_RECIPIENT, draft.getRecipient());
+        values.put(COLUMN_MESSAGE, draft.getMessage());
+        values.put(COLUMN_TIMESTAMP, draft.getTimestamp());
+
+        long id = db.insert(TABLE_DRAFTS, null, values);
+        db.close();
+        return id;
+    }
+
+    public List<Draft> getAllDrafts() {
+        List<Draft> drafts = new ArrayList<>();
+        SQLiteDatabase db = this.getReadableDatabase();
+
+        Cursor cursor = db.query(TABLE_DRAFTS, null, null, null, null, null, COLUMN_TIMESTAMP + " DESC");
+
+        if (cursor.moveToFirst()) {
+            do {
+                long id = cursor.getLong(cursor.getColumnIndexOrThrow(COLUMN_ID));
+                String recipient = cursor.getString(cursor.getColumnIndexOrThrow(COLUMN_RECIPIENT));
+                String message = cursor.getString(cursor.getColumnIndexOrThrow(COLUMN_MESSAGE));
+                long timestamp = cursor.getLong(cursor.getColumnIndexOrThrow(COLUMN_TIMESTAMP));
+
+                Draft draft = new Draft(id, recipient, message, timestamp);
+                drafts.add(draft);
+            } while (cursor.moveToNext());
+        }
+
+        cursor.close();
+        db.close();
+        return drafts;
+    }
+
+    public void deleteDraft(long id) {
+        SQLiteDatabase db = this.getWritableDatabase();
+        db.delete(TABLE_DRAFTS, COLUMN_ID + " = ?", new String[]{String.valueOf(id)});
+        db.close();
+    }
+
+    public void updateDraft(Draft draft) {
+        SQLiteDatabase db = this.getWritableDatabase();
+        ContentValues values = new ContentValues();
+        values.put(COLUMN_RECIPIENT, draft.getRecipient());
+        values.put(COLUMN_MESSAGE, draft.getMessage());
+        values.put(COLUMN_TIMESTAMP, draft.getTimestamp());
+
+        db.update(TABLE_DRAFTS, values, COLUMN_ID + " = ?", new String[]{String.valueOf(draft.getId())});
+        db.close();
+    }
+}
+
+=== FILE: DraftAdapter.java ===
+package com.example.draftmessenger;
+
+import android.content.Context;
+import android.view.LayoutInflater;
+import android.view.View;
+import android.view.ViewGroup;
+import android.widget.BaseAdapter;
+import android.widget.TextView;
+import java.text.SimpleDateFormat;
+import java.util.Date;
+import java.util.List;
+import java.util.Locale;
+
+public class DraftAdapter extends BaseAdapter {
+
+    private Context context;
+    private List<Draft> drafts;
+    private LayoutInflater inflater;
+
+    public DraftAdapter(Context context, List<Draft> drafts) {
+        this.context = context;
+        this.drafts = drafts;
+        this.inflater = LayoutInflater.from(context);
+    }
+
+    @Override
+    public int getCount() {
+        return drafts.size();
+    }
+
+    @Override
+    public Object getItem(int position) {
+        return drafts.get(position);
+    }
+
+    @Override
+    public long getItemId(int position) {
+        return drafts.get(position).getId();
+    }
+
+    @Override
+    public View getView(int position, View convertView, ViewGroup parent) {
+        ViewHolder holder;
+
+        if (convertView == null) {
+            convertView = inflater.inflate(R.layout.item_draft, parent, false);
+            holder = new ViewHolder();
+            holder.textViewRecipient = convertView.findViewById(R.id.textViewRecipient);
+            holder.textViewMessage = convertView.findViewById(R.id.textViewMessage);
+            holder.textViewTimestamp = convertView.findViewById(R.id.textViewTimestamp);
+            convertView.setTag(holder);
+        } else {
+            holder = (ViewHolder) convertView.getTag();
+        }
+
+        Draft draft = drafts.get(position);
+        holder.textViewRecipient.setText("To: " + draft.getRecipient());
+        
+        String message = draft.getMessage();
+        if (message.length() > 50) {
+            message = message.substring(0, 50) + "...";
+        }
+        holder.textViewMessage.setText(message);
+
+        SimpleDateFormat sdf = new SimpleDateFormat("MMM dd, yyyy HH:mm", Locale.getDefault());
+        String dateString = sdf.format(new Date(draft.getTimestamp()));
+        holder.textViewTimestamp.setText(dateString);
+
+        return convertView;
+    }
+
+    static class ViewHolder {
+        TextView textViewRecipient;
+        TextView textViewMessage;
+        TextView textViewTimestamp;
+    }
+}
+
+=== FILE: res/layout/activity_main.xml ===
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:padding="16dp">
+
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="Draft Messenger"
+        android:textSize="24sp"
+        android:textStyle="bold"
+        android:gravity="center"
+        android:layout_marginBottom="24dp" />
+
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="Recipient:"
+        android:textSize="16sp"
+        android:layout_marginBottom="8dp" />
+
+    <EditText
+        android:id="@+id/editTextRec

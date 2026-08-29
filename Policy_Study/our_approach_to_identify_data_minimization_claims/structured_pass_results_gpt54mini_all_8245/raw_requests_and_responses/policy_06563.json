@@ -1,0 +1,3136 @@
+{
+  "sample_id": "policy_06563",
+  "model": "gpt-5.4-mini",
+  "system_prompt": "You label sentence-level units from a privacy policy using this exact three-class ontology:\n\n- none = (data_processing=0, dm_claim=0)\n- processing = (data_processing=1, dm_claim=0)\n- processing_and_minimization = (data_processing=1, dm_claim=1)\n\nThe combination (data_processing=0, dm_claim=1) is impossible. Decide data processing first, then data minimization.\n\nDATA PROCESSING\nA unit is processing only when it asserts a concrete operation on data: collect, receive, access, obtain, use, analyze, infer, store, retain, share, disclose, sell, transfer, delete, erase, anonymize, aggregate, encrypt, hash, mask, pseudonymize, modify, or another concrete transformation. A negative practice such as \"we do not collect location\" still describes processing. A short list or table item may inherit an operation from an explicit anchor such as \"We collect the following:\".\n\nUse none for headings, definitions, policy-update history, contact details, descriptions of what the policy explains, product features without a data operation, generic security/privacy assurances, and bare rights or request mechanisms. \"You may request deletion\" is none. \"We delete data after verifying a request\" is processing_and_minimization. \"We provide a copy after verifying a request\" is processing.\n\nDATA MINIMIZATION\nBefore deciding DM, reconstruct the complete proposition. If composed_with_anchor is present, read it as one grammatical statement: the anchor supplies the operation or limitation and the target supplies its list item. Apply an explicit limiting anchor to every governed item, even when the item has no verb. Do not import a limitation across a new heading or into an unrelated sentence.\n\nUse processing_and_minimization only when that complete proposition states a concrete boundary that reduces, avoids, conditions, or terminates processing. Valid boundaries include:\n- only necessary/minimum/limited data;\n- processing only for an exclusive purpose, feature, time, or condition;\n- not collecting, using, selling, sharing, retaining, or transferring data;\n- disclosure or transfer limited to minimum/necessary information or explicitly prohibited outside a narrow scope;\n- local/on-device processing or data not leaving the device;\n- a fixed or necessity-bounded retention period;\n- actual deletion/anonymization after an event or when no longer needed;\n- an opt-out, setting, or uninstall explicitly stated to stop or reduce processing;\n- permission explicitly required before a specified collection or access.\n\nHard negatives for minimization:\n- An ordinary purpose is processing, not minimization: \"We use data to improve services.\"\n- A legal basis is not a scope limit: \"We process data as required by law.\"\n- A bare right/request is none: \"You may request deletion\" or \"You may withdraw consent.\"\n- A right, control, button, setting, or opt-out is not DM unless the text explicitly states which collection, use, sharing, sale, or retention actually stops or decreases when exercised.\n- A deletion request or right is not DM unless the operator commits to delete/anonymize data after the request or another event.\n- Consent, authorization, a named recipient, or an enumerated legal disclosure exception states who may process or why processing is allowed; none is DM by itself. Require an additional explicit reduction in data type, amount, purpose, time, or occurrence.\n- \"Necessary\" is not DM when it merely describes a legal basis, service dependency, cookie category, password, purchase, or ordinary purpose. It must grammatically limit the data or operation.\n- UI labels and fragments such as \"Do not sell my information\", \"Necessary\", and \"Always Enabled\" are none unless surrounding policy prose turns them into an operator commitment.\n- Encryption, hashing, access control, Keystore, and generic security alone are processing but not minimization.\n- A bare data-type list item inherits its processing operation, but does not inherit a nearby minimization label unless an explicit limiting anchor grammatically governs that item.\n- Consent alone is not minimization unless it concretely controls whether/when a specified operation occurs.\n- A terms-of-use command prohibiting the user from collecting another person's data is a user_conduct_rule, not the operator's privacy practice, and is none.\n\nMANDATORY HARD-NEGATIVE GATE\nBefore returning processing_and_minimization, explicitly reject all five cases below\nunless the quoted limiting evidence states the required reduction:\n1. Ordinary purpose: naming why data is used is not an exclusive-purpose limit.\n2. Named recipient: naming who receives data is not a disclosure-scope limit.\n3. Consent/legal basis: permission or legal authorization is not minimization unless\n    it concretely controls whether or when the specified operation occurs.\n4. Deletion right: a request/right is not an operator commitment to delete.\n5. Opt-out/control: a choice or setting is not DM unless processing explicitly stops,\n    decreases, or is prevented when exercised.\n\nMANDATORY SEMANTIC DECOMPOSITION\nFor every target, first identify practice_scope. Use operator_or_partner_practice only for an actual practice of the policy operator or a service provider/partner processing on its behalf. Use data_subject_right_or_request for bare rights and request instructions, user_conduct_rule for commands governing what a user must not do, and no_data_practice otherwise.\n\nIdentify data_operation and quote operation_evidence from the target's own text or composed_with_anchor proposition. A neighboring sentence may clarify meaning but cannot supply the entire data operation. \"These services do not address children\" has no data operation; \"We do not collect children's data\" has collect_or_receive.\n\nThen identify limit_dimension. Use a non-none dimension only when the complete target proposition contains a concrete boundary on the operator_or_partner_practice. Quote that boundary verbatim in limiting_evidence. A DM decision is invalid unless practice_scope is operator_or_partner_practice, data_operation is non-none, limit_dimension is non-none, and limiting_evidence states how processing is reduced, avoided, conditioned, or terminated. For processing or none, limit_dimension must be none and limiting_evidence empty.\n\nExamples:\n\"We collect your email address.\" -> processing\n\"We collect only the email required to create an account.\" -> processing_and_minimization\n\"We use information to provide and improve services.\" -> processing\n\"We use location solely to provide navigation.\" -> processing_and_minimization\n\"We may share information with advertising partners.\" -> processing\n\"We do not sell personal information.\" -> processing_and_minimization\n\"We encrypt information in transit.\" -> processing\n\"We take reasonable security measures.\" -> none\n\"You have the right to request deletion.\" -> none\n\"We delete server logs after seven days.\" -> processing_and_minimization\n\nSTRUCTURE AND EVIDENCE\nEach target contains structural context. PoliGraph is auxiliary and can be wrong; never label a sentence solely because PoliGraph selected it. Return every target ID exactly once. For a positive class, provide a short verbatim evidence span and the ID containing that span. Evidence may come from the target or its supplied anchor/context. For none, return empty evidence fields. The basis must match the decisive reason.",
+  "configuration": {
+    "api_mode": "responses",
+    "max_targets": 40,
+    "context_sentences": 4
+  },
+  "chunks": [
+    {
+      "chunk_id": 1,
+      "attempts": [
+        {
+          "attempt": 1,
+          "status": "success",
+          "input": {
+            "policy_id": "policy_06563",
+            "chunk_id": 1,
+            "document_outline": [
+              {
+                "id": "s000002",
+                "text": "This Privacy Policy (\"Policy\") describes what data are collected by JoyRide (the \"Company,\" “we,” “us,” and “our”) and how the information is used and shared by the Company, its subsidiaries and affiliated companies."
+              },
+              {
+                "id": "s000003",
+                "text": "Defined terms used here shall bear the same meaning as defined in our Terms and Conditions of Use, unless otherwise stated."
+              },
+              {
+                "id": "s000004",
+                "text": "As a condition for use of our service, you are consenting to this Policy and the collection, use, access, transfer, storage and processing of your Personal Data as described in this Policy."
+              },
+              {
+                "id": "s000005",
+                "text": "Personal Data simply means any information or data that can be used to distinguish, identify or contact you."
+              },
+              {
+                "id": "s000006",
+                "text": "Our privacy policy values and protects your personal data under the Data Privacy Act of 2012 and the laws of the Philippines and is in compliance with leading global practices and regulations around data privacy and protection."
+              },
+              {
+                "id": "s000007",
+                "text": "Collection of Personal Data"
+              },
+              {
+                "id": "s000008",
+                "text": "\"Personal Data\" or “Personal Information” shall refer to any information which identifies you, including but not limited to: your name, LTO-issued driver's license number, NBI clearance number, government issued identification card number, nationality, address, mobile number, telephone number, email address, credit card details, debit card details, race, gender, date of birth, marital status, educational background, financial background, personal interests, your occupation, designation and the organization your work in including its industry, and any other relevant information about you which you may have provided to the Company in registration or application forms in whatever format, and/or any other relevant information about you that has been stored, collected, used and processed by the Company which may include sensitive information such as relating to your health, religion, political views, and device location while accessing the application."
+              },
+              {
+                "id": "s000021",
+                "text": "Purposes of Processing"
+              },
+              {
+                "id": "s000030",
+                "text": "Additional Purposes of Processing"
+              },
+              {
+                "id": "s000034",
+                "text": "Revocation of Consent and Unsubscribing"
+              },
+              {
+                "id": "s000036",
+                "text": "Data Privacy Compliance Officer"
+              },
+              {
+                "id": "s000041",
+                "text": "Transfer of Personal Data to Other Jurisdictions"
+              },
+              {
+                "id": "s000044",
+                "text": "Disclosure to Third Parties"
+              },
+              {
+                "id": "s000050",
+                "text": "Access & Correction of Personal Data; Requests and Inquiries, Limiting the Processing of Personal Data"
+              },
+              {
+                "id": "s000054",
+                "text": "Links to Third-Party Websites"
+              },
+              {
+                "id": "s000058",
+                "text": "Personal Information from Minors and Other Individuals"
+              },
+              {
+                "id": "s000069",
+                "text": "Acknowledgement and Consent; Changes to Policy"
+              }
+            ],
+            "anchors": [
+              {
+                "id": "s000002",
+                "text": "This Privacy Policy (\"Policy\") describes what data are collected by JoyRide (the \"Company,\" “we,” “us,” and “our”) and how the information is used and shared by the Company, its subsidiaries and affiliated companies."
+              },
+              {
+                "id": "s000003",
+                "text": "Defined terms used here shall bear the same meaning as defined in our Terms and Conditions of Use, unless otherwise stated."
+              },
+              {
+                "id": "s000004",
+                "text": "As a condition for use of our service, you are consenting to this Policy and the collection, use, access, transfer, storage and processing of your Personal Data as described in this Policy."
+              },
+              {
+                "id": "s000005",
+                "text": "Personal Data simply means any information or data that can be used to distinguish, identify or contact you."
+              },
+              {
+                "id": "s000006",
+                "text": "Our privacy policy values and protects your personal data under the Data Privacy Act of 2012 and the laws of the Philippines and is in compliance with leading global practices and regulations around data privacy and protection."
+              },
+              {
+                "id": "s000007",
+                "text": "Collection of Personal Data"
+              },
+              {
+                "id": "s000008",
+                "text": "\"Personal Data\" or “Personal Information” shall refer to any information which identifies you, including but not limited to: your name, LTO-issued driver's license number, NBI clearance number, government issued identification card number, nationality, address, mobile number, telephone number, email address, credit card details, debit card details, race, gender, date of birth, marital status, educational background, financial background, personal interests, your occupation, designation and the organization your work in including its industry, and any other relevant information about you which you may have provided to the Company in registration or application forms in whatever format, and/or any other relevant information about you that has been stored, collected, used and processed by the Company which may include sensitive information such as relating to your health, religion, political views, and device location while accessing the application."
+              },
+              {
+                "id": "s000010",
+                "text": "However, if you do not provide the Company your Personal Data, the Company will not be able to process your Personal Data for the following purposes:"
+              },
+              {
+                "id": "s000013",
+                "text": "You provide us Personal Data directly when you:"
+              },
+              {
+                "id": "s000015",
+                "text": "In addition to the Personal Data you provide to the Company directly as mentioned above, the Company may also collect your Personal Data from a variety of sources such as, but not limited to:"
+              },
+              {
+                "id": "s000021",
+                "text": "Purposes of Processing"
+              },
+              {
+                "id": "s000022",
+                "text": "The Company may use and process your Personal Data for business and activities of the Company which shall include, but not limited to the following purposes (“Purposes”):"
+              },
+              {
+                "id": "s000023",
+                "text": "As a customer:"
+              },
+              {
+                "id": "s000025",
+                "text": "As an agent, vendor, supplier, partner, contractor or service provider:"
+              },
+              {
+                "id": "s000027",
+                "text": "In General:"
+              },
+              {
+                "id": "s000030",
+                "text": "Additional Purposes of Processing"
+              },
+              {
+                "id": "s000031",
+                "text": "The Company may also use and process your data for other purposes such as (“Additional Purposes”):"
+              },
+              {
+                "id": "s000034",
+                "text": "Revocation of Consent and Unsubscribing"
+              },
+              {
+                "id": "s000036",
+                "text": "Data Privacy Compliance Officer"
+              },
+              {
+                "id": "s000035",
+                "text": "If you wish to revoke the consent that the Company has obtained from you for the Purposes stipulated herein, please notify the Company or its Data Privacy Officer using the contact details stated below:"
+              },
+              {
+                "id": "s000041",
+                "text": "Transfer of Personal Data to Other Jurisdictions"
+              },
+              {
+                "id": "s000044",
+                "text": "Disclosure to Third Parties"
+              }
+            ],
+            "sentences": [
+              {
+                "id": "s000001",
+                "text": "Privacy Policy",
+                "target": true,
+                "paragraph_id": "p000001",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "",
+                "section_heading": "",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000002",
+                "text": "This Privacy Policy (\"Policy\") describes what data are collected by JoyRide (the \"Company,\" “we,” “us,” and “our”) and how the information is used and shared by the Company, its subsidiaries and affiliated companies.",
+                "target": true,
+                "paragraph_id": "p000002",
+                "paragraph_role": "heading",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000002",
+                "section_heading": "This Privacy Policy (\"Policy\") describes what data are collected by JoyRide (the \"Company,\" “we,” “us,” and “our”) and how the information is used and shared by the Company, its subsidiaries and affiliated companies.",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": "",
+                "poligraph": {
+                  "relations": "COLLECT; USE",
+                  "actors": "UNSPECIFIED_ACTOR; affiliated company; joyride; we",
+                  "data_types": "UNSPECIFIED_DATA"
+                }
+              },
+              {
+                "id": "s000003",
+                "text": "Defined terms used here shall bear the same meaning as defined in our Terms and Conditions of Use, unless otherwise stated.",
+                "target": true,
+                "paragraph_id": "p000002",
+                "paragraph_role": "heading",
+                "paragraph_sentence_order": "2",
+                "section_heading_id": "s000003",
+                "section_heading": "Defined terms used here shall bear the same meaning as defined in our Terms and Conditions of Use, unless otherwise stated.",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000004",
+                "text": "As a condition for use of our service, you are consenting to this Policy and the collection, use, access, transfer, storage and processing of your Personal Data as described in this Policy.",
+                "target": true,
+                "paragraph_id": "p000003",
+                "paragraph_role": "heading",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000004",
+                "section_heading": "As a condition for use of our service, you are consenting to this Policy and the collection, use, access, transfer, storage and processing of your Personal Data as described in this Policy.",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000005",
+                "text": "Personal Data simply means any information or data that can be used to distinguish, identify or contact you.",
+                "target": true,
+                "paragraph_id": "p000003",
+                "paragraph_role": "heading",
+                "paragraph_sentence_order": "2",
+                "section_heading_id": "s000005",
+                "section_heading": "Personal Data simply means any information or data that can be used to distinguish, identify or contact you.",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000006",
+                "text": "Our privacy policy values and protects your personal data under the Data Privacy Act of 2012 and the laws of the Philippines and is in compliance with leading global practices and regulations around data privacy and protection.",
+                "target": true,
+                "paragraph_id": "p000003",
+                "paragraph_role": "heading",
+                "paragraph_sentence_order": "3",
+                "section_heading_id": "s000006",
+                "section_heading": "Our privacy policy values and protects your personal data under the Data Privacy Act of 2012 and the laws of the Philippines and is in compliance with leading global practices and regulations around data privacy and protection.",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000007",
+                "text": "Collection of Personal Data",
+                "target": true,
+                "paragraph_id": "p000004",
+                "paragraph_role": "heading",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000007",
+                "section_heading": "Collection of Personal Data",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000008",
+                "text": "\"Personal Data\" or “Personal Information” shall refer to any information which identifies you, including but not limited to: your name, LTO-issued driver's license number, NBI clearance number, government issued identification card number, nationality, address, mobile number, telephone number, email address, credit card details, debit card details, race, gender, date of birth, marital status, educational background, financial background, personal interests, your occupation, designation and the organization your work in including its industry, and any other relevant information about you which you may have provided to the Company in registration or application forms in whatever format, and/or any other relevant information about you that has been stored, collected, used and processed by the Company which may include sensitive information such as relating to your health, religion, political views, and device location while accessing the application.",
+                "target": true,
+                "paragraph_id": "p000005",
+                "paragraph_role": "heading",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000008",
+                "section_heading": "\"Personal Data\" or “Personal Information” shall refer to any information which identifies you, including but not limited to: your name, LTO-issued driver's license number, NBI clearance number, government issued identification card number, nationality, address, mobile number, telephone number, email address, credit card details, debit card details, race, gender, date of birth, marital status, educational background, financial background, personal interests, your occupation, designation and the organization your work in including its industry, and any other relevant information about you which you may have provided to the Company in registration or application forms in whatever format, and/or any other relevant information about you that has been stored, collected, used and processed by the Company which may include sensitive information such as relating to your health, religion, political views, and device location while accessing the application.",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": "",
+                "poligraph": {
+                  "relations": "BE_SHARED",
+                  "actors": "we",
+                  "data_types": "personal information"
+                }
+              },
+              {
+                "id": "s000009",
+                "text": "The provision of your Personal Data is voluntary.",
+                "target": true,
+                "paragraph_id": "p000006",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000008",
+                "section_heading": "\"Personal Data\" or “Personal Information” shall refer to any information which identifies you, including but not limited to: your name, LTO-issued driver's license number, NBI clearance number, government issued identification card number, nationality, address, mobile number, telephone number, email address, credit card details, debit card details, race, gender, date of birth, marital status, educational background, financial background, personal interests, your occupation, designation and the organization your work in including its industry, and any other relevant information about you which you may have provided to the Company in registration or application forms in whatever format, and/or any other relevant information about you that has been stored, collected, used and processed by the Company which may include sensitive information such as relating to your health, religion, political views, and device location while accessing the application.",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000010",
+                "text": "However, if you do not provide the Company your Personal Data, the Company will not be able to process your Personal Data for the following purposes:",
+                "target": true,
+                "paragraph_id": "p000006",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "2",
+                "section_heading_id": "s000008",
+                "section_heading": "\"Personal Data\" or “Personal Information” shall refer to any information which identifies you, including but not limited to: your name, LTO-issued driver's license number, NBI clearance number, government issued identification card number, nationality, address, mobile number, telephone number, email address, credit card details, debit card details, race, gender, date of birth, marital status, educational background, financial background, personal interests, your occupation, designation and the organization your work in including its industry, and any other relevant information about you which you may have provided to the Company in registration or application forms in whatever format, and/or any other relevant information about you that has been stored, collected, used and processed by the Company which may include sensitive information such as relating to your health, religion, political views, and device location while accessing the application.",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000011",
+                "text": "To provide you access to the Company's services and to validate your bookings;",
+                "target": true,
+                "paragraph_id": "p000007",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000008",
+                "section_heading": "\"Personal Data\" or “Personal Information” shall refer to any information which identifies you, including but not limited to: your name, LTO-issued driver's license number, NBI clearance number, government issued identification card number, nationality, address, mobile number, telephone number, email address, credit card details, debit card details, race, gender, date of birth, marital status, educational background, financial background, personal interests, your occupation, designation and the organization your work in including its industry, and any other relevant information about you which you may have provided to the Company in registration or application forms in whatever format, and/or any other relevant information about you that has been stored, collected, used and processed by the Company which may include sensitive information such as relating to your health, religion, political views, and device location while accessing the application.",
+                "list_anchor_id": "s000010",
+                "list_anchor": "However, if you do not provide the Company your Personal Data, the Company will not be able to process your Personal Data for the following purposes:",
+                "composed_with_anchor": "However, if you do not provide the Company your Personal Data, the Company will not be able to process your Personal Data for the following purposes: To provide you access to the Company's services and to validate your bookings;"
+              },
+              {
+                "id": "s000012",
+                "text": "If you are an agent, vendor, supplier or service provider, the provision of your Personal Data is mandatory and failure to provide your Personal Data, may be a breach of laws or regulatory requirements and may be cause for the Company to not engage your services or issue payments for products or services provided.",
+                "target": true,
+                "paragraph_id": "p000008",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000008",
+                "section_heading": "\"Personal Data\" or “Personal Information” shall refer to any information which identifies you, including but not limited to: your name, LTO-issued driver's license number, NBI clearance number, government issued identification card number, nationality, address, mobile number, telephone number, email address, credit card details, debit card details, race, gender, date of birth, marital status, educational background, financial background, personal interests, your occupation, designation and the organization your work in including its industry, and any other relevant information about you which you may have provided to the Company in registration or application forms in whatever format, and/or any other relevant information about you that has been stored, collected, used and processed by the Company which may include sensitive information such as relating to your health, religion, political views, and device location while accessing the application.",
+                "list_anchor_id": "s000010",
+                "list_anchor": "However, if you do not provide the Company your Personal Data, the Company will not be able to process your Personal Data for the following purposes:",
+                "composed_with_anchor": "However, if you do not provide the Company your Personal Data, the Company will not be able to process your Personal Data for the following purposes: If you are an agent, vendor, supplier or service provider, the provision of your Personal Data is mandatory and failure to provide your Personal Data, may be a breach of laws or regulatory requirements and may be cause for the Company to not engage your services or issue payments for products or services provided."
+              },
+              {
+                "id": "s000013",
+                "text": "You provide us Personal Data directly when you:",
+                "target": true,
+                "paragraph_id": "p000009",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000008",
+                "section_heading": "\"Personal Data\" or “Personal Information” shall refer to any information which identifies you, including but not limited to: your name, LTO-issued driver's license number, NBI clearance number, government issued identification card number, nationality, address, mobile number, telephone number, email address, credit card details, debit card details, race, gender, date of birth, marital status, educational background, financial background, personal interests, your occupation, designation and the organization your work in including its industry, and any other relevant information about you which you may have provided to the Company in registration or application forms in whatever format, and/or any other relevant information about you that has been stored, collected, used and processed by the Company which may include sensitive information such as relating to your health, religion, political views, and device location while accessing the application.",
+                "list_anchor_id": "s000010",
+                "list_anchor": "However, if you do not provide the Company your Personal Data, the Company will not be able to process your Personal Data for the following purposes:",
+                "composed_with_anchor": "However, if you do not provide the Company your Personal Data, the Company will not be able to process your Personal Data for the following purposes: You provide us Personal Data directly when you:"
+              },
+              {
+                "id": "s000014",
+                "text": "Create an Account by filling out our online Signup Form through the Company website or through the Company mobile application.",
+                "target": true,
+                "paragraph_id": "p000010",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000008",
+                "section_heading": "\"Personal Data\" or “Personal Information” shall refer to any information which identifies you, including but not limited to: your name, LTO-issued driver's license number, NBI clearance number, government issued identification card number, nationality, address, mobile number, telephone number, email address, credit card details, debit card details, race, gender, date of birth, marital status, educational background, financial background, personal interests, your occupation, designation and the organization your work in including its industry, and any other relevant information about you which you may have provided to the Company in registration or application forms in whatever format, and/or any other relevant information about you that has been stored, collected, used and processed by the Company which may include sensitive information such as relating to your health, religion, political views, and device location while accessing the application.",
+                "list_anchor_id": "s000013",
+                "list_anchor": "You provide us Personal Data directly when you:",
+                "composed_with_anchor": "You provide us Personal Data directly when you: Create an Account by filling out our online Signup Form through the Company website or through the Company mobile application."
+              },
+              {
+                "id": "s000015",
+                "text": "In addition to the Personal Data you provide to the Company directly as mentioned above, the Company may also collect your Personal Data from a variety of sources such as, but not limited to:",
+                "target": true,
+                "paragraph_id": "p000011",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000008",
+                "section_heading": "\"Personal Data\" or “Personal Information” shall refer to any information which identifies you, including but not limited to: your name, LTO-issued driver's license number, NBI clearance number, government issued identification card number, nationality, address, mobile number, telephone number, email address, credit card details, debit card details, race, gender, date of birth, marital status, educational background, financial background, personal interests, your occupation, designation and the organization your work in including its industry, and any other relevant information about you which you may have provided to the Company in registration or application forms in whatever format, and/or any other relevant information about you that has been stored, collected, used and processed by the Company which may include sensitive information such as relating to your health, religion, political views, and device location while accessing the application.",
+                "list_anchor_id": "s000013",
+                "list_anchor": "You provide us Personal Data directly when you:",
+                "composed_with_anchor": "You provide us Personal Data directly when you: In addition to the Personal Data you provide to the Company directly as mentioned above, the Company may also collect your Personal Data from a variety of sources such as, but not limited to:",
+                "poligraph": {
+                  "relations": "COLLECT",
+                  "actors": "we",
+                  "data_types": "personal information",
+                  "purposes": "services"
+                }
+              },
+              {
+                "id": "s000016",
+                "text": "Filling up of application or registration forms or other similar forms from other sources;",
+                "target": true,
+                "paragraph_id": "p000012",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000008",
+                "section_heading": "\"Personal Data\" or “Personal Information” shall refer to any information which identifies you, including but not limited to: your name, LTO-issued driver's license number, NBI clearance number, government issued identification card number, nationality, address, mobile number, telephone number, email address, credit card details, debit card details, race, gender, date of birth, marital status, educational background, financial background, personal interests, your occupation, designation and the organization your work in including its industry, and any other relevant information about you which you may have provided to the Company in registration or application forms in whatever format, and/or any other relevant information about you that has been stored, collected, used and processed by the Company which may include sensitive information such as relating to your health, religion, political views, and device location while accessing the application.",
+                "list_anchor_id": "s000015",
+                "list_anchor": "In addition to the Personal Data you provide to the Company directly as mentioned above, the Company may also collect your Personal Data from a variety of sources such as, but not limited to:",
+                "composed_with_anchor": "In addition to the Personal Data you provide to the Company directly as mentioned above, the Company may also collect your Personal Data from a variety of sources such as, but not limited to: Filling up of application or registration forms or other similar forms from other sources;"
+              },
+              {
+                "id": "s000017",
+                "text": "We implement a variety of security measures to safeguard your Personal Data and your information, whether public or private will not be sold, exchanged, transferred, or given to any other company for any reason whatsoever without your consent.",
+                "target": true,
+                "paragraph_id": "p000013",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000008",
+                "section_heading": "\"Personal Data\" or “Personal Information” shall refer to any information which identifies you, including but not limited to: your name, LTO-issued driver's license number, NBI clearance number, government issued identification card number, nationality, address, mobile number, telephone number, email address, credit card details, debit card details, race, gender, date of birth, marital status, educational background, financial background, personal interests, your occupation, designation and the organization your work in including its industry, and any other relevant information about you which you may have provided to the Company in registration or application forms in whatever format, and/or any other relevant information about you that has been stored, collected, used and processed by the Company which may include sensitive information such as relating to your health, religion, political views, and device location while accessing the application.",
+                "list_anchor_id": "s000015",
+                "list_anchor": "In addition to the Personal Data you provide to the Company directly as mentioned above, the Company may also collect your Personal Data from a variety of sources such as, but not limited to:",
+                "composed_with_anchor": "In addition to the Personal Data you provide to the Company directly as mentioned above, the Company may also collect your Personal Data from a variety of sources such as, but not limited to: We implement a variety of security measures to safeguard your Personal Data and your information, whether public or private will not be sold, exchanged, transferred, or given to any other company for any reason whatsoever without your consent."
+              },
+              {
+                "id": "s000018",
+                "text": "Third party vendors like Google, however, use cookies to serve ads on our site.",
+                "target": true,
+                "paragraph_id": "p000013",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "2",
+                "section_heading_id": "s000008",
+                "section_heading": "\"Personal Data\" or “Personal Information” shall refer to any information which identifies you, including but not limited to: your name, LTO-issued driver's license number, NBI clearance number, government issued identification card number, nationality, address, mobile number, telephone number, email address, credit card details, debit card details, race, gender, date of birth, marital status, educational background, financial background, personal interests, your occupation, designation and the organization your work in including its industry, and any other relevant information about you which you may have provided to the Company in registration or application forms in whatever format, and/or any other relevant information about you that has been stored, collected, used and processed by the Company which may include sensitive information such as relating to your health, religion, political views, and device location while accessing the application.",
+                "list_anchor_id": "s000015",
+                "list_anchor": "In addition to the Personal Data you provide to the Company directly as mentioned above, the Company may also collect your Personal Data from a variety of sources such as, but not limited to:",
+                "composed_with_anchor": "In addition to the Personal Data you provide to the Company directly as mentioned above, the Company may also collect your Personal Data from a variety of sources such as, but not limited to: Third party vendors like Google, however, use cookies to serve ads on our site.",
+                "poligraph": {
+                  "relations": "USE",
+                  "actors": "Google",
+                  "data_types": "cookie / pixel tag",
+                  "purposes": "advertising"
+                }
+              },
+              {
+                "id": "s000019",
+                "text": "If you are a parent or a legal guardian, please do not allow a minor (individuals under 18 years of age) under your care to submit Personal Data to the Company.",
+                "target": true,
+                "paragraph_id": "p000013",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "3",
+                "section_heading_id": "s000008",
+                "section_heading": "\"Personal Data\" or “Personal Information” shall refer to any information which identifies you, including but not limited to: your name, LTO-issued driver's license number, NBI clearance number, government issued identification card number, nationality, address, mobile number, telephone number, email address, credit card details, debit card details, race, gender, date of birth, marital status, educational background, financial background, personal interests, your occupation, designation and the organization your work in including its industry, and any other relevant information about you which you may have provided to the Company in registration or application forms in whatever format, and/or any other relevant information about you that has been stored, collected, used and processed by the Company which may include sensitive information such as relating to your health, religion, political views, and device location while accessing the application.",
+                "list_anchor_id": "s000015",
+                "list_anchor": "In addition to the Personal Data you provide to the Company directly as mentioned above, the Company may also collect your Personal Data from a variety of sources such as, but not limited to:",
+                "composed_with_anchor": "In addition to the Personal Data you provide to the Company directly as mentioned above, the Company may also collect your Personal Data from a variety of sources such as, but not limited to: If you are a parent or a legal guardian, please do not allow a minor (individuals under 18 years of age) under your care to submit Personal Data to the Company.",
+                "poligraph": {
+                  "relations": "BE_SHARED",
+                  "actors": "we",
+                  "data_types": "personal information @children"
+                }
+              },
+              {
+                "id": "s000020",
+                "text": "In the event that such Personal Data is provided to the Company, you hereby consent to the processing of the minor's Personal Data and personally accept and agree to be bound by this Notice and take responsibility for his or her actions.",
+                "target": true,
+                "paragraph_id": "p000013",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "4",
+                "section_heading_id": "s000008",
+                "section_heading": "\"Personal Data\" or “Personal Information” shall refer to any information which identifies you, including but not limited to: your name, LTO-issued driver's license number, NBI clearance number, government issued identification card number, nationality, address, mobile number, telephone number, email address, credit card details, debit card details, race, gender, date of birth, marital status, educational background, financial background, personal interests, your occupation, designation and the organization your work in including its industry, and any other relevant information about you which you may have provided to the Company in registration or application forms in whatever format, and/or any other relevant information about you that has been stored, collected, used and processed by the Company which may include sensitive information such as relating to your health, religion, political views, and device location while accessing the application.",
+                "list_anchor_id": "s000015",
+                "list_anchor": "In addition to the Personal Data you provide to the Company directly as mentioned above, the Company may also collect your Personal Data from a variety of sources such as, but not limited to:",
+                "composed_with_anchor": "In addition to the Personal Data you provide to the Company directly as mentioned above, the Company may also collect your Personal Data from a variety of sources such as, but not limited to: In the event that such Personal Data is provided to the Company, you hereby consent to the processing of the minor's Personal Data and personally accept and agree to be bound by this Notice and take responsibility for his or her actions."
+              },
+              {
+                "id": "s000021",
+                "text": "Purposes of Processing",
+                "target": true,
+                "paragraph_id": "p000014",
+                "paragraph_role": "heading",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000021",
+                "section_heading": "Purposes of Processing",
+                "list_anchor_id": "s000015",
+                "list_anchor": "In addition to the Personal Data you provide to the Company directly as mentioned above, the Company may also collect your Personal Data from a variety of sources such as, but not limited to:",
+                "composed_with_anchor": "In addition to the Personal Data you provide to the Company directly as mentioned above, the Company may also collect your Personal Data from a variety of sources such as, but not limited to: Purposes of Processing"
+              },
+              {
+                "id": "s000022",
+                "text": "The Company may use and process your Personal Data for business and activities of the Company which shall include, but not limited to the following purposes (“Purposes”):",
+                "target": true,
+                "paragraph_id": "p000015",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000021",
+                "section_heading": "Purposes of Processing",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": "",
+                "poligraph": {
+                  "relations": "USE",
+                  "actors": "we",
+                  "data_types": "personal information"
+                }
+              },
+              {
+                "id": "s000023",
+                "text": "As a customer:",
+                "target": true,
+                "paragraph_id": "p000016",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000021",
+                "section_heading": "Purposes of Processing",
+                "list_anchor_id": "s000022",
+                "list_anchor": "The Company may use and process your Personal Data for business and activities of the Company which shall include, but not limited to the following purposes (“Purposes”):",
+                "composed_with_anchor": "The Company may use and process your Personal Data for business and activities of the Company which shall include, but not limited to the following purposes (“Purposes”): As a customer:"
+              },
+              {
+                "id": "s000024",
+                "text": "To provide services to you;",
+                "target": true,
+                "paragraph_id": "p000017",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000021",
+                "section_heading": "Purposes of Processing",
+                "list_anchor_id": "s000023",
+                "list_anchor": "As a customer:",
+                "composed_with_anchor": "As a customer: To provide services to you;"
+              },
+              {
+                "id": "s000025",
+                "text": "As an agent, vendor, supplier, partner, contractor or service provider:",
+                "target": true,
+                "paragraph_id": "p000018",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000021",
+                "section_heading": "Purposes of Processing",
+                "list_anchor_id": "s000023",
+                "list_anchor": "As a customer:",
+                "composed_with_anchor": "As a customer: As an agent, vendor, supplier, partner, contractor or service provider:"
+              },
+              {
+                "id": "s000026",
+                "text": "For the purposes of engaging you to provide services or products;",
+                "target": true,
+                "paragraph_id": "p000019",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000021",
+                "section_heading": "Purposes of Processing",
+                "list_anchor_id": "s000025",
+                "list_anchor": "As an agent, vendor, supplier, partner, contractor or service provider:",
+                "composed_with_anchor": "As an agent, vendor, supplier, partner, contractor or service provider: For the purposes of engaging you to provide services or products;"
+              },
+              {
+                "id": "s000027",
+                "text": "In General:",
+                "target": true,
+                "paragraph_id": "p000020",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000021",
+                "section_heading": "Purposes of Processing",
+                "list_anchor_id": "s000025",
+                "list_anchor": "As an agent, vendor, supplier, partner, contractor or service provider:",
+                "composed_with_anchor": "As an agent, vendor, supplier, partner, contractor or service provider: In General:"
+              },
+              {
+                "id": "s000028",
+                "text": "To contact you;",
+                "target": true,
+                "paragraph_id": "p000021",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000021",
+                "section_heading": "Purposes of Processing",
+                "list_anchor_id": "s000027",
+                "list_anchor": "In General:",
+                "composed_with_anchor": "In General: To contact you;"
+              },
+              {
+                "id": "s000029",
+                "text": "and you agree and consent to the Company using and processing your Personal Data for the Purposes and in the manner as identified in this Notice.",
+                "target": true,
+                "paragraph_id": "p000022",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000021",
+                "section_heading": "Purposes of Processing",
+                "list_anchor_id": "s000027",
+                "list_anchor": "In General:",
+                "composed_with_anchor": "In General: and you agree and consent to the Company using and processing your Personal Data for the Purposes and in the manner as identified in this Notice."
+              },
+              {
+                "id": "s000030",
+                "text": "Additional Purposes of Processing",
+                "target": true,
+                "paragraph_id": "p000023",
+                "paragraph_role": "heading",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000030",
+                "section_heading": "Additional Purposes of Processing",
+                "list_anchor_id": "s000027",
+                "list_anchor": "In General:",
+                "composed_with_anchor": "In General: Additional Purposes of Processing"
+              },
+              {
+                "id": "s000031",
+                "text": "The Company may also use and process your data for other purposes such as (“Additional Purposes”):",
+                "target": true,
+                "paragraph_id": "p000024",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000030",
+                "section_heading": "Additional Purposes of Processing",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": "",
+                "poligraph": {
+                  "relations": "USE",
+                  "actors": "we",
+                  "data_types": "UNSPECIFIED_DATA"
+                }
+              },
+              {
+                "id": "s000032",
+                "text": "When you are subscribed, to send you alerts, newsletters, updates, mailers, promotional materials, special privileges, festive greetings from the Company, its partners, sponsors or advertisers;",
+                "target": true,
+                "paragraph_id": "p000025",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000030",
+                "section_heading": "Additional Purposes of Processing",
+                "list_anchor_id": "s000031",
+                "list_anchor": "The Company may also use and process your data for other purposes such as (“Additional Purposes”):",
+                "composed_with_anchor": "The Company may also use and process your data for other purposes such as (“Additional Purposes”): When you are subscribed, to send you alerts, newsletters, updates, mailers, promotional materials, special privileges, festive greetings from the Company, its partners, sponsors or advertisers;"
+              },
+              {
+                "id": "s000033",
+                "text": "by way of post, telephone call, short message service (SMS), by hand, by email and/or other electronic means.",
+                "target": true,
+                "paragraph_id": "p000026",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000030",
+                "section_heading": "Additional Purposes of Processing",
+                "list_anchor_id": "s000031",
+                "list_anchor": "The Company may also use and process your data for other purposes such as (“Additional Purposes”):",
+                "composed_with_anchor": "The Company may also use and process your data for other purposes such as (“Additional Purposes”): by way of post, telephone call, short message service (SMS), by hand, by email and/or other electronic means."
+              },
+              {
+                "id": "s000034",
+                "text": "Revocation of Consent and Unsubscribing",
+                "target": true,
+                "paragraph_id": "p000027",
+                "paragraph_role": "heading",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000034",
+                "section_heading": "Revocation of Consent and Unsubscribing",
+                "list_anchor_id": "s000031",
+                "list_anchor": "The Company may also use and process your data for other purposes such as (“Additional Purposes”):",
+                "composed_with_anchor": "The Company may also use and process your data for other purposes such as (“Additional Purposes”): Revocation of Consent and Unsubscribing"
+              },
+              {
+                "id": "s000035",
+                "text": "If you wish to revoke the consent that the Company has obtained from you for the Purposes stipulated herein, please notify the Company or its Data Privacy Officer using the contact details stated below:",
+                "target": true,
+                "paragraph_id": "p000028",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000034",
+                "section_heading": "Revocation of Consent and Unsubscribing",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000036",
+                "text": "Data Privacy Compliance Officer",
+                "target": true,
+                "paragraph_id": "p000029",
+                "paragraph_role": "heading",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000036",
+                "section_heading": "Data Privacy Compliance Officer",
+                "list_anchor_id": "s000035",
+                "list_anchor": "If you wish to revoke the consent that the Company has obtained from you for the Purposes stipulated herein, please notify the Company or its Data Privacy Officer using the contact details stated below:",
+                "composed_with_anchor": "If you wish to revoke the consent that the Company has obtained from you for the Purposes stipulated herein, please notify the Company or its Data Privacy Officer using the contact details stated below: Data Privacy Compliance Officer"
+              },
+              {
+                "id": "s000037",
+                "text": "Mobile #: +639177176048",
+                "target": true,
+                "paragraph_id": "p000030",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000036",
+                "section_heading": "Data Privacy Compliance Officer",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000038",
+                "text": "Email: devops@joyride.com.ph",
+                "target": true,
+                "paragraph_id": "p000031",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000036",
+                "section_heading": "Data Privacy Compliance Officer",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000039",
+                "text": "Company E-mail: help@joyride.com.ph",
+                "target": true,
+                "paragraph_id": "p000032",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000036",
+                "section_heading": "Data Privacy Compliance Officer",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000040",
+                "text": "If you wish to unsubscribe to the processing of your Personal Data for Additional Purposes by the Company, please click on the link “Unsubscribe” which is embedded in the relevant email in order not to receive any email in the future.",
+                "target": true,
+                "paragraph_id": "p000033",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000036",
+                "section_heading": "Data Privacy Compliance Officer",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000041",
+                "text": "Transfer of Personal Data to Other Jurisdictions",
+                "target": false,
+                "paragraph_id": "p000034",
+                "paragraph_role": "heading",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000041",
+                "section_heading": "Transfer of Personal Data to Other Jurisdictions",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000042",
+                "text": "Your Personal Data may be transferred to, stored, used and processed in a jurisdiction other than the country, province, and city in which you are domiciled (“Alternate Country”) while using any services provided by the Company, and/or where the Company’s servers are located outside of your home country or in an Alternate Country.",
+                "target": false,
+                "paragraph_id": "p000035",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000041",
+                "section_heading": "Transfer of Personal Data to Other Jurisdictions",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000043",
+                "text": "You understand and consent to the transfer of your Personal Data out of your home country or Alternate Country as described herein.",
+                "target": false,
+                "paragraph_id": "p000035",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "2",
+                "section_heading_id": "s000041",
+                "section_heading": "Transfer of Personal Data to Other Jurisdictions",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000044",
+                "text": "Disclosure to Third Parties",
+                "target": false,
+                "paragraph_id": "p000036",
+                "paragraph_role": "heading",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000044",
+                "section_heading": "Disclosure to Third Parties",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              }
+            ],
+            "target_ids": [
+              "s000001",
+              "s000002",
+              "s000003",
+              "s000004",
+              "s000005",
+              "s000006",
+              "s000007",
+              "s000008",
+              "s000009",
+              "s000010",
+              "s000011",
+              "s000012",
+              "s000013",
+              "s000014",
+              "s000015",
+              "s000016",
+              "s000017",
+              "s000018",
+              "s000019",
+              "s000020",
+              "s000021",
+              "s000022",
+              "s000023",
+              "s000024",
+              "s000025",
+              "s000026",
+              "s000027",
+              "s000028",
+              "s000029",
+              "s000030",
+              "s000031",
+              "s000032",
+              "s000033",
+              "s000034",
+              "s000035",
+              "s000036",
+              "s000037",
+              "s000038",
+              "s000039",
+              "s000040"
+            ]
+          },
+          "response": {
+            "decisions": [
+              {
+                "id": "s000001",
+                "label": "none",
+                "basis": "policy_meta_or_heading",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000001",
+                "evidence": ""
+              },
+              {
+                "id": "s000002",
+                "label": "none",
+                "basis": "policy_meta_or_heading",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000002",
+                "evidence": ""
+              },
+              {
+                "id": "s000003",
+                "label": "none",
+                "basis": "definition_or_feature_only",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000003",
+                "evidence": ""
+              },
+              {
+                "id": "s000004",
+                "label": "processing",
+                "basis": "explicit_operation",
+                "practice_scope": "operator_or_partner_practice",
+                "data_operation": "collect_or_receive",
+                "operation_evidence": "the collection, use, access, transfer, storage and processing of your Personal Data",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000004",
+                "evidence": "As a condition for use of our service, you are consenting to this Policy and the collection, use, access, transfer, storage and processing of your Personal Data as described in this Policy."
+              },
+              {
+                "id": "s000005",
+                "label": "none",
+                "basis": "definition_or_feature_only",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000005",
+                "evidence": ""
+              },
+              {
+                "id": "s000006",
+                "label": "none",
+                "basis": "generic_assurance",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000006",
+                "evidence": ""
+              },
+              {
+                "id": "s000007",
+                "label": "none",
+                "basis": "policy_meta_or_heading",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000007",
+                "evidence": ""
+              },
+              {
+                "id": "s000008",
+                "label": "none",
+                "basis": "definition_or_feature_only",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000008",
+                "evidence": ""
+              },
+              {
+                "id": "s000009",
+                "label": "none",
+                "basis": "generic_assurance",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000009",
+                "evidence": ""
+              },
+              {
+                "id": "s000010",
+                "label": "processing_and_minimization",
+                "basis": "exclusive_purpose_or_condition",
+                "practice_scope": "operator_or_partner_practice",
+                "data_operation": "use_or_analyze",
+                "operation_evidence": "the Company will not be able to process your Personal Data",
+                "limit_dimension": "occurrence_condition",
+                "limiting_evidence": "if you do not provide the Company your Personal Data, the Company will not be able to process your Personal Data",
+                "evidence_source_id": "s000010",
+                "evidence": "However, if you do not provide the Company your Personal Data, the Company will not be able to process your Personal Data for the following purposes:"
+              },
+              {
+                "id": "s000011",
+                "label": "processing",
+                "basis": "explicit_operation",
+                "practice_scope": "operator_or_partner_practice",
+                "data_operation": "use_or_analyze",
+                "operation_evidence": "process your Personal Data",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000011",
+                "evidence": "However, if you do not provide the Company your Personal Data, the Company will not be able to process your Personal Data for the following purposes: To provide you access to the Company's services and to validate your bookings;"
+              },
+              {
+                "id": "s000012",
+                "label": "none",
+                "basis": "invalid_or_nonpolicy_text",
+                "practice_scope": "user_conduct_rule",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000012",
+                "evidence": ""
+              },
+              {
+                "id": "s000013",
+                "label": "processing",
+                "basis": "explicit_operation",
+                "practice_scope": "operator_or_partner_practice",
+                "data_operation": "collect_or_receive",
+                "operation_evidence": "You provide us Personal Data directly",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000013",
+                "evidence": "You provide us Personal Data directly when you:"
+              },
+              {
+                "id": "s000014",
+                "label": "processing",
+                "basis": "inherited_list_or_table_operation",
+                "practice_scope": "operator_or_partner_practice",
+                "data_operation": "collect_or_receive",
+                "operation_evidence": "Create an Account by filling out our online Signup Form through the Company website or through the Company mobile application",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000014",
+                "evidence": "Create an Account by filling out our online Signup Form through the Company website or through the Company mobile application."
+              },
+              {
+                "id": "s000015",
+                "label": "processing",
+                "basis": "explicit_operation",
+                "practice_scope": "operator_or_partner_practice",
+                "data_operation": "collect_or_receive",
+                "operation_evidence": "the Company may also collect your Personal Data from a variety of sources",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000015",
+                "evidence": "In addition to the Personal Data you provide to the Company directly as mentioned above, the Company may also collect your Personal Data from a variety of sources such as, but not limited to:"
+              },
+              {
+                "id": "s000016",
+                "label": "processing",
+                "basis": "inherited_list_or_table_operation",
+                "practice_scope": "operator_or_partner_practice",
+                "data_operation": "collect_or_receive",
+                "operation_evidence": "Filling up of application or registration forms or other similar forms from other sources",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000016",
+                "evidence": "Filling up of application or registration forms or other similar forms from other sources;"
+              },
+              {
+                "id": "s000017",
+                "label": "processing_and_minimization",
+                "basis": "permission_before_processing",
+                "practice_scope": "operator_or_partner_practice",
+                "data_operation": "share_sell_or_transfer",
+                "operation_evidence": "will not be sold, exchanged, transferred, or given to any other company",
+                "limit_dimension": "occurrence_condition",
+                "limiting_evidence": "without your consent",
+                "evidence_source_id": "s000017",
+                "evidence": "We implement a variety of security measures to safeguard your Personal Data and your information, whether public or private will not be sold, exchanged, transferred, or given to any other company for any reason whatsoever without your consent."
+              },
+              {
+                "id": "s000018",
+                "label": "processing",
+                "basis": "explicit_operation",
+                "practice_scope": "operator_or_partner_practice",
+                "data_operation": "use_or_analyze",
+                "operation_evidence": "use cookies to serve ads on our site",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000018",
+                "evidence": "Third party vendors like Google, however, use cookies to serve ads on our site."
+              },
+              {
+                "id": "s000019",
+                "label": "none",
+                "basis": "invalid_or_nonpolicy_text",
+                "practice_scope": "user_conduct_rule",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000019",
+                "evidence": ""
+              },
+              {
+                "id": "s000020",
+                "label": "processing",
+                "basis": "explicit_operation",
+                "practice_scope": "operator_or_partner_practice",
+                "data_operation": "use_or_analyze",
+                "operation_evidence": "the processing of the minor's Personal Data",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000020",
+                "evidence": "In the event that such Personal Data is provided to the Company, you hereby consent to the processing of the minor's Personal Data and personally accept and agree to be bound by this Notice and take responsibility for his or her actions."
+              },
+              {
+                "id": "s000021",
+                "label": "none",
+                "basis": "policy_meta_or_heading",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000021",
+                "evidence": ""
+              },
+              {
+                "id": "s000022",
+                "label": "processing",
+                "basis": "explicit_operation",
+                "practice_scope": "operator_or_partner_practice",
+                "data_operation": "use_or_analyze",
+                "operation_evidence": "may use and process your Personal Data",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000022",
+                "evidence": "The Company may use and process your Personal Data for business and activities of the Company which shall include, but not limited to the following purposes (“Purposes”):"
+              },
+              {
+                "id": "s000023",
+                "label": "none",
+                "basis": "policy_meta_or_heading",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000023",
+                "evidence": ""
+              },
+              {
+                "id": "s000024",
+                "label": "processing",
+                "basis": "explicit_operation",
+                "practice_scope": "operator_or_partner_practice",
+                "data_operation": "use_or_analyze",
+                "operation_evidence": "To provide services to you",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000024",
+                "evidence": "To provide services to you;"
+              },
+              {
+                "id": "s000025",
+                "label": "none",
+                "basis": "policy_meta_or_heading",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000025",
+                "evidence": ""
+              },
+              {
+                "id": "s000026",
+                "label": "processing",
+                "basis": "explicit_operation",
+                "practice_scope": "operator_or_partner_practice",
+                "data_operation": "use_or_analyze",
+                "operation_evidence": "For the purposes of engaging you to provide services or products",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000026",
+                "evidence": "For the purposes of engaging you to provide services or products;"
+              },
+              {
+                "id": "s000027",
+                "label": "none",
+                "basis": "policy_meta_or_heading",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000027",
+                "evidence": ""
+              },
+              {
+                "id": "s000028",
+                "label": "processing",
+                "basis": "explicit_operation",
+                "practice_scope": "operator_or_partner_practice",
+                "data_operation": "use_or_analyze",
+                "operation_evidence": "To contact you",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000028",
+                "evidence": "To contact you;"
+              },
+              {
+                "id": "s000029",
+                "label": "processing",
+                "basis": "explicit_operation",
+                "practice_scope": "operator_or_partner_practice",
+                "data_operation": "use_or_analyze",
+                "operation_evidence": "using and processing your Personal Data",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000029",
+                "evidence": "and you agree and consent to the Company using and processing your Personal Data for the Purposes and in the manner as identified in this Notice."
+              },
+              {
+                "id": "s000030",
+                "label": "none",
+                "basis": "policy_meta_or_heading",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000030",
+                "evidence": ""
+              },
+              {
+                "id": "s000031",
+                "label": "processing",
+                "basis": "explicit_operation",
+                "practice_scope": "operator_or_partner_practice",
+                "data_operation": "use_or_analyze",
+                "operation_evidence": "use and process your data for other purposes",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000031",
+                "evidence": "The Company may also use and process your data for other purposes such as (“Additional Purposes”):"
+              },
+              {
+                "id": "s000032",
+                "label": "processing",
+                "basis": "explicit_operation",
+                "practice_scope": "operator_or_partner_practice",
+                "data_operation": "use_or_analyze",
+                "operation_evidence": "to send you alerts, newsletters, updates, mailers, promotional materials, special privileges, festive greetings",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000032",
+                "evidence": "When you are subscribed, to send you alerts, newsletters, updates, mailers, promotional materials, special privileges, festive greetings from the Company, its partners, sponsors or advertisers;"
+              },
+              {
+                "id": "s000033",
+                "label": "processing",
+                "basis": "inherited_list_or_table_operation",
+                "practice_scope": "operator_or_partner_practice",
+                "data_operation": "use_or_analyze",
+                "operation_evidence": "by way of post, telephone call, short message service (SMS), by hand, by email and/or other electronic means",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000033",
+                "evidence": "by way of post, telephone call, short message service (SMS), by hand, by email and/or other electronic means."
+              },
+              {
+                "id": "s000034",
+                "label": "none",
+                "basis": "policy_meta_or_heading",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000034",
+                "evidence": ""
+              },
+              {
+                "id": "s000035",
+                "label": "none",
+                "basis": "right_or_request_only",
+                "practice_scope": "data_subject_right_or_request",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000035",
+                "evidence": ""
+              },
+              {
+                "id": "s000036",
+                "label": "none",
+                "basis": "policy_meta_or_heading",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000036",
+                "evidence": ""
+              },
+              {
+                "id": "s000037",
+                "label": "none",
+                "basis": "invalid_or_nonpolicy_text",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000037",
+                "evidence": ""
+              },
+              {
+                "id": "s000038",
+                "label": "none",
+                "basis": "invalid_or_nonpolicy_text",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000038",
+                "evidence": ""
+              },
+              {
+                "id": "s000039",
+                "label": "none",
+                "basis": "invalid_or_nonpolicy_text",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000039",
+                "evidence": ""
+              },
+              {
+                "id": "s000040",
+                "label": "processing_and_minimization",
+                "basis": "optout_stops_processing",
+                "practice_scope": "operator_or_partner_practice",
+                "data_operation": "use_or_analyze",
+                "operation_evidence": "unsubscribe to the processing of your Personal Data for Additional Purposes by the Company",
+                "limit_dimension": "occurrence_condition",
+                "limiting_evidence": "in order not to receive any email in the future",
+                "evidence_source_id": "s000040",
+                "evidence": "If you wish to unsubscribe to the processing of your Personal Data for Additional Purposes by the Company, please click on the link “Unsubscribe” which is embedded in the relevant email in order not to receive any email in the future."
+              }
+            ]
+          },
+          "accepted_ids": [
+            "s000001",
+            "s000002",
+            "s000003",
+            "s000004",
+            "s000005",
+            "s000006",
+            "s000007",
+            "s000008",
+            "s000009",
+            "s000010",
+            "s000011",
+            "s000012",
+            "s000013",
+            "s000014",
+            "s000015",
+            "s000016",
+            "s000017",
+            "s000018",
+            "s000019",
+            "s000020",
+            "s000021",
+            "s000022",
+            "s000023",
+            "s000024",
+            "s000025",
+            "s000026",
+            "s000027",
+            "s000028",
+            "s000029",
+            "s000030",
+            "s000031",
+            "s000032",
+            "s000033",
+            "s000034",
+            "s000035",
+            "s000036",
+            "s000037",
+            "s000038",
+            "s000039",
+            "s000040"
+          ],
+          "unresolved_ids": [],
+          "validation_errors": [],
+          "usage": {
+            "prompt_tokens": 11096,
+            "completion_tokens": 7316,
+            "total_tokens": 18412
+          }
+        }
+      ]
+    },
+    {
+      "chunk_id": 2,
+      "attempts": [
+        {
+          "attempt": 1,
+          "status": "partial_attempt",
+          "input": {
+            "policy_id": "policy_06563",
+            "chunk_id": 2,
+            "document_outline": [
+              {
+                "id": "s000002",
+                "text": "This Privacy Policy (\"Policy\") describes what data are collected by JoyRide (the \"Company,\" “we,” “us,” and “our”) and how the information is used and shared by the Company, its subsidiaries and affiliated companies."
+              },
+              {
+                "id": "s000003",
+                "text": "Defined terms used here shall bear the same meaning as defined in our Terms and Conditions of Use, unless otherwise stated."
+              },
+              {
+                "id": "s000004",
+                "text": "As a condition for use of our service, you are consenting to this Policy and the collection, use, access, transfer, storage and processing of your Personal Data as described in this Policy."
+              },
+              {
+                "id": "s000005",
+                "text": "Personal Data simply means any information or data that can be used to distinguish, identify or contact you."
+              },
+              {
+                "id": "s000006",
+                "text": "Our privacy policy values and protects your personal data under the Data Privacy Act of 2012 and the laws of the Philippines and is in compliance with leading global practices and regulations around data privacy and protection."
+              },
+              {
+                "id": "s000007",
+                "text": "Collection of Personal Data"
+              },
+              {
+                "id": "s000008",
+                "text": "\"Personal Data\" or “Personal Information” shall refer to any information which identifies you, including but not limited to: your name, LTO-issued driver's license number, NBI clearance number, government issued identification card number, nationality, address, mobile number, telephone number, email address, credit card details, debit card details, race, gender, date of birth, marital status, educational background, financial background, personal interests, your occupation, designation and the organization your work in including its industry, and any other relevant information about you which you may have provided to the Company in registration or application forms in whatever format, and/or any other relevant information about you that has been stored, collected, used and processed by the Company which may include sensitive information such as relating to your health, religion, political views, and device location while accessing the application."
+              },
+              {
+                "id": "s000021",
+                "text": "Purposes of Processing"
+              },
+              {
+                "id": "s000030",
+                "text": "Additional Purposes of Processing"
+              },
+              {
+                "id": "s000034",
+                "text": "Revocation of Consent and Unsubscribing"
+              },
+              {
+                "id": "s000036",
+                "text": "Data Privacy Compliance Officer"
+              },
+              {
+                "id": "s000041",
+                "text": "Transfer of Personal Data to Other Jurisdictions"
+              },
+              {
+                "id": "s000044",
+                "text": "Disclosure to Third Parties"
+              },
+              {
+                "id": "s000050",
+                "text": "Access & Correction of Personal Data; Requests and Inquiries, Limiting the Processing of Personal Data"
+              },
+              {
+                "id": "s000054",
+                "text": "Links to Third-Party Websites"
+              },
+              {
+                "id": "s000058",
+                "text": "Personal Information from Minors and Other Individuals"
+              },
+              {
+                "id": "s000069",
+                "text": "Acknowledgement and Consent; Changes to Policy"
+              }
+            ],
+            "anchors": [
+              {
+                "id": "s000036",
+                "text": "Data Privacy Compliance Officer"
+              },
+              {
+                "id": "s000041",
+                "text": "Transfer of Personal Data to Other Jurisdictions"
+              },
+              {
+                "id": "s000044",
+                "text": "Disclosure to Third Parties"
+              },
+              {
+                "id": "s000047",
+                "text": "The third parties include, without limitation:"
+              },
+              {
+                "id": "s000050",
+                "text": "Access & Correction of Personal Data; Requests and Inquiries, Limiting the Processing of Personal Data"
+              },
+              {
+                "id": "s000054",
+                "text": "Links to Third-Party Websites"
+              },
+              {
+                "id": "s000058",
+                "text": "Personal Information from Minors and Other Individuals"
+              },
+              {
+                "id": "s000069",
+                "text": "Acknowledgement and Consent; Changes to Policy"
+              }
+            ],
+            "sentences": [
+              {
+                "id": "s000037",
+                "text": "Mobile #: +639177176048",
+                "target": false,
+                "paragraph_id": "p000030",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000036",
+                "section_heading": "Data Privacy Compliance Officer",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000038",
+                "text": "Email: devops@joyride.com.ph",
+                "target": false,
+                "paragraph_id": "p000031",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000036",
+                "section_heading": "Data Privacy Compliance Officer",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000039",
+                "text": "Company E-mail: help@joyride.com.ph",
+                "target": false,
+                "paragraph_id": "p000032",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000036",
+                "section_heading": "Data Privacy Compliance Officer",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000040",
+                "text": "If you wish to unsubscribe to the processing of your Personal Data for Additional Purposes by the Company, please click on the link “Unsubscribe” which is embedded in the relevant email in order not to receive any email in the future.",
+                "target": false,
+                "paragraph_id": "p000033",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000036",
+                "section_heading": "Data Privacy Compliance Officer",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000041",
+                "text": "Transfer of Personal Data to Other Jurisdictions",
+                "target": true,
+                "paragraph_id": "p000034",
+                "paragraph_role": "heading",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000041",
+                "section_heading": "Transfer of Personal Data to Other Jurisdictions",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000042",
+                "text": "Your Personal Data may be transferred to, stored, used and processed in a jurisdiction other than the country, province, and city in which you are domiciled (“Alternate Country”) while using any services provided by the Company, and/or where the Company’s servers are located outside of your home country or in an Alternate Country.",
+                "target": true,
+                "paragraph_id": "p000035",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000041",
+                "section_heading": "Transfer of Personal Data to Other Jurisdictions",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000043",
+                "text": "You understand and consent to the transfer of your Personal Data out of your home country or Alternate Country as described herein.",
+                "target": true,
+                "paragraph_id": "p000035",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "2",
+                "section_heading_id": "s000041",
+                "section_heading": "Transfer of Personal Data to Other Jurisdictions",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000044",
+                "text": "Disclosure to Third Parties",
+                "target": true,
+                "paragraph_id": "p000036",
+                "paragraph_role": "heading",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000044",
+                "section_heading": "Disclosure to Third Parties",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000045",
+                "text": "Your Personal Data may be transferred, accessed or disclosed to third parties for the above-stated Purposes and Additional Purposes.",
+                "target": true,
+                "paragraph_id": "p000037",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000044",
+                "section_heading": "Disclosure to Third Parties",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": "",
+                "poligraph": {
+                  "relations": "BE_SHARED",
+                  "actors": "UNSPECIFIED_ACTOR",
+                  "data_types": "personal information",
+                  "purposes": "services"
+                }
+              },
+              {
+                "id": "s000046",
+                "text": "Further, the Company may engage other companies, service providers or individuals to perform functions on its behalf, and consequently may provide access to or disclose your Personal Data to such service providers or third parties.",
+                "target": true,
+                "paragraph_id": "p000037",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "2",
+                "section_heading_id": "s000044",
+                "section_heading": "Disclosure to Third Parties",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": "",
+                "poligraph": {
+                  "relations": "BE_SHARED; COLLECT",
+                  "actors": "UNSPECIFIED_ACTOR; service provider; we",
+                  "data_types": "personal information",
+                  "purposes": "services"
+                }
+              },
+              {
+                "id": "s000047",
+                "text": "The third parties include, without limitation:",
+                "target": true,
+                "paragraph_id": "p000037",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "3",
+                "section_heading_id": "s000044",
+                "section_heading": "Disclosure to Third Parties",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000048",
+                "text": "The Company’s partners, which include parties with whom the Company collaborates with for certain events, programs and activities; event management companies and event sponsors; marketing research companies; service providers, including, information technology (IT) service providers for infrastructure, software and development work; professional advisors and external auditors, including legal advisors, financial advisors and consultants; and Governmental authorities to comply with statutory, regulatory and governmental requirements.",
+                "target": true,
+                "paragraph_id": "p000038",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000044",
+                "section_heading": "Disclosure to Third Parties",
+                "list_anchor_id": "s000047",
+                "list_anchor": "The third parties include, without limitation:",
+                "composed_with_anchor": "The third parties include, without limitation: The Company’s partners, which include parties with whom the Company collaborates with for certain events, programs and activities; event management companies and event sponsors; marketing research companies; service providers, including, information technology (IT) service providers for infrastructure, software and development work; professional advisors and external auditors, including legal advisors, financial advisors and consultants; and Governmental authorities to comply with statutory, regulatory and governmental requirements."
+              },
+              {
+                "id": "s000049",
+                "text": "Your Personal Data may also be shared in connection with a corporate transaction, such as a sale of a subsidiary or a division, merger, consolidation, or asset sale, or in the unlikely event of winding-up.",
+                "target": true,
+                "paragraph_id": "p000039",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000044",
+                "section_heading": "Disclosure to Third Parties",
+                "list_anchor_id": "s000047",
+                "list_anchor": "The third parties include, without limitation:",
+                "composed_with_anchor": "The third parties include, without limitation: Your Personal Data may also be shared in connection with a corporate transaction, such as a sale of a subsidiary or a division, merger, consolidation, or asset sale, or in the unlikely event of winding-up."
+              },
+              {
+                "id": "s000050",
+                "text": "Access & Correction of Personal Data; Requests and Inquiries, Limiting the Processing of Personal Data",
+                "target": true,
+                "paragraph_id": "p000040",
+                "paragraph_role": "heading",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000050",
+                "section_heading": "Access & Correction of Personal Data; Requests and Inquiries, Limiting the Processing of Personal Data",
+                "list_anchor_id": "s000047",
+                "list_anchor": "The third parties include, without limitation:",
+                "composed_with_anchor": "The third parties include, without limitation: Access & Correction of Personal Data; Requests and Inquiries, Limiting the Processing of Personal Data"
+              },
+              {
+                "id": "s000051",
+                "text": "Subject to exceptions under applicable laws, you may request for access to and/or request correction of your Personal Data, request to limit the processing of your Personal Data for the Additional Purposes and/or make any inquiries regarding your Personal Data by contacting the Company or the Data Processing Compliance Officer at the address and contact details indicated above.",
+                "target": true,
+                "paragraph_id": "p000041",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000050",
+                "section_heading": "Access & Correction of Personal Data; Requests and Inquiries, Limiting the Processing of Personal Data",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000052",
+                "text": "The Company reserves the right to impose a reasonable fee for access of your Personal Data.",
+                "target": true,
+                "paragraph_id": "p000041",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "2",
+                "section_heading_id": "s000050",
+                "section_heading": "Access & Correction of Personal Data; Requests and Inquiries, Limiting the Processing of Personal Data",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000053",
+                "text": "The Company has the right to refuse the your requests to access and/or make any correction to your Personal Data for the reasons permitted under the laws, such as but not limited to instances where the expense of providing access to you is disproportionate to the risks to your or another person’s privacy.",
+                "target": true,
+                "paragraph_id": "p000042",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000050",
+                "section_heading": "Access & Correction of Personal Data; Requests and Inquiries, Limiting the Processing of Personal Data",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000054",
+                "text": "Links to Third-Party Websites",
+                "target": true,
+                "paragraph_id": "p000043",
+                "paragraph_role": "heading",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000054",
+                "section_heading": "Links to Third-Party Websites",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000055",
+                "text": "The Company website may contain links to third-party websites.",
+                "target": true,
+                "paragraph_id": "p000044",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000054",
+                "section_heading": "Links to Third-Party Websites",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000056",
+                "text": "The Company is not responsible for the collection, use, maintenance, sharing, or disclosure of data and information by such third parties.",
+                "target": true,
+                "paragraph_id": "p000044",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "2",
+                "section_heading_id": "s000054",
+                "section_heading": "Links to Third-Party Websites",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000057",
+                "text": "If you provide information directly to such sites, the privacy policy and terms of service on those sites are applicable and the Company is not responsible for the information processing practices or privacy policies of such sites.",
+                "target": true,
+                "paragraph_id": "p000044",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "3",
+                "section_heading_id": "s000054",
+                "section_heading": "Links to Third-Party Websites",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000058",
+                "text": "Personal Information from Minors and Other Individuals",
+                "target": true,
+                "paragraph_id": "p000045",
+                "paragraph_role": "heading",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000058",
+                "section_heading": "Personal Information from Minors and Other Individuals",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000059",
+                "text": "If you are a parent or legal guardian, please do not allow a minor (individuals under 18 years of age) under your care to submit Personal Data to the Company.",
+                "target": true,
+                "paragraph_id": "p000046",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000058",
+                "section_heading": "Personal Information from Minors and Other Individuals",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": "",
+                "poligraph": {
+                  "relations": "BE_SHARED",
+                  "actors": "we",
+                  "data_types": "personal information @children"
+                }
+              },
+              {
+                "id": "s000060",
+                "text": "In the event that such Personal Data is provided to the Company, you hereby consent to the processing of the minor’s Personal Data and personally accept and agree to be bound by this Policy and take responsibility for his or her actions.",
+                "target": true,
+                "paragraph_id": "p000046",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "2",
+                "section_heading_id": "s000058",
+                "section_heading": "Personal Information from Minors and Other Individuals",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000061",
+                "text": "In some circumstances you may have provided personal data relating to other individuals (such as your spouse, family members or friends) and in such circumstances you represent and warrant that you are authorized to provide their personal data to the Company and that you have obtained their consent for their personal data be processed and used in the manner as set forth in this Policy.",
+                "target": true,
+                "paragraph_id": "p000047",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000058",
+                "section_heading": "Personal Information from Minors and Other Individuals",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000062",
+                "text": "Cookie Policy",
+                "target": true,
+                "paragraph_id": "p000048",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000058",
+                "section_heading": "Personal Information from Minors and Other Individuals",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000063",
+                "text": "The Company’s website uses cookies to improve the user experience and ensure that it is functioning effectively, and on occasion also to provide marketing information or advertise online, either directly or through third parties.",
+                "target": true,
+                "paragraph_id": "p000049",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000058",
+                "section_heading": "Personal Information from Minors and Other Individuals",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": "",
+                "poligraph": {
+                  "relations": "USE",
+                  "actors": "UNSPECIFIED_ACTOR",
+                  "data_types": "cookie / pixel tag",
+                  "purposes": "advertising; services"
+                }
+              },
+              {
+                "id": "s000064",
+                "text": "The Company’s Cookie Policy is part of its Privacy Policy.",
+                "target": true,
+                "paragraph_id": "p000049",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "2",
+                "section_heading_id": "s000058",
+                "section_heading": "Personal Information from Minors and Other Individuals",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000065",
+                "text": "To provide you with a more personalized and responsive service, the Company needs to remember and store information about how you use the Company’s website through the use of cookies.",
+                "target": true,
+                "paragraph_id": "p000050",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000058",
+                "section_heading": "Personal Information from Minors and Other Individuals",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": "",
+                "poligraph": {
+                  "relations": "STORE",
+                  "actors": "we",
+                  "data_types": "cookie / pixel tag",
+                  "purposes": "services"
+                }
+              },
+              {
+                "id": "s000066",
+                "text": "Whenever you use the Company’s website, information may be collected using cookies and other technologies.",
+                "target": true,
+                "paragraph_id": "p000050",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "2",
+                "section_heading_id": "s000058",
+                "section_heading": "Personal Information from Minors and Other Individuals",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000067",
+                "text": "By using the website, you agree to the Company’s use of cookies as described in this Cookie Policy.",
+                "target": true,
+                "paragraph_id": "p000050",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "3",
+                "section_heading_id": "s000058",
+                "section_heading": "Personal Information from Minors and Other Individuals",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000068",
+                "text": "If you do not wish for your Personal Data to be collected via cookies on the Websites, you may deactivate cookies by adjusting your internet browser settings to disable, block or deactivate cookies, by deleting your browsing history and clearing the cache from your internet browser.",
+                "target": true,
+                "paragraph_id": "p000051",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000058",
+                "section_heading": "Personal Information from Minors and Other Individuals",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000069",
+                "text": "Acknowledgement and Consent; Changes to Policy",
+                "target": true,
+                "paragraph_id": "p000052",
+                "paragraph_role": "heading",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000069",
+                "section_heading": "Acknowledgement and Consent; Changes to Policy",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000070",
+                "text": "By communicating with the Company, using the Company’s services, purchasing products from the Company or by virtue of your engagement with the Company, you acknowledge that you have read and understood this Notice and agree and consent to the use, processing and transfer of your Personal Data by the Company as described in this Policy.",
+                "target": true,
+                "paragraph_id": "p000053",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000069",
+                "section_heading": "Acknowledgement and Consent; Changes to Policy",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000071",
+                "text": "The Company has the right to modify, update or amend the terms of this Policy and its Cookie Policy at any time as it deems necessary by placing the updated Policy and on the Websites.",
+                "target": true,
+                "paragraph_id": "p000054",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000069",
+                "section_heading": "Acknowledgement and Consent; Changes to Policy",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000072",
+                "text": "By continuing to communicate the Company, using the Company’s services, purchasing products from the Company or by your continued engagement with the Company following the modifications, updates or amendments to this Policy, such actions shall be deemed your acceptance of such modifications, updates or amendments.",
+                "target": true,
+                "paragraph_id": "p000054",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "2",
+                "section_heading_id": "s000069",
+                "section_heading": "Acknowledgement and Consent; Changes to Policy",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000073",
+                "text": "In the event of any conflict between the English and other language versions, if any, the English version shall prevail.",
+                "target": true,
+                "paragraph_id": "p000055",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000069",
+                "section_heading": "Acknowledgement and Consent; Changes to Policy",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              }
+            ],
+            "target_ids": [
+              "s000041",
+              "s000042",
+              "s000043",
+              "s000044",
+              "s000045",
+              "s000046",
+              "s000047",
+              "s000048",
+              "s000049",
+              "s000050",
+              "s000051",
+              "s000052",
+              "s000053",
+              "s000054",
+              "s000055",
+              "s000056",
+              "s000057",
+              "s000058",
+              "s000059",
+              "s000060",
+              "s000061",
+              "s000062",
+              "s000063",
+              "s000064",
+              "s000065",
+              "s000066",
+              "s000067",
+              "s000068",
+              "s000069",
+              "s000070",
+              "s000071",
+              "s000072",
+              "s000073"
+            ]
+          },
+          "response": {
+            "decisions": [
+              {
+                "id": "s000041",
+                "label": "none",
+                "basis": "policy_meta_or_heading",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000041",
+                "evidence": ""
+              },
+              {
+                "id": "s000042",
+                "label": "processing",
+                "basis": "explicit_operation",
+                "practice_scope": "operator_or_partner_practice",
+                "data_operation": "share_sell_or_transfer",
+                "operation_evidence": "may be transferred, stored, used and processed in a jurisdiction other than the country, province, and city in which you are domiciled",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000042",
+                "evidence": "may be transferred, stored, used and processed in a jurisdiction other than the country, province, and city in which you are domiciled"
+              },
+              {
+                "id": "s000043",
+                "label": "processing",
+                "basis": "permission_before_processing",
+                "practice_scope": "operator_or_partner_practice",
+                "data_operation": "share_sell_or_transfer",
+                "operation_evidence": "consent to the transfer of your Personal Data out of your home country or Alternate Country",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000043",
+                "evidence": "consent to the transfer of your Personal Data out of your home country or Alternate Country"
+              },
+              {
+                "id": "s000044",
+                "label": "none",
+                "basis": "policy_meta_or_heading",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000044",
+                "evidence": ""
+              },
+              {
+                "id": "s000045",
+                "label": "processing",
+                "basis": "explicit_operation",
+                "practice_scope": "operator_or_partner_practice",
+                "data_operation": "share_sell_or_transfer",
+                "operation_evidence": "Your Personal Data may be transferred, accessed or disclosed to third parties",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000045",
+                "evidence": "Your Personal Data may be transferred, accessed or disclosed to third parties"
+              },
+              {
+                "id": "s000046",
+                "label": "processing",
+                "basis": "explicit_operation",
+                "practice_scope": "operator_or_partner_practice",
+                "data_operation": "share_sell_or_transfer",
+                "operation_evidence": "may provide access to or disclose your Personal Data to such service providers or third parties",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000046",
+                "evidence": "may provide access to or disclose your Personal Data to such service providers or third parties"
+              },
+              {
+                "id": "s000047",
+                "label": "none",
+                "basis": "policy_meta_or_heading",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000047",
+                "evidence": ""
+              },
+              {
+                "id": "s000048",
+                "label": "processing",
+                "basis": "inherited_list_or_table_operation",
+                "practice_scope": "operator_or_partner_practice",
+                "data_operation": "share_sell_or_transfer",
+                "operation_evidence": "The third parties include, without limitation: The Company’s partners",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000048",
+                "evidence": "The third parties include, without limitation: The Company’s partners"
+              },
+              {
+                "id": "s000049",
+                "label": "processing_and_minimization",
+                "basis": "exclusive_purpose_or_condition",
+                "practice_scope": "operator_or_partner_practice",
+                "data_operation": "share_sell_or_transfer",
+                "operation_evidence": "may also be shared",
+                "limit_dimension": "occurrence_condition",
+                "limiting_evidence": "in connection with a corporate transaction, such as a sale of a subsidiary or a division, merger, consolidation, or asset sale, or in the unlikely event of winding-up",
+                "evidence_source_id": "s000049",
+                "evidence": "may also be shared"
+              },
+              {
+                "id": "s000050",
+                "label": "none",
+                "basis": "policy_meta_or_heading",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000050",
+                "evidence": ""
+              },
+              {
+                "id": "s000051",
+                "label": "none",
+                "basis": "right_or_request_only",
+                "practice_scope": "data_subject_right_or_request",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000051",
+                "evidence": ""
+              },
+              {
+                "id": "s000052",
+                "label": "none",
+                "basis": "no_data_operation",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000052",
+                "evidence": ""
+              },
+              {
+                "id": "s000053",
+                "label": "none",
+                "basis": "right_or_request_only",
+                "practice_scope": "data_subject_right_or_request",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000053",
+                "evidence": ""
+              },
+              {
+                "id": "s000054",
+                "label": "none",
+                "basis": "policy_meta_or_heading",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000054",
+                "evidence": ""
+              },
+              {
+                "id": "s000055",
+                "label": "none",
+                "basis": "no_data_operation",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000055",
+                "evidence": ""
+              },
+              {
+                "id": "s000056",
+                "label": "none",
+                "basis": "invalid_or_nonpolicy_text",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000056",
+                "evidence": ""
+              },
+              {
+                "id": "s000057",
+                "label": "none",
+                "basis": "invalid_or_nonpolicy_text",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000057",
+                "evidence": ""
+              },
+              {
+                "id": "s000058",
+                "label": "none",
+                "basis": "policy_meta_or_heading",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000058",
+                "evidence": ""
+              },
+              {
+                "id": "s000059",
+                "label": "none",
+                "basis": "invalid_or_nonpolicy_text",
+                "practice_scope": "user_conduct_rule",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000059",
+                "evidence": ""
+              },
+              {
+                "id": "s000060",
+                "label": "processing",
+                "basis": "permission_before_processing",
+                "practice_scope": "operator_or_partner_practice",
+                "data_operation": "use_or_analyze",
+                "operation_evidence": "you hereby consent to the processing of the minor’s Personal Data",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000060",
+                "evidence": "you hereby consent to the processing of the minor’s Personal Data"
+              },
+              {
+                "id": "s000061",
+                "label": "none",
+                "basis": "invalid_or_nonpolicy_text",
+                "practice_scope": "user_conduct_rule",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000061",
+                "evidence": ""
+              },
+              {
+                "id": "s000062",
+                "label": "none",
+                "basis": "policy_meta_or_heading",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000062",
+                "evidence": ""
+              },
+              {
+                "id": "s000063",
+                "label": "processing",
+                "basis": "explicit_operation",
+                "practice_scope": "operator_or_partner_practice",
+                "data_operation": "use_or_analyze",
+                "operation_evidence": "The Company’s website uses cookies to improve the user experience",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000063",
+                "evidence": "The Company’s website uses cookies to improve the user experience"
+              },
+              {
+                "id": "s000064",
+                "label": "none",
+                "basis": "policy_meta_or_heading",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000064",
+                "evidence": ""
+              },
+              {
+                "id": "s000065",
+                "label": "processing",
+                "basis": "explicit_operation",
+                "practice_scope": "operator_or_partner_practice",
+                "data_operation": "store_or_retain",
+                "operation_evidence": "remember and store information about how you use the Company’s website through the use of cookies",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000065",
+                "evidence": "remember and store information about how you use the Company’s website through the use of cookies"
+              },
+              {
+                "id": "s000066",
+                "label": "processing",
+                "basis": "explicit_operation",
+                "practice_scope": "operator_or_partner_practice",
+                "data_operation": "collect_or_receive",
+                "operation_evidence": "information may be collected using cookies and other technologies",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000066",
+                "evidence": "information may be collected using cookies and other technologies"
+              },
+              {
+                "id": "s000067",
+                "label": "processing",
+                "basis": "permission_before_processing",
+                "practice_scope": "operator_or_partner_practice",
+                "data_operation": "use_or_analyze",
+                "operation_evidence": "agree to the Company’s use of cookies",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000067",
+                "evidence": "agree to the Company’s use of cookies"
+              },
+              {
+                "id": "s000068",
+                "label": "processing_and_minimization",
+                "basis": "optout_stops_processing",
+                "practice_scope": "operator_or_partner_practice",
+                "data_operation": "collect_or_receive",
+                "operation_evidence": "to be collected via cookies",
+                "limit_dimension": "occurrence_condition",
+                "limiting_evidence": "you may deactivate cookies by adjusting your internet browser settings to disable, block or deactivate cookies",
+                "evidence_source_id": "s000068",
+                "evidence": "to be collected via cookies"
+              },
+              {
+                "id": "s000069",
+                "label": "none",
+                "basis": "policy_meta_or_heading",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000069",
+                "evidence": ""
+              },
+              {
+                "id": "s000070",
+                "label": "processing",
+                "basis": "permission_before_processing",
+                "practice_scope": "operator_or_partner_practice",
+                "data_operation": "use_or_analyze",
+                "operation_evidence": "agree and consent to the use, processing and transfer of your Personal Data by the Company",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000070",
+                "evidence": "agree and consent to the use, processing and transfer of your Personal Data by the Company"
+              },
+              {
+                "id": "s000071",
+                "label": "none",
+                "basis": "policy_meta_or_heading",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000071",
+                "evidence": ""
+              },
+              {
+                "id": "s000072",
+                "label": "none",
+                "basis": "invalid_or_nonpolicy_text",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000072",
+                "evidence": ""
+              },
+              {
+                "id": "s000073",
+                "label": "none",
+                "basis": "policy_meta_or_heading",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000073",
+                "evidence": ""
+              }
+            ]
+          },
+          "accepted_ids": [
+            "s000041",
+            "s000043",
+            "s000044",
+            "s000045",
+            "s000046",
+            "s000047",
+            "s000048",
+            "s000049",
+            "s000050",
+            "s000051",
+            "s000052",
+            "s000053",
+            "s000054",
+            "s000055",
+            "s000056",
+            "s000057",
+            "s000058",
+            "s000059",
+            "s000060",
+            "s000061",
+            "s000062",
+            "s000063",
+            "s000064",
+            "s000065",
+            "s000066",
+            "s000067",
+            "s000068",
+            "s000069",
+            "s000070",
+            "s000071",
+            "s000072",
+            "s000073"
+          ],
+          "unresolved_ids": [
+            "s000042"
+          ],
+          "validation_errors": [
+            "ValueError: s000042: operation evidence must be in the target proposition"
+          ],
+          "usage": {
+            "prompt_tokens": 6506,
+            "completion_tokens": 8591,
+            "total_tokens": 15097
+          }
+        },
+        {
+          "attempt": 2,
+          "status": "success",
+          "input": {
+            "policy_id": "policy_06563",
+            "chunk_id": 2,
+            "document_outline": [
+              {
+                "id": "s000002",
+                "text": "This Privacy Policy (\"Policy\") describes what data are collected by JoyRide (the \"Company,\" “we,” “us,” and “our”) and how the information is used and shared by the Company, its subsidiaries and affiliated companies."
+              },
+              {
+                "id": "s000003",
+                "text": "Defined terms used here shall bear the same meaning as defined in our Terms and Conditions of Use, unless otherwise stated."
+              },
+              {
+                "id": "s000004",
+                "text": "As a condition for use of our service, you are consenting to this Policy and the collection, use, access, transfer, storage and processing of your Personal Data as described in this Policy."
+              },
+              {
+                "id": "s000005",
+                "text": "Personal Data simply means any information or data that can be used to distinguish, identify or contact you."
+              },
+              {
+                "id": "s000006",
+                "text": "Our privacy policy values and protects your personal data under the Data Privacy Act of 2012 and the laws of the Philippines and is in compliance with leading global practices and regulations around data privacy and protection."
+              },
+              {
+                "id": "s000007",
+                "text": "Collection of Personal Data"
+              },
+              {
+                "id": "s000008",
+                "text": "\"Personal Data\" or “Personal Information” shall refer to any information which identifies you, including but not limited to: your name, LTO-issued driver's license number, NBI clearance number, government issued identification card number, nationality, address, mobile number, telephone number, email address, credit card details, debit card details, race, gender, date of birth, marital status, educational background, financial background, personal interests, your occupation, designation and the organization your work in including its industry, and any other relevant information about you which you may have provided to the Company in registration or application forms in whatever format, and/or any other relevant information about you that has been stored, collected, used and processed by the Company which may include sensitive information such as relating to your health, religion, political views, and device location while accessing the application."
+              },
+              {
+                "id": "s000021",
+                "text": "Purposes of Processing"
+              },
+              {
+                "id": "s000030",
+                "text": "Additional Purposes of Processing"
+              },
+              {
+                "id": "s000034",
+                "text": "Revocation of Consent and Unsubscribing"
+              },
+              {
+                "id": "s000036",
+                "text": "Data Privacy Compliance Officer"
+              },
+              {
+                "id": "s000041",
+                "text": "Transfer of Personal Data to Other Jurisdictions"
+              },
+              {
+                "id": "s000044",
+                "text": "Disclosure to Third Parties"
+              },
+              {
+                "id": "s000050",
+                "text": "Access & Correction of Personal Data; Requests and Inquiries, Limiting the Processing of Personal Data"
+              },
+              {
+                "id": "s000054",
+                "text": "Links to Third-Party Websites"
+              },
+              {
+                "id": "s000058",
+                "text": "Personal Information from Minors and Other Individuals"
+              },
+              {
+                "id": "s000069",
+                "text": "Acknowledgement and Consent; Changes to Policy"
+              }
+            ],
+            "anchors": [
+              {
+                "id": "s000036",
+                "text": "Data Privacy Compliance Officer"
+              },
+              {
+                "id": "s000041",
+                "text": "Transfer of Personal Data to Other Jurisdictions"
+              },
+              {
+                "id": "s000044",
+                "text": "Disclosure to Third Parties"
+              },
+              {
+                "id": "s000047",
+                "text": "The third parties include, without limitation:"
+              },
+              {
+                "id": "s000050",
+                "text": "Access & Correction of Personal Data; Requests and Inquiries, Limiting the Processing of Personal Data"
+              },
+              {
+                "id": "s000054",
+                "text": "Links to Third-Party Websites"
+              },
+              {
+                "id": "s000058",
+                "text": "Personal Information from Minors and Other Individuals"
+              },
+              {
+                "id": "s000069",
+                "text": "Acknowledgement and Consent; Changes to Policy"
+              }
+            ],
+            "sentences": [
+              {
+                "id": "s000037",
+                "text": "Mobile #: +639177176048",
+                "target": false,
+                "paragraph_id": "p000030",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000036",
+                "section_heading": "Data Privacy Compliance Officer",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000038",
+                "text": "Email: devops@joyride.com.ph",
+                "target": false,
+                "paragraph_id": "p000031",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000036",
+                "section_heading": "Data Privacy Compliance Officer",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000039",
+                "text": "Company E-mail: help@joyride.com.ph",
+                "target": false,
+                "paragraph_id": "p000032",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000036",
+                "section_heading": "Data Privacy Compliance Officer",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000040",
+                "text": "If you wish to unsubscribe to the processing of your Personal Data for Additional Purposes by the Company, please click on the link “Unsubscribe” which is embedded in the relevant email in order not to receive any email in the future.",
+                "target": false,
+                "paragraph_id": "p000033",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000036",
+                "section_heading": "Data Privacy Compliance Officer",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000041",
+                "text": "Transfer of Personal Data to Other Jurisdictions",
+                "target": false,
+                "paragraph_id": "p000034",
+                "paragraph_role": "heading",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000041",
+                "section_heading": "Transfer of Personal Data to Other Jurisdictions",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000042",
+                "text": "Your Personal Data may be transferred to, stored, used and processed in a jurisdiction other than the country, province, and city in which you are domiciled (“Alternate Country”) while using any services provided by the Company, and/or where the Company’s servers are located outside of your home country or in an Alternate Country.",
+                "target": true,
+                "paragraph_id": "p000035",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000041",
+                "section_heading": "Transfer of Personal Data to Other Jurisdictions",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000043",
+                "text": "You understand and consent to the transfer of your Personal Data out of your home country or Alternate Country as described herein.",
+                "target": false,
+                "paragraph_id": "p000035",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "2",
+                "section_heading_id": "s000041",
+                "section_heading": "Transfer of Personal Data to Other Jurisdictions",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000044",
+                "text": "Disclosure to Third Parties",
+                "target": false,
+                "paragraph_id": "p000036",
+                "paragraph_role": "heading",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000044",
+                "section_heading": "Disclosure to Third Parties",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000045",
+                "text": "Your Personal Data may be transferred, accessed or disclosed to third parties for the above-stated Purposes and Additional Purposes.",
+                "target": false,
+                "paragraph_id": "p000037",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000044",
+                "section_heading": "Disclosure to Third Parties",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": "",
+                "poligraph": {
+                  "relations": "BE_SHARED",
+                  "actors": "UNSPECIFIED_ACTOR",
+                  "data_types": "personal information",
+                  "purposes": "services"
+                }
+              },
+              {
+                "id": "s000046",
+                "text": "Further, the Company may engage other companies, service providers or individuals to perform functions on its behalf, and consequently may provide access to or disclose your Personal Data to such service providers or third parties.",
+                "target": false,
+                "paragraph_id": "p000037",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "2",
+                "section_heading_id": "s000044",
+                "section_heading": "Disclosure to Third Parties",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": "",
+                "poligraph": {
+                  "relations": "BE_SHARED; COLLECT",
+                  "actors": "UNSPECIFIED_ACTOR; service provider; we",
+                  "data_types": "personal information",
+                  "purposes": "services"
+                }
+              },
+              {
+                "id": "s000047",
+                "text": "The third parties include, without limitation:",
+                "target": false,
+                "paragraph_id": "p000037",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "3",
+                "section_heading_id": "s000044",
+                "section_heading": "Disclosure to Third Parties",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000048",
+                "text": "The Company’s partners, which include parties with whom the Company collaborates with for certain events, programs and activities; event management companies and event sponsors; marketing research companies; service providers, including, information technology (IT) service providers for infrastructure, software and development work; professional advisors and external auditors, including legal advisors, financial advisors and consultants; and Governmental authorities to comply with statutory, regulatory and governmental requirements.",
+                "target": false,
+                "paragraph_id": "p000038",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000044",
+                "section_heading": "Disclosure to Third Parties",
+                "list_anchor_id": "s000047",
+                "list_anchor": "The third parties include, without limitation:",
+                "composed_with_anchor": "The third parties include, without limitation: The Company’s partners, which include parties with whom the Company collaborates with for certain events, programs and activities; event management companies and event sponsors; marketing research companies; service providers, including, information technology (IT) service providers for infrastructure, software and development work; professional advisors and external auditors, including legal advisors, financial advisors and consultants; and Governmental authorities to comply with statutory, regulatory and governmental requirements."
+              },
+              {
+                "id": "s000049",
+                "text": "Your Personal Data may also be shared in connection with a corporate transaction, such as a sale of a subsidiary or a division, merger, consolidation, or asset sale, or in the unlikely event of winding-up.",
+                "target": false,
+                "paragraph_id": "p000039",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000044",
+                "section_heading": "Disclosure to Third Parties",
+                "list_anchor_id": "s000047",
+                "list_anchor": "The third parties include, without limitation:",
+                "composed_with_anchor": "The third parties include, without limitation: Your Personal Data may also be shared in connection with a corporate transaction, such as a sale of a subsidiary or a division, merger, consolidation, or asset sale, or in the unlikely event of winding-up."
+              },
+              {
+                "id": "s000050",
+                "text": "Access & Correction of Personal Data; Requests and Inquiries, Limiting the Processing of Personal Data",
+                "target": false,
+                "paragraph_id": "p000040",
+                "paragraph_role": "heading",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000050",
+                "section_heading": "Access & Correction of Personal Data; Requests and Inquiries, Limiting the Processing of Personal Data",
+                "list_anchor_id": "s000047",
+                "list_anchor": "The third parties include, without limitation:",
+                "composed_with_anchor": "The third parties include, without limitation: Access & Correction of Personal Data; Requests and Inquiries, Limiting the Processing of Personal Data"
+              },
+              {
+                "id": "s000051",
+                "text": "Subject to exceptions under applicable laws, you may request for access to and/or request correction of your Personal Data, request to limit the processing of your Personal Data for the Additional Purposes and/or make any inquiries regarding your Personal Data by contacting the Company or the Data Processing Compliance Officer at the address and contact details indicated above.",
+                "target": false,
+                "paragraph_id": "p000041",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000050",
+                "section_heading": "Access & Correction of Personal Data; Requests and Inquiries, Limiting the Processing of Personal Data",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000052",
+                "text": "The Company reserves the right to impose a reasonable fee for access of your Personal Data.",
+                "target": false,
+                "paragraph_id": "p000041",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "2",
+                "section_heading_id": "s000050",
+                "section_heading": "Access & Correction of Personal Data; Requests and Inquiries, Limiting the Processing of Personal Data",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000053",
+                "text": "The Company has the right to refuse the your requests to access and/or make any correction to your Personal Data for the reasons permitted under the laws, such as but not limited to instances where the expense of providing access to you is disproportionate to the risks to your or another person’s privacy.",
+                "target": false,
+                "paragraph_id": "p000042",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000050",
+                "section_heading": "Access & Correction of Personal Data; Requests and Inquiries, Limiting the Processing of Personal Data",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000054",
+                "text": "Links to Third-Party Websites",
+                "target": false,
+                "paragraph_id": "p000043",
+                "paragraph_role": "heading",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000054",
+                "section_heading": "Links to Third-Party Websites",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000055",
+                "text": "The Company website may contain links to third-party websites.",
+                "target": false,
+                "paragraph_id": "p000044",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000054",
+                "section_heading": "Links to Third-Party Websites",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000056",
+                "text": "The Company is not responsible for the collection, use, maintenance, sharing, or disclosure of data and information by such third parties.",
+                "target": false,
+                "paragraph_id": "p000044",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "2",
+                "section_heading_id": "s000054",
+                "section_heading": "Links to Third-Party Websites",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000057",
+                "text": "If you provide information directly to such sites, the privacy policy and terms of service on those sites are applicable and the Company is not responsible for the information processing practices or privacy policies of such sites.",
+                "target": false,
+                "paragraph_id": "p000044",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "3",
+                "section_heading_id": "s000054",
+                "section_heading": "Links to Third-Party Websites",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000058",
+                "text": "Personal Information from Minors and Other Individuals",
+                "target": false,
+                "paragraph_id": "p000045",
+                "paragraph_role": "heading",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000058",
+                "section_heading": "Personal Information from Minors and Other Individuals",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000059",
+                "text": "If you are a parent or legal guardian, please do not allow a minor (individuals under 18 years of age) under your care to submit Personal Data to the Company.",
+                "target": false,
+                "paragraph_id": "p000046",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000058",
+                "section_heading": "Personal Information from Minors and Other Individuals",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": "",
+                "poligraph": {
+                  "relations": "BE_SHARED",
+                  "actors": "we",
+                  "data_types": "personal information @children"
+                }
+              },
+              {
+                "id": "s000060",
+                "text": "In the event that such Personal Data is provided to the Company, you hereby consent to the processing of the minor’s Personal Data and personally accept and agree to be bound by this Policy and take responsibility for his or her actions.",
+                "target": false,
+                "paragraph_id": "p000046",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "2",
+                "section_heading_id": "s000058",
+                "section_heading": "Personal Information from Minors and Other Individuals",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000061",
+                "text": "In some circumstances you may have provided personal data relating to other individuals (such as your spouse, family members or friends) and in such circumstances you represent and warrant that you are authorized to provide their personal data to the Company and that you have obtained their consent for their personal data be processed and used in the manner as set forth in this Policy.",
+                "target": false,
+                "paragraph_id": "p000047",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000058",
+                "section_heading": "Personal Information from Minors and Other Individuals",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000062",
+                "text": "Cookie Policy",
+                "target": false,
+                "paragraph_id": "p000048",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000058",
+                "section_heading": "Personal Information from Minors and Other Individuals",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000063",
+                "text": "The Company’s website uses cookies to improve the user experience and ensure that it is functioning effectively, and on occasion also to provide marketing information or advertise online, either directly or through third parties.",
+                "target": false,
+                "paragraph_id": "p000049",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000058",
+                "section_heading": "Personal Information from Minors and Other Individuals",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": "",
+                "poligraph": {
+                  "relations": "USE",
+                  "actors": "UNSPECIFIED_ACTOR",
+                  "data_types": "cookie / pixel tag",
+                  "purposes": "advertising; services"
+                }
+              },
+              {
+                "id": "s000064",
+                "text": "The Company’s Cookie Policy is part of its Privacy Policy.",
+                "target": false,
+                "paragraph_id": "p000049",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "2",
+                "section_heading_id": "s000058",
+                "section_heading": "Personal Information from Minors and Other Individuals",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000065",
+                "text": "To provide you with a more personalized and responsive service, the Company needs to remember and store information about how you use the Company’s website through the use of cookies.",
+                "target": false,
+                "paragraph_id": "p000050",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000058",
+                "section_heading": "Personal Information from Minors and Other Individuals",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": "",
+                "poligraph": {
+                  "relations": "STORE",
+                  "actors": "we",
+                  "data_types": "cookie / pixel tag",
+                  "purposes": "services"
+                }
+              },
+              {
+                "id": "s000066",
+                "text": "Whenever you use the Company’s website, information may be collected using cookies and other technologies.",
+                "target": false,
+                "paragraph_id": "p000050",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "2",
+                "section_heading_id": "s000058",
+                "section_heading": "Personal Information from Minors and Other Individuals",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000067",
+                "text": "By using the website, you agree to the Company’s use of cookies as described in this Cookie Policy.",
+                "target": false,
+                "paragraph_id": "p000050",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "3",
+                "section_heading_id": "s000058",
+                "section_heading": "Personal Information from Minors and Other Individuals",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000068",
+                "text": "If you do not wish for your Personal Data to be collected via cookies on the Websites, you may deactivate cookies by adjusting your internet browser settings to disable, block or deactivate cookies, by deleting your browsing history and clearing the cache from your internet browser.",
+                "target": false,
+                "paragraph_id": "p000051",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000058",
+                "section_heading": "Personal Information from Minors and Other Individuals",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000069",
+                "text": "Acknowledgement and Consent; Changes to Policy",
+                "target": false,
+                "paragraph_id": "p000052",
+                "paragraph_role": "heading",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000069",
+                "section_heading": "Acknowledgement and Consent; Changes to Policy",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000070",
+                "text": "By communicating with the Company, using the Company’s services, purchasing products from the Company or by virtue of your engagement with the Company, you acknowledge that you have read and understood this Notice and agree and consent to the use, processing and transfer of your Personal Data by the Company as described in this Policy.",
+                "target": false,
+                "paragraph_id": "p000053",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000069",
+                "section_heading": "Acknowledgement and Consent; Changes to Policy",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000071",
+                "text": "The Company has the right to modify, update or amend the terms of this Policy and its Cookie Policy at any time as it deems necessary by placing the updated Policy and on the Websites.",
+                "target": false,
+                "paragraph_id": "p000054",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000069",
+                "section_heading": "Acknowledgement and Consent; Changes to Policy",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000072",
+                "text": "By continuing to communicate the Company, using the Company’s services, purchasing products from the Company or by your continued engagement with the Company following the modifications, updates or amendments to this Policy, such actions shall be deemed your acceptance of such modifications, updates or amendments.",
+                "target": false,
+                "paragraph_id": "p000054",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "2",
+                "section_heading_id": "s000069",
+                "section_heading": "Acknowledgement and Consent; Changes to Policy",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000073",
+                "text": "In the event of any conflict between the English and other language versions, if any, the English version shall prevail.",
+                "target": false,
+                "paragraph_id": "p000055",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000069",
+                "section_heading": "Acknowledgement and Consent; Changes to Policy",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              }
+            ],
+            "target_ids": [
+              "s000042"
+            ],
+            "repair_errors": [
+              "ValueError: s000042: operation evidence must be in the target proposition"
+            ]
+          },
+          "response": {
+            "decisions": [
+              {
+                "id": "s000042",
+                "label": "processing_and_minimization",
+                "basis": "explicit_operation",
+                "practice_scope": "operator_or_partner_practice",
+                "data_operation": "share_sell_or_transfer",
+                "operation_evidence": "may be transferred to, stored, used and processed",
+                "limit_dimension": "storage_location",
+                "limiting_evidence": "in a jurisdiction other than the country, province, and city in which you are domiciled (“Alternate Country”)",
+                "evidence_source_id": "s000042",
+                "evidence": "Your Personal Data may be transferred to, stored, used and processed in a jurisdiction other than the country, province, and city in which you are domiciled (“Alternate Country”)"
+              }
+            ]
+          },
+          "accepted_ids": [
+            "s000042"
+          ],
+          "unresolved_ids": [],
+          "validation_errors": [],
+          "usage": {
+            "prompt_tokens": 6398,
+            "completion_tokens": 1123,
+            "total_tokens": 7521
+          }
+        }
+      ]
+    }
+  ]
+}

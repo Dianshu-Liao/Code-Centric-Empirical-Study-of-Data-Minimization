@@ -1,0 +1,441 @@
+=== FILE: AndroidManifest.xml ===
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    package="com.example.securenotes">
+
+    <application
+        android:allowBackup="false"
+        android:icon="@mipmap/ic_launcher"
+        android:label="@string/app_name"
+        android:roundIcon="@mipmap/ic_launcher_round"
+        android:supportsRtl="true"
+        android:theme="@style/Theme.AppCompat.Light.DarkActionBar"
+        android:fullBackupContent="@xml/backup_rules"
+        android:dataExtractionRules="@xml/data_extraction_rules">
+        <activity
+            android:name=".MainActivity"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+        <activity
+            android:name=".NoteEditorActivity"
+            android:exported="false"
+            android:parentActivityName=".MainActivity" />
+    </application>
+
+</manifest>
+
+=== FILE: res/xml/backup_rules.xml ===
+<?xml version="1.0" encoding="utf-8"?>
+<full-backup-content>
+    <exclude domain="sharedpref" path="." />
+    <exclude domain="database" path="." />
+    <exclude domain="file" path="." />
+    <exclude domain="cache" path="." />
+</full-backup-content>
+
+=== FILE: res/xml/data_extraction_rules.xml ===
+<?xml version="1.0" encoding="utf-8"?>
+<data-extraction-rules>
+    <cloud-backup>
+        <exclude domain="sharedpref" path="." />
+        <exclude domain="database" path="." />
+        <exclude domain="file" path="." />
+    </cloud-backup>
+    <device-transfer>
+        <exclude domain="sharedpref" path="." />
+        <exclude domain="database" path="." />
+        <exclude domain="file" path="." />
+    </device-transfer>
+</data-extraction-rules>
+
+=== FILE: res/values/strings.xml ===
+<resources>
+    <string name="app_name">Secure Notes</string>
+    <string name="add_note">Add Note</string>
+    <string name="delete">Delete</string>
+    <string name="save">Save</string>
+    <string name="cancel">Cancel</string>
+    <string name="title_hint">Title</string>
+    <string name="content_hint">Note content</string>
+    <string name="no_notes">No notes yet. Tap + to create one.</string>
+    <string name="delete_confirm">Delete this note?</string>
+    <string name="yes">Yes</string>
+    <string name="no">No</string>
+    <string name="encryption_error">Encryption error occurred</string>
+    <string name="decryption_error">Decryption error occurred</string>
+    <string name="biometric_prompt_title">Authenticate to access note</string>
+    <string name="biometric_prompt_subtitle">Use biometric to decrypt note</string>
+    <string name="biometric_prompt_cancel">Cancel</string>
+    <string name="biometric_not_available">Biometric authentication not available</string>
+    <string name="authentication_failed">Authentication failed</string>
+</resources>
+
+=== FILE: res/layout/activity_main.xml ===
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.coordinatorlayout.widget.CoordinatorLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res/material"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+
+    <androidx.recyclerview.widget.RecyclerView
+        android:id="@+id/recyclerView"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:padding="8dp" />
+
+    <TextView
+        android:id="@+id/emptyView"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="center"
+        android:text="@string/no_notes"
+        android:textSize="16sp"
+        android:visibility="gone" />
+
+    <com.google.android.material.floatingactionbutton.FloatingActionButton
+        android:id="@+id/fabAddNote"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="bottom|end"
+        android:layout_margin="16dp"
+        android:contentDescription="@string/add_note"
+        app:srcCompat="@android:drawable/ic_input_add" />
+
+</androidx.coordinatorlayout.widget.CoordinatorLayout>
+
+=== FILE: res/layout/activity_note_editor.xml ===
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:padding="16dp">
+
+    <EditText
+        android:id="@+id/editTitle"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:hint="@string/title_hint"
+        android:inputType="text"
+        android:textSize="20sp"
+        android:textStyle="bold" />
+
+    <EditText
+        android:id="@+id/editContent"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:layout_marginTop="16dp"
+        android:gravity="top"
+        android:hint="@string/content_hint"
+        android:inputType="textMultiLine" />
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:layout_marginTop="16dp">
+
+        <Button
+            android:id="@+id/btnSave"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:layout_marginEnd="8dp"
+            android:text="@string/save" />
+
+        <Button
+            android:id="@+id/btnCancel"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:layout_marginStart="8dp"
+            android:text="@string/cancel" />
+    </LinearLayout>
+
+</LinearLayout>
+
+=== FILE: res/layout/item_note.xml ===
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.cardview.widget.CardView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res/material"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_margin="4dp"
+    app:cardCornerRadius="4dp"
+    app:cardElevation="2dp">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="12dp">
+
+        <TextView
+            android:id="@+id/textTitle"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:textSize="18sp"
+            android:textStyle="bold"
+            android:maxLines="1"
+            android:ellipsize="end" />
+
+        <TextView
+            android:id="@+id/textPreview"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:textSize="14sp"
+            android:maxLines="2"
+            android:ellipsize="end" />
+
+        <TextView
+            android:id="@+id/textTimestamp"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:textSize="12sp"
+            android:textColor="#888888" />
+
+    </LinearLayout>
+
+</androidx.cardview.widget.CardView>
+
+=== FILE: build.gradle ===
+plugins {
+    id 'com.android.application'
+}
+
+android {
+    compileSdk 33
+
+    defaultConfig {
+        applicationId "com.example.securenotes"
+        minSdk 23
+        targetSdk 33
+        versionCode 1
+        versionName "1.0"
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled true
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+            buildConfigField "boolean", "DEBUG_MODE", "false"
+        }
+        debug {
+            buildConfigField "boolean", "DEBUG_MODE", "true"
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_1_8
+        targetCompatibility JavaVersion.VERSION_1_8
+    }
+}
+
+dependencies {
+    implementation 'androidx.appcompat:appcompat:1.6.1'
+    implementation 'com.google.android.material:material:1.9.0'
+    implementation 'androidx.recyclerview:recyclerview:1.3.0'
+    implementation 'androidx.cardview:cardview:1.0.0'
+    implementation 'androidx.biometric:biometric:1.1.0'
+}
+
+=== FILE: proguard-rules.pro ===
+-keepattributes *Annotation*
+-keepattributes SourceFile,LineNumberTable
+-renamesourcefileattribute SourceFile
+
+-assumenosideeffects class android.util.Log {
+    public static *** d(...);
+    public static *** v(...);
+    public static *** i(...);
+    public static *** w(...);
+    public static *** e(...);
+}
+
+=== FILE: MainActivity.java ===
+package com.example.securenotes;
+
+import android.app.AlertDialog;
+import android.content.Intent;
+import android.os.Bundle;
+import android.view.View;
+import android.widget.TextView;
+import android.widget.Toast;
+
+import androidx.appcompat.app.AppCompatActivity;
+import androidx.recyclerview.widget.LinearLayoutManager;
+import androidx.recyclerview.widget.RecyclerView;
+
+import com.google.android.material.floatingactionbutton.FloatingActionButton;
+
+import java.util.List;
+
+public class MainActivity extends AppCompatActivity implements NotesAdapter.OnNoteClickListener {
+
+    private RecyclerView recyclerView;
+    private TextView emptyView;
+    private NotesAdapter adapter;
+    private NoteDatabase database;
+
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        setContentView(R.layout.activity_main);
+
+        database = new NoteDatabase(this);
+
+        recyclerView = findViewById(R.id.recyclerView);
+        emptyView = findViewById(R.id.emptyView);
+        FloatingActionButton fabAddNote = findViewById(R.id.fabAddNote);
+
+        recyclerView.setLayoutManager(new LinearLayoutManager(this));
+        adapter = new NotesAdapter(this);
+        recyclerView.setAdapter(adapter);
+
+        fabAddNote.setOnClickListener(v -> {
+            Intent intent = new Intent(MainActivity.this, NoteEditorActivity.class);
+            startActivity(intent);
+        });
+
+        loadNotes();
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        loadNotes();
+    }
+
+    private void loadNotes() {
+        List<Note> notes = database.getAllNotes();
+        adapter.setNotes(notes);
+
+        if (notes.isEmpty()) {
+            recyclerView.setVisibility(View.GONE);
+            emptyView.setVisibility(View.VISIBLE);
+        } else {
+            recyclerView.setVisibility(View.VISIBLE);
+            emptyView.setVisibility(View.GONE);
+        }
+    }
+
+    @Override
+    public void onNoteClick(Note note) {
+        Intent intent = new Intent(this, NoteEditorActivity.class);
+        intent.putExtra("NOTE_ID", note.getId());
+        startActivity(intent);
+    }
+
+    @Override
+    public void onNoteLongClick(Note note) {
+        new AlertDialog.Builder(this)
+                .setMessage(R.string.delete_confirm)
+                .setPositiveButton(R.string.yes, (dialog, which) -> {
+                    database.deleteNote(note.getId());
+                    loadNotes();
+                    Toast.makeText(this, R.string.delete, Toast.LENGTH_SHORT).show();
+                })
+                .setNegativeButton(R.string.no, null)
+                .show();
+    }
+
+    @Override
+    protected void onDestroy() {
+        super.onDestroy();
+        if (database != null) {
+            database.close();
+        }
+    }
+}
+
+=== FILE: NoteEditorActivity.java ===
+package com.example.securenotes;
+
+import android.os.Bundle;
+import android.widget.Button;
+import android.widget.EditText;
+import android.widget.Toast;
+
+import androidx.appcompat.app.AppCompatActivity;
+
+public class NoteEditorActivity extends AppCompatActivity {
+
+    private EditText editTitle;
+    private EditText editContent;
+    private NoteDatabase database;
+    private CryptoManager cryptoManager;
+    private long noteId = -1;
+
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        setContentView(R.layout.activity_note_editor);
+
+        database = new NoteDatabase(this);
+        cryptoManager = new CryptoManager();
+
+        editTitle = findViewById(R.id.editTitle);
+        editContent = findViewById(R.id.editContent);
+        Button btnSave = findViewById(R.id.btnSave);
+        Button btnCancel = findViewById(R.id.btnCancel);
+
+        noteId = getIntent().getLongExtra("NOTE_ID", -1);
+
+        if (noteId != -1) {
+            loadNote();
+        }
+
+        btnSave.setOnClickListener(v -> saveNote());
+        btnCancel.setOnClickListener(v -> finish());
+    }
+
+    private void loadNote() {
+        Note note = database.getNoteById(noteId);
+        if (note != null) {
+            editTitle.setText(note.getTitle());
+            try {
+                String decryptedContent = cryptoManager.decrypt(note.getEncryptedContent());
+                editContent.setText(decryptedContent);
+            } catch (Exception e) {
+                if (BuildConfig.DEBUG_MODE) {
+                    e.printStackTrace();
+                }
+                Toast.makeText(this, R.string.decryption_error, Toast.LENGTH_SHORT).show();
+                finish();
+            }
+        }
+    }
+
+    private void saveNote() {
+        String title = editTitle.getText().toString().trim();
+        String content = editContent.getText().toString().trim();
+
+        if (title.isEmpty()) {
+            editTitle.setError("Title required");
+            return;
+        }
+
+        try {
+            String encryptedContent = cryptoManager.encrypt(content);
+            long timestamp = System.currentTimeMillis();
+
+            if (noteId == -1) {
+                database.insertNote(title, encryptedContent, timestamp);
+            } else {
+                database.updateNote(noteId, title, encryptedContent, timestamp);
+            }
+
+            finish();
+        } catch (Exception e) {
+            if (BuildConfig.DEBUG_MODE) {
+                e.printStackTrace();
+            }
+            Toast.makeText(this, R.string.encryption_error, Toast.LENGTH_SHORT).show();
+        }

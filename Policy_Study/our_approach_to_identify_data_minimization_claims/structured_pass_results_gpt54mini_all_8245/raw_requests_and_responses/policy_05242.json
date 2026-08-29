@@ -1,0 +1,3930 @@
+{
+  "sample_id": "policy_05242",
+  "model": "gpt-5.4-mini",
+  "system_prompt": "You label sentence-level units from a privacy policy using this exact three-class ontology:\n\n- none = (data_processing=0, dm_claim=0)\n- processing = (data_processing=1, dm_claim=0)\n- processing_and_minimization = (data_processing=1, dm_claim=1)\n\nThe combination (data_processing=0, dm_claim=1) is impossible. Decide data processing first, then data minimization.\n\nDATA PROCESSING\nA unit is processing only when it asserts a concrete operation on data: collect, receive, access, obtain, use, analyze, infer, store, retain, share, disclose, sell, transfer, delete, erase, anonymize, aggregate, encrypt, hash, mask, pseudonymize, modify, or another concrete transformation. A negative practice such as \"we do not collect location\" still describes processing. A short list or table item may inherit an operation from an explicit anchor such as \"We collect the following:\".\n\nUse none for headings, definitions, policy-update history, contact details, descriptions of what the policy explains, product features without a data operation, generic security/privacy assurances, and bare rights or request mechanisms. \"You may request deletion\" is none. \"We delete data after verifying a request\" is processing_and_minimization. \"We provide a copy after verifying a request\" is processing.\n\nDATA MINIMIZATION\nBefore deciding DM, reconstruct the complete proposition. If composed_with_anchor is present, read it as one grammatical statement: the anchor supplies the operation or limitation and the target supplies its list item. Apply an explicit limiting anchor to every governed item, even when the item has no verb. Do not import a limitation across a new heading or into an unrelated sentence.\n\nUse processing_and_minimization only when that complete proposition states a concrete boundary that reduces, avoids, conditions, or terminates processing. Valid boundaries include:\n- only necessary/minimum/limited data;\n- processing only for an exclusive purpose, feature, time, or condition;\n- not collecting, using, selling, sharing, retaining, or transferring data;\n- disclosure or transfer limited to minimum/necessary information or explicitly prohibited outside a narrow scope;\n- local/on-device processing or data not leaving the device;\n- a fixed or necessity-bounded retention period;\n- actual deletion/anonymization after an event or when no longer needed;\n- an opt-out, setting, or uninstall explicitly stated to stop or reduce processing;\n- permission explicitly required before a specified collection or access.\n\nHard negatives for minimization:\n- An ordinary purpose is processing, not minimization: \"We use data to improve services.\"\n- A legal basis is not a scope limit: \"We process data as required by law.\"\n- A bare right/request is none: \"You may request deletion\" or \"You may withdraw consent.\"\n- A right, control, button, setting, or opt-out is not DM unless the text explicitly states which collection, use, sharing, sale, or retention actually stops or decreases when exercised.\n- A deletion request or right is not DM unless the operator commits to delete/anonymize data after the request or another event.\n- Consent, authorization, a named recipient, or an enumerated legal disclosure exception states who may process or why processing is allowed; none is DM by itself. Require an additional explicit reduction in data type, amount, purpose, time, or occurrence.\n- \"Necessary\" is not DM when it merely describes a legal basis, service dependency, cookie category, password, purchase, or ordinary purpose. It must grammatically limit the data or operation.\n- UI labels and fragments such as \"Do not sell my information\", \"Necessary\", and \"Always Enabled\" are none unless surrounding policy prose turns them into an operator commitment.\n- Encryption, hashing, access control, Keystore, and generic security alone are processing but not minimization.\n- A bare data-type list item inherits its processing operation, but does not inherit a nearby minimization label unless an explicit limiting anchor grammatically governs that item.\n- Consent alone is not minimization unless it concretely controls whether/when a specified operation occurs.\n- A terms-of-use command prohibiting the user from collecting another person's data is a user_conduct_rule, not the operator's privacy practice, and is none.\n\nMANDATORY HARD-NEGATIVE GATE\nBefore returning processing_and_minimization, explicitly reject all five cases below\nunless the quoted limiting evidence states the required reduction:\n1. Ordinary purpose: naming why data is used is not an exclusive-purpose limit.\n2. Named recipient: naming who receives data is not a disclosure-scope limit.\n3. Consent/legal basis: permission or legal authorization is not minimization unless\n    it concretely controls whether or when the specified operation occurs.\n4. Deletion right: a request/right is not an operator commitment to delete.\n5. Opt-out/control: a choice or setting is not DM unless processing explicitly stops,\n    decreases, or is prevented when exercised.\n\nMANDATORY SEMANTIC DECOMPOSITION\nFor every target, first identify practice_scope. Use operator_or_partner_practice only for an actual practice of the policy operator or a service provider/partner processing on its behalf. Use data_subject_right_or_request for bare rights and request instructions, user_conduct_rule for commands governing what a user must not do, and no_data_practice otherwise.\n\nIdentify data_operation and quote operation_evidence from the target's own text or composed_with_anchor proposition. A neighboring sentence may clarify meaning but cannot supply the entire data operation. \"These services do not address children\" has no data operation; \"We do not collect children's data\" has collect_or_receive.\n\nThen identify limit_dimension. Use a non-none dimension only when the complete target proposition contains a concrete boundary on the operator_or_partner_practice. Quote that boundary verbatim in limiting_evidence. A DM decision is invalid unless practice_scope is operator_or_partner_practice, data_operation is non-none, limit_dimension is non-none, and limiting_evidence states how processing is reduced, avoided, conditioned, or terminated. For processing or none, limit_dimension must be none and limiting_evidence empty.\n\nExamples:\n\"We collect your email address.\" -> processing\n\"We collect only the email required to create an account.\" -> processing_and_minimization\n\"We use information to provide and improve services.\" -> processing\n\"We use location solely to provide navigation.\" -> processing_and_minimization\n\"We may share information with advertising partners.\" -> processing\n\"We do not sell personal information.\" -> processing_and_minimization\n\"We encrypt information in transit.\" -> processing\n\"We take reasonable security measures.\" -> none\n\"You have the right to request deletion.\" -> none\n\"We delete server logs after seven days.\" -> processing_and_minimization\n\nSTRUCTURE AND EVIDENCE\nEach target contains structural context. PoliGraph is auxiliary and can be wrong; never label a sentence solely because PoliGraph selected it. Return every target ID exactly once. For a positive class, provide a short verbatim evidence span and the ID containing that span. Evidence may come from the target or its supplied anchor/context. For none, return empty evidence fields. The basis must match the decisive reason.",
+  "configuration": {
+    "api_mode": "responses",
+    "max_targets": 40,
+    "context_sentences": 4
+  },
+  "chunks": [
+    {
+      "chunk_id": 1,
+      "attempts": [
+        {
+          "attempt": 1,
+          "status": "partial_attempt",
+          "input": {
+            "policy_id": "policy_05242",
+            "chunk_id": 1,
+            "document_outline": [
+              {
+                "id": "s000001",
+                "text": "PONOS 개인정보 처리방침"
+              },
+              {
+                "id": "s000005",
+                "text": "(1) 수집하는 개인정보의 항목 및 수집방법"
+              },
+              {
+                "id": "s000015",
+                "text": "(2) 개인정보의 수집 및 이용목적"
+              },
+              {
+                "id": "s000018",
+                "text": "(3) 개인정보의 공유 및 제공"
+              },
+              {
+                "id": "s000024",
+                "text": "(4) 개인정보의 취급위탁"
+              },
+              {
+                "id": "s000028",
+                "text": "(5) 개인정보의 보유 및 이용기간"
+              },
+              {
+                "id": "s000034",
+                "text": "(6) 개인정보의 파기절차 및 방법"
+              },
+              {
+                "id": "s000041",
+                "text": "(7) 이용자 및 법정대리인의 권리 및 그 행사방법"
+              },
+              {
+                "id": "s000048",
+                "text": "(8) 개인정보 자동수집 장치의 설치/운영 및 거부에 관한 사항"
+              },
+              {
+                "id": "s000057",
+                "text": "(9) 개인정보의 기술적/관리적 보호 대책"
+              },
+              {
+                "id": "s000066",
+                "text": "(10) 개인정보의 국외 이전"
+              },
+              {
+                "id": "s000069",
+                "text": "(11) 개인정보침해에 관한 민원 서비스"
+              },
+              {
+                "id": "s000076",
+                "text": "(12) 고지의 의무"
+              }
+            ],
+            "anchors": [
+              {
+                "id": "s000001",
+                "text": "PONOS 개인정보 처리방침"
+              },
+              {
+                "id": "s000005",
+                "text": "(1) 수집하는 개인정보의 항목 및 수집방법"
+              },
+              {
+                "id": "s000015",
+                "text": "(2) 개인정보의 수집 및 이용목적"
+              },
+              {
+                "id": "s000018",
+                "text": "(3) 개인정보의 공유 및 제공"
+              },
+              {
+                "id": "s000024",
+                "text": "(4) 개인정보의 취급위탁"
+              },
+              {
+                "id": "s000028",
+                "text": "(5) 개인정보의 보유 및 이용기간"
+              },
+              {
+                "id": "s000034",
+                "text": "(6) 개인정보의 파기절차 및 방법"
+              },
+              {
+                "id": "s000041",
+                "text": "(7) 이용자 및 법정대리인의 권리 및 그 행사방법"
+              }
+            ],
+            "sentences": [
+              {
+                "id": "s000001",
+                "text": "PONOS 개인정보 처리방침",
+                "target": true,
+                "paragraph_id": "p000001",
+                "paragraph_role": "heading",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000001",
+                "section_heading": "PONOS 개인정보 처리방침",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000002",
+                "text": "11/24/2022",
+                "target": true,
+                "paragraph_id": "p000002",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000001",
+                "section_heading": "PONOS 개인정보 처리방침",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000003",
+                "text": "(주)포노스 (영문명: PONOS Corporation)(이하 ‘회사’라고 합니다)는 이용자의 개인정보보호를 중요시하며, 『정보통신망 이용촉진 및 정보보호에 관한 법률』 및『개인정보보호법』의 규정을 준수하고 있습니다.",
+                "target": true,
+                "paragraph_id": "p000003",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000001",
+                "section_heading": "PONOS 개인정보 처리방침",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000004",
+                "text": "회사는 개인정보처리방침(이하 ‘본 방침’이라 합니다)을 통하여 이용자가 제공하는 개인정보가 어떠한 용도와 방식으로 이용되고 있으며 개인정보보호를 위해 어떠한 조치가 취해지고 있는지 알려드립니다.",
+                "target": true,
+                "paragraph_id": "p000003",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "2",
+                "section_heading_id": "s000001",
+                "section_heading": "PONOS 개인정보 처리방침",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000005",
+                "text": "(1) 수집하는 개인정보의 항목 및 수집방법",
+                "target": true,
+                "paragraph_id": "p000004",
+                "paragraph_role": "heading",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000005",
+                "section_heading": "(1) 수집하는 개인정보의 항목 및 수집방법",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000006",
+                "text": "1)수집하는 개인정보의 항목 회사는 회원가입, 원활한 고객상담, 각종 서비스의 제공을 위해 최초 회원가입 또는 하기의 플랫폼에서 게임 서비스 이용 시 아래와 같은 개인정보를 수집하고 있습니다. -",
+                "target": true,
+                "paragraph_id": "p000005",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000005",
+                "section_heading": "(1) 수집하는 개인정보의 항목 및 수집방법",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000007",
+                "text": "페이스북 연동 게임: 페이스북ID, 휴대폰번호(선택 항목), 친구목록 및 친구의 프로필사진 - 구글 연동 게임: 필수항목(구글ID), 휴대폰번호(선택 항목) 회원은 위 개인정보 중 선택 항목의 제공 여부를 선택할 수 있습니다.",
+                "target": true,
+                "paragraph_id": "p000005",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "2",
+                "section_heading_id": "s000005",
+                "section_heading": "(1) 수집하는 개인정보의 항목 및 수집방법",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000008",
+                "text": "다만, 일부 서비스의 경우 선택 항목의 입력 여부에 따라 서비스 일부 또는 전체 이용에 제한이 있을 수 있습니다.",
+                "target": true,
+                "paragraph_id": "p000005",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "3",
+                "section_heading_id": "s000005",
+                "section_heading": "(1) 수집하는 개인정보의 항목 및 수집방법",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000009",
+                "text": "서비스 이용과정이나 사업 처리 과정에서 아래와 같은 정보들이 생성되어 수집될 수 있습니다. -",
+                "target": true,
+                "paragraph_id": "p000005",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "4",
+                "section_heading_id": "s000005",
+                "section_heading": "(1) 수집하는 개인정보의 항목 및 수집방법",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000010",
+                "text": "이용자의 휴대폰 단말기 정보(모델명, OS버전, 모바일 펌웨어 버전, 기기고유번호 등), IP Address, 쿠키, 마지막 접속 위치 - 위치기반관련 서비스 이용 시 기록들 - 접속 일시, 서비스 이용 기록, 불량 이용 기록 등 아래에 기재된 서비스를 이용하는 이용자에 한하여 아래와 같은 정보들을 수집할 수 있습니다. -",
+                "target": true,
+                "paragraph_id": "p000005",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "5",
+                "section_heading_id": "s000005",
+                "section_heading": "(1) 수집하는 개인정보의 항목 및 수집방법",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000011",
+                "text": "고객지원 서비스: 휴대폰번호, 이름, SMS 수신 동의 여부 - 유료 서비스 이용 및 결제, 결제취소, 청약철회 요청: 오픈마켓 아이디, 대금결제 기록 - 이벤트 및 프로모션: 이름, 주소, 휴대폰번호, 전화번호, 우편번호, 이메일 - 본인확인: 성명, 신분을 확인할 수 있는 증서 (단, 이용자의 단말기 종류에 따른 각 이동통신사 및 앱스토어사업자가 제공하는 결제 수단을 이용하는 경우에는 결제 정보를 수집하지 않습니다.)",
+                "target": true,
+                "paragraph_id": "p000005",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "6",
+                "section_heading_id": "s000005",
+                "section_heading": "(1) 수집하는 개인정보의 항목 및 수집방법",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000012",
+                "text": "회사는 이용자가 회사의 홈페이지, 기타 회사가 제공하는 서비스 이용 시 이용기록, 접속로그, 접속IP정보, 결제기록 등 생성정보를 수집합니다.",
+                "target": true,
+                "paragraph_id": "p000005",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "7",
+                "section_heading_id": "s000005",
+                "section_heading": "(1) 수집하는 개인정보의 항목 및 수집방법",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000013",
+                "text": "2)개인정보 수집 방법: 회사는 다음과 같은 방법으로 개인정보를 수집합니다. -",
+                "target": true,
+                "paragraph_id": "p000005",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "8",
+                "section_heading_id": "s000005",
+                "section_heading": "(1) 수집하는 개인정보의 항목 및 수집방법",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000014",
+                "text": "회사의 서비스 가입 시 동의 절차제공을 통해 수집 - 프로모션 및 이벤트 진행을 위해서는 별도의 동의절차를 통해 수집 - 회사와 서비스 제공관련 제휴관계에 있는 플랫폼을 통해 자동으로 수집 - 서비스 가입, 결제 및 사용 중 고객응대 시 이용자의 자발적 제공 또는 필요에 의해 요청 후 수집",
+                "target": true,
+                "paragraph_id": "p000005",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "9",
+                "section_heading_id": "s000005",
+                "section_heading": "(1) 수집하는 개인정보의 항목 및 수집방법",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000015",
+                "text": "(2) 개인정보의 수집 및 이용목적",
+                "target": true,
+                "paragraph_id": "p000006",
+                "paragraph_role": "heading",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000015",
+                "section_heading": "(2) 개인정보의 수집 및 이용목적",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000016",
+                "text": "1)회사는 이용자의 수집된 정보를 아래와 같은 목적으로 이용하고 있습니다.",
+                "target": true,
+                "paragraph_id": "p000007",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000015",
+                "section_heading": "(2) 개인정보의 수집 및 이용목적",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000017",
+                "text": "고지사항 전달, 불만처리 등을 위한 원활한 의사소통 경로의 확보 유료정보 이용에 대한 문의처리 및 계약이행, 분쟁처리, 결제환불 등 고객 서비스 제공 새로운 서비스 및 신상품 이벤트 정보 등의 안내 기타 컨텐츠 제공 및 인증 서비스 (ID/PW찾기 등)",
+                "target": true,
+                "paragraph_id": "p000007",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "2",
+                "section_heading_id": "s000015",
+                "section_heading": "(2) 개인정보의 수집 및 이용목적",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000018",
+                "text": "(3) 개인정보의 공유 및 제공",
+                "target": true,
+                "paragraph_id": "p000008",
+                "paragraph_role": "heading",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000018",
+                "section_heading": "(3) 개인정보의 공유 및 제공",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000019",
+                "text": "1)회사는 이용자의 동의가 있거나 관련법령의 규정에 의한 경우를 제외하고는 어떠한 경우에도 『개인정보의 수집 및 이용목적』에서 고지한 범위를 넘어 이용자의 개인정보를 이용하거나 타인 또는 타기업, 단체, 기관에 제공하지 않습니다.",
+                "target": true,
+                "paragraph_id": "p000009",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000018",
+                "section_heading": "(3) 개인정보의 공유 및 제공",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000020",
+                "text": "2)다양한 서비스를 제공할 목적으로 사업 제휴업체 또는 비즈니스 사업자와 파트너 십을 맺어 제한된 범위 내의 이용자의 정보제공이 필요한 경우 등 이용자의 개인정보를 제공하거나 공유하는 경우에는 제공받거나 공유하는 자가 누구이며, 주된 사업이 무엇인지, 제공 또는 공유되는 개인정보항목이 무엇인지, 개인정보를 제공하거나 공유하는 목적이 무엇인지 등에 대해 공식홈페이지나 어플리케이션 내 공지사항을 통해 시행일 최소 10일 이전에 공지를 하고, 사전에 이용자로부터 동의를 받은 후에 시행합니다.",
+                "target": true,
+                "paragraph_id": "p000009",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "2",
+                "section_heading_id": "s000018",
+                "section_heading": "(3) 개인정보의 공유 및 제공",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000021",
+                "text": "3)다음의 경우에는 관련 법령의 규정에 의하여 이용자의 동의 없이 개인정보를 제공하는 것이 가능합니다.",
+                "target": true,
+                "paragraph_id": "p000009",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "3",
+                "section_heading_id": "s000018",
+                "section_heading": "(3) 개인정보의 공유 및 제공",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000022",
+                "text": "서비스제공에 따른 요금정산을 위하여 필요한 경우 통계작성, 학술연구 또는 시장조사를 위하여 필요한 경우로서 특정 개인을 알아볼 수 없는 형태로 가공하여 제공하는 경우 관계법령에서 정한 절차와 방법에 따라 수사상의 목적으로 수사기관으로부터의 요구가 있을 경우 금용실명거래 및 비밀보장에 관한 법률, 신용정보의 이용 및 보호에 관한 법률, 전기통신기본법, 전기통신사업법, 지방세법, 외국환거래법, 소비자보호법, 형사소송법 등 다른 법률에 특별한 규정이 있는 경우 4) 광고 표시 및 분석을 목적으로 아래의 제삼자에게 정보를 제공합니다.",
+                "target": true,
+                "paragraph_id": "p000009",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "4",
+                "section_heading_id": "s000018",
+                "section_heading": "(3) 개인정보의 공유 및 제공",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000023",
+                "text": "・Google: https://policies.google.com/privacy ・Facebook: https://www.facebook.com/privacy/explanation ・TapJoy: https://www.tapjoy.com/legal/#privacy-policy ・Unity: https://unity3d.com/legal/privacy-policy ・Adjust: https://www.adjust.com/terms/privacy-policy/ ・ironSource: https://developers.ironsrc.com/ironsource-mobile/air/ironsource-mobile-privacy-policy ・AppLovin: https://www.applovin.com/privacy ・Vungle: https://vungle.com/privacy/",
+                "target": true,
+                "paragraph_id": "p000009",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "5",
+                "section_heading_id": "s000018",
+                "section_heading": "(3) 개인정보의 공유 및 제공",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000024",
+                "text": "(4) 개인정보의 취급위탁",
+                "target": true,
+                "paragraph_id": "p000010",
+                "paragraph_role": "heading",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000024",
+                "section_heading": "(4) 개인정보의 취급위탁",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000025",
+                "text": "회사는 서비스 향상을 위해서 아래와 같이 개인정보를 위탁하고 있으며, 관계 법령에 따라 위탁계약 시 개인정보가 안전하게 관리될 수 있도록 필요한 사항을 규정하고 있습니다.",
+                "target": true,
+                "paragraph_id": "p000011",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000024",
+                "section_heading": "(4) 개인정보의 취급위탁",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000026",
+                "text": "회사의 개인정보 위탁처리 기관 및 위탁업무 내용은 아래와 같습니다.",
+                "target": true,
+                "paragraph_id": "p000011",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "2",
+                "section_heading_id": "s000024",
+                "section_heading": "(4) 개인정보의 취급위탁",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000027",
+                "text": "수탁업체 주식회사IGAWorks 위탁업무 내용 고객 지원 업무, 고객상담, SMS발송업무 개인정보의 보유 및 이용기간 서비스 이용중지 또는 위탁계약 종료시까지",
+                "target": true,
+                "paragraph_id": "p000011",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "3",
+                "section_heading_id": "s000024",
+                "section_heading": "(4) 개인정보의 취급위탁",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000028",
+                "text": "(5) 개인정보의 보유 및 이용기간",
+                "target": true,
+                "paragraph_id": "p000012",
+                "paragraph_role": "heading",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000028",
+                "section_heading": "(5) 개인정보의 보유 및 이용기간",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000029",
+                "text": "1)회사는 원칙적으로 이용자의 회원가입 후 탈퇴 전까지 이용자의 개인정보를 보관하며, 이용자가 회원탈퇴를 하거나 개인정보 수집 및 이용목적이 달성된 후에는 해당 정보를 지체 없이 파기합니다.",
+                "target": true,
+                "paragraph_id": "p000013",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000028",
+                "section_heading": "(5) 개인정보의 보유 및 이용기간",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000030",
+                "text": "다만 회사는 약관 및 내부 정책에 따라 부정이용의 방지를 위하여 회원탈퇴 후 3개월 동안 개인정보를 보유하며, 이 기간이 경과한 후에는 이용자의 개인정보는 완전히 삭제됩니다 상품에 관해 문의 시, 이용자로부터 얻은 정보는 문의 답변이 완료 될 때까지 보유 및 이용됩니다.",
+                "target": true,
+                "paragraph_id": "p000013",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "2",
+                "section_heading_id": "s000028",
+                "section_heading": "(5) 개인정보의 보유 및 이용기간",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000031",
+                "text": "회사는 문의 답변이 완료된 후3개월 동안 개인정보를 보유하며, 이 기간이 경과한 후에는 이용자의 개인정보는 완전히 삭제됩니다 2)제1항에도 불구하고, 수집 목적 또는 제공 받은 목적이 달성된 경우에도 상법 등 법령의 규정에 의하여 보존할 필요성이 있는 경우, 회사는 관련법령에서 정한 일정한 기간 동안 회원정보를 보관합니다.",
+                "target": true,
+                "paragraph_id": "p000013",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "3",
+                "section_heading_id": "s000028",
+                "section_heading": "(5) 개인정보의 보유 및 이용기간",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000032",
+                "text": "이 경우 회사는 보관하는 정보를 그 보관의 목적으로만 이용하며 보존기간은 아래와 같습니다. -",
+                "target": true,
+                "paragraph_id": "p000013",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "4",
+                "section_heading_id": "s000028",
+                "section_heading": "(5) 개인정보의 보유 및 이용기간",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000033",
+                "text": "계약 또는 청약철회 등에 관한 기록 (보존 이유 : 전자상거래 등에서의 소비자보호에 관한 법률, 보존 기간 : 5년) - 대금결제 및 재화 등의 공급에 관한 기록 (보존 이유 : 전자상거래 등에서의 소비자보호에 관한 법률, 보존 기간 : 5년) - 소비자의 불만 또는 분쟁처리에 관한 기록 (보존 이유 : 전자상거래 등에서의 소비자보호에 관한 법률, 보존 기간 : 3년) - 본인확인에 관한 기록 (보존 이유 : 정보통신망 이용촉진 및 정보보호 등에 관한 법률, 보존 기간 : 6개월) - 방문에 관한 기록 : 접속 로그, 서비스 이용기록 등 (보존 이유 : 통신비밀보호법, 보존 기간 : 3개월) 3)위 2)항에 따라 보유하고 있는 개인정보 등에 대하여 귀하가 열람을 요구하는 경우 회사는 지체 없이 그 내용을 열람, 확인할 수 있도록 조치합니다.",
+                "target": true,
+                "paragraph_id": "p000013",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "5",
+                "section_heading_id": "s000028",
+                "section_heading": "(5) 개인정보의 보유 및 이용기간",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000034",
+                "text": "(6) 개인정보의 파기절차 및 방법",
+                "target": true,
+                "paragraph_id": "p000014",
+                "paragraph_role": "heading",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000034",
+                "section_heading": "(6) 개인정보의 파기절차 및 방법",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000035",
+                "text": "회사는 원칙적으로 개인정보 수집 및 이용목적이 달성된 후에는 해당 정보를 지체 없이 파기합니다.",
+                "target": true,
+                "paragraph_id": "p000015",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000034",
+                "section_heading": "(6) 개인정보의 파기절차 및 방법",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000036",
+                "text": "파기절차 및 방법은 다음과 같습니다.",
+                "target": true,
+                "paragraph_id": "p000015",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "2",
+                "section_heading_id": "s000034",
+                "section_heading": "(6) 개인정보의 파기절차 및 방법",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000037",
+                "text": "1)파기절차 - 회원가입 등을 위해 입력하신 정보는 목적이 달성된 후 내부 방침 및 기타 관련 법령에 의한 정보보호 사유에 따라(개인정보의 보유 및 이용기간 참조) 일정 기간 저장된 후 파기됩니다. -",
+                "target": true,
+                "paragraph_id": "p000015",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "3",
+                "section_heading_id": "s000034",
+                "section_heading": "(6) 개인정보의 파기절차 및 방법",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000038",
+                "text": "개인정보는 법률에 의한 경우가 아니고서는 보유되는 이외의 다른 목적으로 이용되지 않습니다.",
+                "target": true,
+                "paragraph_id": "p000015",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "4",
+                "section_heading_id": "s000034",
+                "section_heading": "(6) 개인정보의 파기절차 및 방법",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000039",
+                "text": "2)파기방법 - 전자적 파일형태로 저장된 개인정보는 기록을 재생할 수 없는 기술적 방법을 사용하여 삭제합니다. -",
+                "target": true,
+                "paragraph_id": "p000015",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "5",
+                "section_heading_id": "s000034",
+                "section_heading": "(6) 개인정보의 파기절차 및 방법",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000040",
+                "text": "종이에 출력된 개인정보는 분쇄기로 분쇄하거나 소각을 통하여 파기합니다.",
+                "target": true,
+                "paragraph_id": "p000015",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "6",
+                "section_heading_id": "s000034",
+                "section_heading": "(6) 개인정보의 파기절차 및 방법",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000041",
+                "text": "(7) 이용자 및 법정대리인의 권리 및 그 행사방법",
+                "target": false,
+                "paragraph_id": "p000016",
+                "paragraph_role": "heading",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000041",
+                "section_heading": "(7) 이용자 및 법정대리인의 권리 및 그 행사방법",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000042",
+                "text": "이용자 및 법정대리인은 언제든지 등록되어 있는 자신 혹은 당해 만 14세 미만 아동의 개인정보를 수정하거나 삭제를 요청 할 수 있습니다.",
+                "target": false,
+                "paragraph_id": "p000017",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000041",
+                "section_heading": "(7) 이용자 및 법정대리인의 권리 및 그 행사방법",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000043",
+                "text": "만일, 이용자 및 법정대리인은 회사가 개인정보를 처리하는 것에 동의하지 않는 경우에는 동의를 거부하거나 삭제를 요청할 수 있습니다.",
+                "target": false,
+                "paragraph_id": "p000017",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "2",
+                "section_heading_id": "s000041",
+                "section_heading": "(7) 이용자 및 법정대리인의 권리 및 그 행사방법",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000044",
+                "text": "이 경우 서비스의 일부 또는 전부 이용이 어려울 수 있습니다.",
+                "target": false,
+                "paragraph_id": "p000017",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "3",
+                "section_heading_id": "s000041",
+                "section_heading": "(7) 이용자 및 법정대리인의 권리 및 그 행사방법",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              }
+            ],
+            "target_ids": [
+              "s000001",
+              "s000002",
+              "s000003",
+              "s000004",
+              "s000005",
+              "s000006",
+              "s000007",
+              "s000008",
+              "s000009",
+              "s000010",
+              "s000011",
+              "s000012",
+              "s000013",
+              "s000014",
+              "s000015",
+              "s000016",
+              "s000017",
+              "s000018",
+              "s000019",
+              "s000020",
+              "s000021",
+              "s000022",
+              "s000023",
+              "s000024",
+              "s000025",
+              "s000026",
+              "s000027",
+              "s000028",
+              "s000029",
+              "s000030",
+              "s000031",
+              "s000032",
+              "s000033",
+              "s000034",
+              "s000035",
+              "s000036",
+              "s000037",
+              "s000038",
+              "s000039",
+              "s000040"
+            ]
+          },
+          "response": {
+            "decisions": [
+              {
+                "id": "s000001",
+                "label": "none",
+                "basis": "policy_meta_or_heading",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "",
+                "evidence": ""
+              },
+              {
+                "id": "s000002",
+                "label": "none",
+                "basis": "invalid_or_nonpolicy_text",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "",
+                "evidence": ""
+              },
+              {
+                "id": "s000003",
+                "label": "none",
+                "basis": "generic_assurance",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "",
+                "evidence": ""
+              },
+              {
+                "id": "s000004",
+                "label": "none",
+                "basis": "generic_assurance",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "",
+                "evidence": ""
+              },
+              {
+                "id": "s000005",
+                "label": "none",
+                "basis": "policy_meta_or_heading",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "",
+                "evidence": ""
+              },
+              {
+                "id": "s000006",
+                "label": "processing",
+                "basis": "explicit_operation",
+                "practice_scope": "operator_or_partner_practice",
+                "data_operation": "collect_or_receive",
+                "operation_evidence": "회사는 회원가입, 원활한 고객상담, 각종 서비스의 제공을 위해 ... 개인정보를 수집하고 있습니다.",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000006",
+                "evidence": "개인정보를 수집하고 있습니다"
+              },
+              {
+                "id": "s000007",
+                "label": "processing",
+                "basis": "explicit_operation",
+                "practice_scope": "operator_or_partner_practice",
+                "data_operation": "collect_or_receive",
+                "operation_evidence": "페이스북ID, 휴대폰번호(선택 항목), 친구목록 및 친구의 프로필사진 ... 구글ID, 휴대폰번호(선택 항목)",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000007",
+                "evidence": "페이스북ID, 휴대폰번호(선택 항목), 친구목록 및 친구의 프로필사진"
+              },
+              {
+                "id": "s000008",
+                "label": "none",
+                "basis": "invalid_or_nonpolicy_text",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "",
+                "evidence": ""
+              },
+              {
+                "id": "s000009",
+                "label": "processing",
+                "basis": "explicit_operation",
+                "practice_scope": "operator_or_partner_practice",
+                "data_operation": "collect_or_receive",
+                "operation_evidence": "서비스 이용과정이나 사업 처리 과정에서 ... 생성되어 수집될 수 있습니다.",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000009",
+                "evidence": "생성되어 수집될 수 있습니다"
+              },
+              {
+                "id": "s000010",
+                "label": "processing",
+                "basis": "explicit_operation",
+                "practice_scope": "operator_or_partner_practice",
+                "data_operation": "collect_or_receive",
+                "operation_evidence": "이용자의 휴대폰 단말기 정보 ... 접속 일시, 서비스 이용 기록, 불량 이용 기록 등 ... 수집할 수 있습니다.",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000010",
+                "evidence": "수집할 수 있습니다"
+              },
+              {
+                "id": "s000011",
+                "label": "processing_and_minimization",
+                "basis": "negative_operation",
+                "practice_scope": "operator_or_partner_practice",
+                "data_operation": "collect_or_receive",
+                "operation_evidence": "결제 정보를 수집하지 않습니다",
+                "limit_dimension": "occurrence_condition",
+                "limiting_evidence": "이용자의 단말기 종류에 따른 각 이동통신사 및 앱스토어사업자가 제공하는 결제 수단을 이용하는 경우에는",
+                "evidence_source_id": "s000011",
+                "evidence": "결제 정보를 수집하지 않습니다"
+              },
+              {
+                "id": "s000012",
+                "label": "processing",
+                "basis": "explicit_operation",
+                "practice_scope": "operator_or_partner_practice",
+                "data_operation": "collect_or_receive",
+                "operation_evidence": "회사는 ... 이용기록, 접속로그, 접속IP정보, 결제기록 등 생성정보를 수집합니다.",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000012",
+                "evidence": "생성정보를 수집합니다"
+              },
+              {
+                "id": "s000013",
+                "label": "none",
+                "basis": "policy_meta_or_heading",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "",
+                "evidence": ""
+              },
+              {
+                "id": "s000014",
+                "label": "processing",
+                "basis": "explicit_operation",
+                "practice_scope": "operator_or_partner_practice",
+                "data_operation": "collect_or_receive",
+                "operation_evidence": "동의 절차제공을 통해 수집 ... 별도의 동의절차를 통해 수집 ... 자동으로 수집 ... 요청 후 수집",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000014",
+                "evidence": "수집"
+              },
+              {
+                "id": "s000015",
+                "label": "none",
+                "basis": "policy_meta_or_heading",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "",
+                "evidence": ""
+              },
+              {
+                "id": "s000016",
+                "label": "processing",
+                "basis": "explicit_operation",
+                "practice_scope": "operator_or_partner_practice",
+                "data_operation": "use_or_analyze",
+                "operation_evidence": "회사는 이용자의 수집된 정보를 아래와 같은 목적으로 이용하고 있습니다",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000016",
+                "evidence": "이용하고 있습니다"
+              },
+              {
+                "id": "s000017",
+                "label": "processing",
+                "basis": "explicit_operation",
+                "practice_scope": "operator_or_partner_practice",
+                "data_operation": "use_or_analyze",
+                "operation_evidence": "고지사항 전달 ... 고객 서비스 제공 ... 이벤트 정보 등의 안내 ... 콘텐츠 제공 및 인증 서비스",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000017",
+                "evidence": "고지사항 전달, 불만처리 등을 위한 원활한 의사소통 경로의 확보"
+              },
+              {
+                "id": "s000018",
+                "label": "none",
+                "basis": "policy_meta_or_heading",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "",
+                "evidence": ""
+              },
+              {
+                "id": "s000019",
+                "label": "processing_and_minimization",
+                "basis": "exclusive_purpose_or_condition",
+                "practice_scope": "operator_or_partner_practice",
+                "data_operation": "use_or_analyze",
+                "operation_evidence": "이용자의 개인정보를 이용하거나 타인 또는 타기업, 단체, 기관에 제공하지 않습니다",
+                "limit_dimension": "exclusive_purpose",
+                "limiting_evidence": "『개인정보의 수집 및 이용목적』에서 고지한 범위를 넘어",
+                "evidence_source_id": "s000019",
+                "evidence": "고지한 범위를 넘어 ... 이용하거나 ... 제공하지 않습니다"
+              },
+              {
+                "id": "s000020",
+                "label": "processing_and_minimization",
+                "basis": "permission_before_processing",
+                "practice_scope": "operator_or_partner_practice",
+                "data_operation": "share_sell_or_transfer",
+                "operation_evidence": "이용자의 개인정보를 제공하거나 공유하는 경우",
+                "limit_dimension": "occurrence_condition",
+                "limiting_evidence": "사전에 이용자로부터 동의를 받은 후에 시행합니다",
+                "evidence_source_id": "s000020",
+                "evidence": "사전에 이용자로부터 동의를 받은 후에 시행합니다"
+              },
+              {
+                "id": "s000021",
+                "label": "processing",
+                "basis": "explicit_operation",
+                "practice_scope": "operator_or_partner_practice",
+                "data_operation": "share_sell_or_transfer",
+                "operation_evidence": "이용자의 동의 없이 개인정보를 제공하는 것이 가능합니다",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000021",
+                "evidence": "개인정보를 제공하는 것이 가능합니다"
+              },
+              {
+                "id": "s000022",
+                "label": "processing_and_minimization",
+                "basis": "security_transformation_only",
+                "practice_scope": "operator_or_partner_practice",
+                "data_operation": "anonymize_or_aggregate",
+                "operation_evidence": "특정 개인을 알아볼 수 없는 형태로 가공하여 제공하는 경우",
+                "limit_dimension": "data_scope",
+                "limiting_evidence": "특정 개인을 알아볼 수 없는 형태로 가공하여",
+                "evidence_source_id": "s000022",
+                "evidence": "특정 개인을 알아볼 수 없는 형태로 가공하여 제공하는 경우"
+              },
+              {
+                "id": "s000023",
+                "label": "none",
+                "basis": "invalid_or_nonpolicy_text",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "",
+                "evidence": ""
+              },
+              {
+                "id": "s000024",
+                "label": "none",
+                "basis": "policy_meta_or_heading",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "",
+                "evidence": ""
+              },
+              {
+                "id": "s000025",
+                "label": "processing",
+                "basis": "explicit_operation",
+                "practice_scope": "operator_or_partner_practice",
+                "data_operation": "share_sell_or_transfer",
+                "operation_evidence": "회사는 서비스 향상을 위해서 아래와 같이 개인정보를 위탁하고 있으며",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000025",
+                "evidence": "개인정보를 위탁하고 있으며"
+              },
+              {
+                "id": "s000026",
+                "label": "none",
+                "basis": "invalid_or_nonpolicy_text",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "",
+                "evidence": ""
+              },
+              {
+                "id": "s000027",
+                "label": "processing_and_minimization",
+                "basis": "retention_limit",
+                "practice_scope": "operator_or_partner_practice",
+                "data_operation": "store_or_retain",
+                "operation_evidence": "개인정보의 보유 및 이용기간 ... 서비스 이용중지 또는 위탁계약 종료시까지",
+                "limit_dimension": "retention_period",
+                "limiting_evidence": "서비스 이용중지 또는 위탁계약 종료시까지",
+                "evidence_source_id": "s000027",
+                "evidence": "서비스 이용중지 또는 위탁계약 종료시까지"
+              },
+              {
+                "id": "s000028",
+                "label": "none",
+                "basis": "policy_meta_or_heading",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "",
+                "evidence": ""
+              },
+              {
+                "id": "s000029",
+                "label": "processing_and_minimization",
+                "basis": "conditional_deletion_or_anonymization",
+                "practice_scope": "operator_or_partner_practice",
+                "data_operation": "delete_or_erase",
+                "operation_evidence": "회원탈퇴를 하거나 개인정보 수집 및 이용목적이 달성된 후에는 해당 정보를 지체 없이 파기합니다",
+                "limit_dimension": "occurrence_condition",
+                "limiting_evidence": "회원탈퇴를 하거나 개인정보 수집 및 이용목적이 달성된 후에는",
+                "evidence_source_id": "s000029",
+                "evidence": "해당 정보를 지체 없이 파기합니다"
+              },
+              {
+                "id": "s000030",
+                "label": "processing_and_minimization",
+                "basis": "retention_limit",
+                "practice_scope": "operator_or_partner_practice",
+                "data_operation": "store_or_retain",
+                "operation_evidence": "회원탈퇴 후 3개월 동안 개인정보를 보유하며",
+                "limit_dimension": "retention_period",
+                "limiting_evidence": "회원탈퇴 후 3개월 동안 개인정보를 보유하며",
+                "evidence_source_id": "s000030",
+                "evidence": "회원탈퇴 후 3개월 동안 개인정보를 보유하며"
+              },
+              {
+                "id": "s000031",
+                "label": "processing_and_minimization",
+                "basis": "retention_limit",
+                "practice_scope": "operator_or_partner_practice",
+                "data_operation": "store_or_retain",
+                "operation_evidence": "문의 답변이 완료된 후3개월 동안 개인정보를 보유하며",
+                "limit_dimension": "retention_period",
+                "limiting_evidence": "문의 답변이 완료된 후3개월 동안 개인정보를 보유하며",
+                "evidence_source_id": "s000031",
+                "evidence": "문의 답변이 완료된 후3개월 동안 개인정보를 보유하며"
+              },
+              {
+                "id": "s000032",
+                "label": "processing_and_minimization",
+                "basis": "exclusive_purpose_or_condition",
+                "practice_scope": "operator_or_partner_practice",
+                "data_operation": "use_or_analyze",
+                "operation_evidence": "회사는 보관하는 정보를 그 보관의 목적으로만 이용하며",
+                "limit_dimension": "exclusive_purpose",
+                "limiting_evidence": "그 보관의 목적으로만",
+                "evidence_source_id": "s000032",
+                "evidence": "그 보관의 목적으로만 이용하며"
+              },
+              {
+                "id": "s000033",
+                "label": "processing_and_minimization",
+                "basis": "retention_limit",
+                "practice_scope": "operator_or_partner_practice",
+                "data_operation": "store_or_retain",
+                "operation_evidence": "보존 기간 : 5년",
+                "limit_dimension": "retention_period",
+                "limiting_evidence": "보존 기간 : 5년",
+                "evidence_source_id": "s000033",
+                "evidence": "보존 기간 : 5년"
+              },
+              {
+                "id": "s000034",
+                "label": "none",
+                "basis": "policy_meta_or_heading",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "",
+                "evidence": ""
+              },
+              {
+                "id": "s000035",
+                "label": "processing_and_minimization",
+                "basis": "conditional_deletion_or_anonymization",
+                "practice_scope": "operator_or_partner_practice",
+                "data_operation": "delete_or_erase",
+                "operation_evidence": "해당 정보를 지체 없이 파기합니다",
+                "limit_dimension": "occurrence_condition",
+                "limiting_evidence": "수집 및 이용목적이 달성된 후에는",
+                "evidence_source_id": "s000035",
+                "evidence": "지체 없이 파기합니다"
+              },
+              {
+                "id": "s000036",
+                "label": "none",
+                "basis": "policy_meta_or_heading",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "",
+                "evidence": ""
+              },
+              {
+                "id": "s000037",
+                "label": "processing_and_minimization",
+                "basis": "retention_limit",
+                "practice_scope": "operator_or_partner_practice",
+                "data_operation": "store_or_retain",
+                "operation_evidence": "일정 기간 저장된 후 파기됩니다",
+                "limit_dimension": "retention_period",
+                "limiting_evidence": "일정 기간 저장된 후",
+                "evidence_source_id": "s000037",
+                "evidence": "일정 기간 저장된 후 파기됩니다"
+              },
+              {
+                "id": "s000038",
+                "label": "processing_and_minimization",
+                "basis": "exclusive_purpose_or_condition",
+                "practice_scope": "operator_or_partner_practice",
+                "data_operation": "use_or_analyze",
+                "operation_evidence": "보유되는 이외의 다른 목적으로 이용되지 않습니다",
+                "limit_dimension": "exclusive_purpose",
+                "limiting_evidence": "다른 목적으로 이용되지 않습니다",
+                "evidence_source_id": "s000038",
+                "evidence": "다른 목적으로 이용되지 않습니다"
+              },
+              {
+                "id": "s000039",
+                "label": "processing",
+                "basis": "explicit_operation",
+                "practice_scope": "operator_or_partner_practice",
+                "data_operation": "delete_or_erase",
+                "operation_evidence": "기록을 재생할 수 없는 기술적 방법을 사용하여 삭제합니다",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000039",
+                "evidence": "삭제합니다"
+              },
+              {
+                "id": "s000040",
+                "label": "processing",
+                "basis": "explicit_operation",
+                "practice_scope": "operator_or_partner_practice",
+                "data_operation": "delete_or_erase",
+                "operation_evidence": "분쇄기로 분쇄하거나 소각을 통하여 파기합니다",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000040",
+                "evidence": "분쇄기로 분쇄하거나 소각을 통하여 파기합니다"
+              }
+            ]
+          },
+          "accepted_ids": [
+            "s000001",
+            "s000002",
+            "s000003",
+            "s000004",
+            "s000005",
+            "s000006",
+            "s000007",
+            "s000008",
+            "s000009",
+            "s000010",
+            "s000011",
+            "s000012",
+            "s000013",
+            "s000014",
+            "s000015",
+            "s000016",
+            "s000018",
+            "s000019",
+            "s000020",
+            "s000021",
+            "s000022",
+            "s000023",
+            "s000024",
+            "s000025",
+            "s000026",
+            "s000027",
+            "s000028",
+            "s000029",
+            "s000030",
+            "s000031",
+            "s000032",
+            "s000033",
+            "s000034",
+            "s000035",
+            "s000036",
+            "s000037",
+            "s000038",
+            "s000039",
+            "s000040"
+          ],
+          "unresolved_ids": [
+            "s000017"
+          ],
+          "validation_errors": [
+            "ValueError: s000017: operation evidence must be in the target proposition"
+          ],
+          "usage": {
+            "prompt_tokens": 7633,
+            "completion_tokens": 9494,
+            "total_tokens": 17127
+          }
+        },
+        {
+          "attempt": 2,
+          "status": "success",
+          "input": {
+            "policy_id": "policy_05242",
+            "chunk_id": 1,
+            "document_outline": [
+              {
+                "id": "s000001",
+                "text": "PONOS 개인정보 처리방침"
+              },
+              {
+                "id": "s000005",
+                "text": "(1) 수집하는 개인정보의 항목 및 수집방법"
+              },
+              {
+                "id": "s000015",
+                "text": "(2) 개인정보의 수집 및 이용목적"
+              },
+              {
+                "id": "s000018",
+                "text": "(3) 개인정보의 공유 및 제공"
+              },
+              {
+                "id": "s000024",
+                "text": "(4) 개인정보의 취급위탁"
+              },
+              {
+                "id": "s000028",
+                "text": "(5) 개인정보의 보유 및 이용기간"
+              },
+              {
+                "id": "s000034",
+                "text": "(6) 개인정보의 파기절차 및 방법"
+              },
+              {
+                "id": "s000041",
+                "text": "(7) 이용자 및 법정대리인의 권리 및 그 행사방법"
+              },
+              {
+                "id": "s000048",
+                "text": "(8) 개인정보 자동수집 장치의 설치/운영 및 거부에 관한 사항"
+              },
+              {
+                "id": "s000057",
+                "text": "(9) 개인정보의 기술적/관리적 보호 대책"
+              },
+              {
+                "id": "s000066",
+                "text": "(10) 개인정보의 국외 이전"
+              },
+              {
+                "id": "s000069",
+                "text": "(11) 개인정보침해에 관한 민원 서비스"
+              },
+              {
+                "id": "s000076",
+                "text": "(12) 고지의 의무"
+              }
+            ],
+            "anchors": [
+              {
+                "id": "s000001",
+                "text": "PONOS 개인정보 처리방침"
+              },
+              {
+                "id": "s000005",
+                "text": "(1) 수집하는 개인정보의 항목 및 수집방법"
+              },
+              {
+                "id": "s000015",
+                "text": "(2) 개인정보의 수집 및 이용목적"
+              },
+              {
+                "id": "s000018",
+                "text": "(3) 개인정보의 공유 및 제공"
+              },
+              {
+                "id": "s000024",
+                "text": "(4) 개인정보의 취급위탁"
+              },
+              {
+                "id": "s000028",
+                "text": "(5) 개인정보의 보유 및 이용기간"
+              },
+              {
+                "id": "s000034",
+                "text": "(6) 개인정보의 파기절차 및 방법"
+              },
+              {
+                "id": "s000041",
+                "text": "(7) 이용자 및 법정대리인의 권리 및 그 행사방법"
+              }
+            ],
+            "sentences": [
+              {
+                "id": "s000001",
+                "text": "PONOS 개인정보 처리방침",
+                "target": false,
+                "paragraph_id": "p000001",
+                "paragraph_role": "heading",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000001",
+                "section_heading": "PONOS 개인정보 처리방침",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000002",
+                "text": "11/24/2022",
+                "target": false,
+                "paragraph_id": "p000002",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000001",
+                "section_heading": "PONOS 개인정보 처리방침",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000003",
+                "text": "(주)포노스 (영문명: PONOS Corporation)(이하 ‘회사’라고 합니다)는 이용자의 개인정보보호를 중요시하며, 『정보통신망 이용촉진 및 정보보호에 관한 법률』 및『개인정보보호법』의 규정을 준수하고 있습니다.",
+                "target": false,
+                "paragraph_id": "p000003",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000001",
+                "section_heading": "PONOS 개인정보 처리방침",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000004",
+                "text": "회사는 개인정보처리방침(이하 ‘본 방침’이라 합니다)을 통하여 이용자가 제공하는 개인정보가 어떠한 용도와 방식으로 이용되고 있으며 개인정보보호를 위해 어떠한 조치가 취해지고 있는지 알려드립니다.",
+                "target": false,
+                "paragraph_id": "p000003",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "2",
+                "section_heading_id": "s000001",
+                "section_heading": "PONOS 개인정보 처리방침",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000005",
+                "text": "(1) 수집하는 개인정보의 항목 및 수집방법",
+                "target": false,
+                "paragraph_id": "p000004",
+                "paragraph_role": "heading",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000005",
+                "section_heading": "(1) 수집하는 개인정보의 항목 및 수집방법",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000006",
+                "text": "1)수집하는 개인정보의 항목 회사는 회원가입, 원활한 고객상담, 각종 서비스의 제공을 위해 최초 회원가입 또는 하기의 플랫폼에서 게임 서비스 이용 시 아래와 같은 개인정보를 수집하고 있습니다. -",
+                "target": false,
+                "paragraph_id": "p000005",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000005",
+                "section_heading": "(1) 수집하는 개인정보의 항목 및 수집방법",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000007",
+                "text": "페이스북 연동 게임: 페이스북ID, 휴대폰번호(선택 항목), 친구목록 및 친구의 프로필사진 - 구글 연동 게임: 필수항목(구글ID), 휴대폰번호(선택 항목) 회원은 위 개인정보 중 선택 항목의 제공 여부를 선택할 수 있습니다.",
+                "target": false,
+                "paragraph_id": "p000005",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "2",
+                "section_heading_id": "s000005",
+                "section_heading": "(1) 수집하는 개인정보의 항목 및 수집방법",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000008",
+                "text": "다만, 일부 서비스의 경우 선택 항목의 입력 여부에 따라 서비스 일부 또는 전체 이용에 제한이 있을 수 있습니다.",
+                "target": false,
+                "paragraph_id": "p000005",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "3",
+                "section_heading_id": "s000005",
+                "section_heading": "(1) 수집하는 개인정보의 항목 및 수집방법",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000009",
+                "text": "서비스 이용과정이나 사업 처리 과정에서 아래와 같은 정보들이 생성되어 수집될 수 있습니다. -",
+                "target": false,
+                "paragraph_id": "p000005",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "4",
+                "section_heading_id": "s000005",
+                "section_heading": "(1) 수집하는 개인정보의 항목 및 수집방법",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000010",
+                "text": "이용자의 휴대폰 단말기 정보(모델명, OS버전, 모바일 펌웨어 버전, 기기고유번호 등), IP Address, 쿠키, 마지막 접속 위치 - 위치기반관련 서비스 이용 시 기록들 - 접속 일시, 서비스 이용 기록, 불량 이용 기록 등 아래에 기재된 서비스를 이용하는 이용자에 한하여 아래와 같은 정보들을 수집할 수 있습니다. -",
+                "target": false,
+                "paragraph_id": "p000005",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "5",
+                "section_heading_id": "s000005",
+                "section_heading": "(1) 수집하는 개인정보의 항목 및 수집방법",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000011",
+                "text": "고객지원 서비스: 휴대폰번호, 이름, SMS 수신 동의 여부 - 유료 서비스 이용 및 결제, 결제취소, 청약철회 요청: 오픈마켓 아이디, 대금결제 기록 - 이벤트 및 프로모션: 이름, 주소, 휴대폰번호, 전화번호, 우편번호, 이메일 - 본인확인: 성명, 신분을 확인할 수 있는 증서 (단, 이용자의 단말기 종류에 따른 각 이동통신사 및 앱스토어사업자가 제공하는 결제 수단을 이용하는 경우에는 결제 정보를 수집하지 않습니다.)",
+                "target": false,
+                "paragraph_id": "p000005",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "6",
+                "section_heading_id": "s000005",
+                "section_heading": "(1) 수집하는 개인정보의 항목 및 수집방법",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000012",
+                "text": "회사는 이용자가 회사의 홈페이지, 기타 회사가 제공하는 서비스 이용 시 이용기록, 접속로그, 접속IP정보, 결제기록 등 생성정보를 수집합니다.",
+                "target": false,
+                "paragraph_id": "p000005",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "7",
+                "section_heading_id": "s000005",
+                "section_heading": "(1) 수집하는 개인정보의 항목 및 수집방법",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000013",
+                "text": "2)개인정보 수집 방법: 회사는 다음과 같은 방법으로 개인정보를 수집합니다. -",
+                "target": false,
+                "paragraph_id": "p000005",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "8",
+                "section_heading_id": "s000005",
+                "section_heading": "(1) 수집하는 개인정보의 항목 및 수집방법",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000014",
+                "text": "회사의 서비스 가입 시 동의 절차제공을 통해 수집 - 프로모션 및 이벤트 진행을 위해서는 별도의 동의절차를 통해 수집 - 회사와 서비스 제공관련 제휴관계에 있는 플랫폼을 통해 자동으로 수집 - 서비스 가입, 결제 및 사용 중 고객응대 시 이용자의 자발적 제공 또는 필요에 의해 요청 후 수집",
+                "target": false,
+                "paragraph_id": "p000005",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "9",
+                "section_heading_id": "s000005",
+                "section_heading": "(1) 수집하는 개인정보의 항목 및 수집방법",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000015",
+                "text": "(2) 개인정보의 수집 및 이용목적",
+                "target": false,
+                "paragraph_id": "p000006",
+                "paragraph_role": "heading",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000015",
+                "section_heading": "(2) 개인정보의 수집 및 이용목적",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000016",
+                "text": "1)회사는 이용자의 수집된 정보를 아래와 같은 목적으로 이용하고 있습니다.",
+                "target": false,
+                "paragraph_id": "p000007",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000015",
+                "section_heading": "(2) 개인정보의 수집 및 이용목적",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000017",
+                "text": "고지사항 전달, 불만처리 등을 위한 원활한 의사소통 경로의 확보 유료정보 이용에 대한 문의처리 및 계약이행, 분쟁처리, 결제환불 등 고객 서비스 제공 새로운 서비스 및 신상품 이벤트 정보 등의 안내 기타 컨텐츠 제공 및 인증 서비스 (ID/PW찾기 등)",
+                "target": true,
+                "paragraph_id": "p000007",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "2",
+                "section_heading_id": "s000015",
+                "section_heading": "(2) 개인정보의 수집 및 이용목적",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000018",
+                "text": "(3) 개인정보의 공유 및 제공",
+                "target": false,
+                "paragraph_id": "p000008",
+                "paragraph_role": "heading",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000018",
+                "section_heading": "(3) 개인정보의 공유 및 제공",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000019",
+                "text": "1)회사는 이용자의 동의가 있거나 관련법령의 규정에 의한 경우를 제외하고는 어떠한 경우에도 『개인정보의 수집 및 이용목적』에서 고지한 범위를 넘어 이용자의 개인정보를 이용하거나 타인 또는 타기업, 단체, 기관에 제공하지 않습니다.",
+                "target": false,
+                "paragraph_id": "p000009",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000018",
+                "section_heading": "(3) 개인정보의 공유 및 제공",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000020",
+                "text": "2)다양한 서비스를 제공할 목적으로 사업 제휴업체 또는 비즈니스 사업자와 파트너 십을 맺어 제한된 범위 내의 이용자의 정보제공이 필요한 경우 등 이용자의 개인정보를 제공하거나 공유하는 경우에는 제공받거나 공유하는 자가 누구이며, 주된 사업이 무엇인지, 제공 또는 공유되는 개인정보항목이 무엇인지, 개인정보를 제공하거나 공유하는 목적이 무엇인지 등에 대해 공식홈페이지나 어플리케이션 내 공지사항을 통해 시행일 최소 10일 이전에 공지를 하고, 사전에 이용자로부터 동의를 받은 후에 시행합니다.",
+                "target": false,
+                "paragraph_id": "p000009",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "2",
+                "section_heading_id": "s000018",
+                "section_heading": "(3) 개인정보의 공유 및 제공",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000021",
+                "text": "3)다음의 경우에는 관련 법령의 규정에 의하여 이용자의 동의 없이 개인정보를 제공하는 것이 가능합니다.",
+                "target": false,
+                "paragraph_id": "p000009",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "3",
+                "section_heading_id": "s000018",
+                "section_heading": "(3) 개인정보의 공유 및 제공",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000022",
+                "text": "서비스제공에 따른 요금정산을 위하여 필요한 경우 통계작성, 학술연구 또는 시장조사를 위하여 필요한 경우로서 특정 개인을 알아볼 수 없는 형태로 가공하여 제공하는 경우 관계법령에서 정한 절차와 방법에 따라 수사상의 목적으로 수사기관으로부터의 요구가 있을 경우 금용실명거래 및 비밀보장에 관한 법률, 신용정보의 이용 및 보호에 관한 법률, 전기통신기본법, 전기통신사업법, 지방세법, 외국환거래법, 소비자보호법, 형사소송법 등 다른 법률에 특별한 규정이 있는 경우 4) 광고 표시 및 분석을 목적으로 아래의 제삼자에게 정보를 제공합니다.",
+                "target": false,
+                "paragraph_id": "p000009",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "4",
+                "section_heading_id": "s000018",
+                "section_heading": "(3) 개인정보의 공유 및 제공",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000023",
+                "text": "・Google: https://policies.google.com/privacy ・Facebook: https://www.facebook.com/privacy/explanation ・TapJoy: https://www.tapjoy.com/legal/#privacy-policy ・Unity: https://unity3d.com/legal/privacy-policy ・Adjust: https://www.adjust.com/terms/privacy-policy/ ・ironSource: https://developers.ironsrc.com/ironsource-mobile/air/ironsource-mobile-privacy-policy ・AppLovin: https://www.applovin.com/privacy ・Vungle: https://vungle.com/privacy/",
+                "target": false,
+                "paragraph_id": "p000009",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "5",
+                "section_heading_id": "s000018",
+                "section_heading": "(3) 개인정보의 공유 및 제공",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000024",
+                "text": "(4) 개인정보의 취급위탁",
+                "target": false,
+                "paragraph_id": "p000010",
+                "paragraph_role": "heading",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000024",
+                "section_heading": "(4) 개인정보의 취급위탁",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000025",
+                "text": "회사는 서비스 향상을 위해서 아래와 같이 개인정보를 위탁하고 있으며, 관계 법령에 따라 위탁계약 시 개인정보가 안전하게 관리될 수 있도록 필요한 사항을 규정하고 있습니다.",
+                "target": false,
+                "paragraph_id": "p000011",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000024",
+                "section_heading": "(4) 개인정보의 취급위탁",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000026",
+                "text": "회사의 개인정보 위탁처리 기관 및 위탁업무 내용은 아래와 같습니다.",
+                "target": false,
+                "paragraph_id": "p000011",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "2",
+                "section_heading_id": "s000024",
+                "section_heading": "(4) 개인정보의 취급위탁",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000027",
+                "text": "수탁업체 주식회사IGAWorks 위탁업무 내용 고객 지원 업무, 고객상담, SMS발송업무 개인정보의 보유 및 이용기간 서비스 이용중지 또는 위탁계약 종료시까지",
+                "target": false,
+                "paragraph_id": "p000011",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "3",
+                "section_heading_id": "s000024",
+                "section_heading": "(4) 개인정보의 취급위탁",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000028",
+                "text": "(5) 개인정보의 보유 및 이용기간",
+                "target": false,
+                "paragraph_id": "p000012",
+                "paragraph_role": "heading",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000028",
+                "section_heading": "(5) 개인정보의 보유 및 이용기간",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000029",
+                "text": "1)회사는 원칙적으로 이용자의 회원가입 후 탈퇴 전까지 이용자의 개인정보를 보관하며, 이용자가 회원탈퇴를 하거나 개인정보 수집 및 이용목적이 달성된 후에는 해당 정보를 지체 없이 파기합니다.",
+                "target": false,
+                "paragraph_id": "p000013",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000028",
+                "section_heading": "(5) 개인정보의 보유 및 이용기간",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000030",
+                "text": "다만 회사는 약관 및 내부 정책에 따라 부정이용의 방지를 위하여 회원탈퇴 후 3개월 동안 개인정보를 보유하며, 이 기간이 경과한 후에는 이용자의 개인정보는 완전히 삭제됩니다 상품에 관해 문의 시, 이용자로부터 얻은 정보는 문의 답변이 완료 될 때까지 보유 및 이용됩니다.",
+                "target": false,
+                "paragraph_id": "p000013",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "2",
+                "section_heading_id": "s000028",
+                "section_heading": "(5) 개인정보의 보유 및 이용기간",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000031",
+                "text": "회사는 문의 답변이 완료된 후3개월 동안 개인정보를 보유하며, 이 기간이 경과한 후에는 이용자의 개인정보는 완전히 삭제됩니다 2)제1항에도 불구하고, 수집 목적 또는 제공 받은 목적이 달성된 경우에도 상법 등 법령의 규정에 의하여 보존할 필요성이 있는 경우, 회사는 관련법령에서 정한 일정한 기간 동안 회원정보를 보관합니다.",
+                "target": false,
+                "paragraph_id": "p000013",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "3",
+                "section_heading_id": "s000028",
+                "section_heading": "(5) 개인정보의 보유 및 이용기간",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000032",
+                "text": "이 경우 회사는 보관하는 정보를 그 보관의 목적으로만 이용하며 보존기간은 아래와 같습니다. -",
+                "target": false,
+                "paragraph_id": "p000013",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "4",
+                "section_heading_id": "s000028",
+                "section_heading": "(5) 개인정보의 보유 및 이용기간",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000033",
+                "text": "계약 또는 청약철회 등에 관한 기록 (보존 이유 : 전자상거래 등에서의 소비자보호에 관한 법률, 보존 기간 : 5년) - 대금결제 및 재화 등의 공급에 관한 기록 (보존 이유 : 전자상거래 등에서의 소비자보호에 관한 법률, 보존 기간 : 5년) - 소비자의 불만 또는 분쟁처리에 관한 기록 (보존 이유 : 전자상거래 등에서의 소비자보호에 관한 법률, 보존 기간 : 3년) - 본인확인에 관한 기록 (보존 이유 : 정보통신망 이용촉진 및 정보보호 등에 관한 법률, 보존 기간 : 6개월) - 방문에 관한 기록 : 접속 로그, 서비스 이용기록 등 (보존 이유 : 통신비밀보호법, 보존 기간 : 3개월) 3)위 2)항에 따라 보유하고 있는 개인정보 등에 대하여 귀하가 열람을 요구하는 경우 회사는 지체 없이 그 내용을 열람, 확인할 수 있도록 조치합니다.",
+                "target": false,
+                "paragraph_id": "p000013",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "5",
+                "section_heading_id": "s000028",
+                "section_heading": "(5) 개인정보의 보유 및 이용기간",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000034",
+                "text": "(6) 개인정보의 파기절차 및 방법",
+                "target": false,
+                "paragraph_id": "p000014",
+                "paragraph_role": "heading",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000034",
+                "section_heading": "(6) 개인정보의 파기절차 및 방법",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000035",
+                "text": "회사는 원칙적으로 개인정보 수집 및 이용목적이 달성된 후에는 해당 정보를 지체 없이 파기합니다.",
+                "target": false,
+                "paragraph_id": "p000015",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000034",
+                "section_heading": "(6) 개인정보의 파기절차 및 방법",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000036",
+                "text": "파기절차 및 방법은 다음과 같습니다.",
+                "target": false,
+                "paragraph_id": "p000015",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "2",
+                "section_heading_id": "s000034",
+                "section_heading": "(6) 개인정보의 파기절차 및 방법",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000037",
+                "text": "1)파기절차 - 회원가입 등을 위해 입력하신 정보는 목적이 달성된 후 내부 방침 및 기타 관련 법령에 의한 정보보호 사유에 따라(개인정보의 보유 및 이용기간 참조) 일정 기간 저장된 후 파기됩니다. -",
+                "target": false,
+                "paragraph_id": "p000015",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "3",
+                "section_heading_id": "s000034",
+                "section_heading": "(6) 개인정보의 파기절차 및 방법",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000038",
+                "text": "개인정보는 법률에 의한 경우가 아니고서는 보유되는 이외의 다른 목적으로 이용되지 않습니다.",
+                "target": false,
+                "paragraph_id": "p000015",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "4",
+                "section_heading_id": "s000034",
+                "section_heading": "(6) 개인정보의 파기절차 및 방법",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000039",
+                "text": "2)파기방법 - 전자적 파일형태로 저장된 개인정보는 기록을 재생할 수 없는 기술적 방법을 사용하여 삭제합니다. -",
+                "target": false,
+                "paragraph_id": "p000015",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "5",
+                "section_heading_id": "s000034",
+                "section_heading": "(6) 개인정보의 파기절차 및 방법",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000040",
+                "text": "종이에 출력된 개인정보는 분쇄기로 분쇄하거나 소각을 통하여 파기합니다.",
+                "target": false,
+                "paragraph_id": "p000015",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "6",
+                "section_heading_id": "s000034",
+                "section_heading": "(6) 개인정보의 파기절차 및 방법",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000041",
+                "text": "(7) 이용자 및 법정대리인의 권리 및 그 행사방법",
+                "target": false,
+                "paragraph_id": "p000016",
+                "paragraph_role": "heading",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000041",
+                "section_heading": "(7) 이용자 및 법정대리인의 권리 및 그 행사방법",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000042",
+                "text": "이용자 및 법정대리인은 언제든지 등록되어 있는 자신 혹은 당해 만 14세 미만 아동의 개인정보를 수정하거나 삭제를 요청 할 수 있습니다.",
+                "target": false,
+                "paragraph_id": "p000017",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000041",
+                "section_heading": "(7) 이용자 및 법정대리인의 권리 및 그 행사방법",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000043",
+                "text": "만일, 이용자 및 법정대리인은 회사가 개인정보를 처리하는 것에 동의하지 않는 경우에는 동의를 거부하거나 삭제를 요청할 수 있습니다.",
+                "target": false,
+                "paragraph_id": "p000017",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "2",
+                "section_heading_id": "s000041",
+                "section_heading": "(7) 이용자 및 법정대리인의 권리 및 그 행사방법",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000044",
+                "text": "이 경우 서비스의 일부 또는 전부 이용이 어려울 수 있습니다.",
+                "target": false,
+                "paragraph_id": "p000017",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "3",
+                "section_heading_id": "s000041",
+                "section_heading": "(7) 이용자 및 법정대리인의 권리 및 그 행사방법",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              }
+            ],
+            "target_ids": [
+              "s000017"
+            ],
+            "repair_errors": [
+              "ValueError: s000017: operation evidence must be in the target proposition"
+            ]
+          },
+          "response": {
+            "decisions": [
+              {
+                "id": "s000017",
+                "label": "processing",
+                "basis": "inherited_list_or_table_operation",
+                "practice_scope": "operator_or_partner_practice",
+                "data_operation": "use_or_analyze",
+                "operation_evidence": "고객 서비스 제공",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000017",
+                "evidence": "고객 서비스 제공"
+              }
+            ]
+          },
+          "accepted_ids": [
+            "s000017"
+          ],
+          "unresolved_ids": [],
+          "validation_errors": [],
+          "usage": {
+            "prompt_tokens": 7497,
+            "completion_tokens": 767,
+            "total_tokens": 8264
+          }
+        }
+      ]
+    },
+    {
+      "chunk_id": 2,
+      "attempts": [
+        {
+          "attempt": 1,
+          "status": "partial_attempt",
+          "input": {
+            "policy_id": "policy_05242",
+            "chunk_id": 2,
+            "document_outline": [
+              {
+                "id": "s000001",
+                "text": "PONOS 개인정보 처리방침"
+              },
+              {
+                "id": "s000005",
+                "text": "(1) 수집하는 개인정보의 항목 및 수집방법"
+              },
+              {
+                "id": "s000015",
+                "text": "(2) 개인정보의 수집 및 이용목적"
+              },
+              {
+                "id": "s000018",
+                "text": "(3) 개인정보의 공유 및 제공"
+              },
+              {
+                "id": "s000024",
+                "text": "(4) 개인정보의 취급위탁"
+              },
+              {
+                "id": "s000028",
+                "text": "(5) 개인정보의 보유 및 이용기간"
+              },
+              {
+                "id": "s000034",
+                "text": "(6) 개인정보의 파기절차 및 방법"
+              },
+              {
+                "id": "s000041",
+                "text": "(7) 이용자 및 법정대리인의 권리 및 그 행사방법"
+              },
+              {
+                "id": "s000048",
+                "text": "(8) 개인정보 자동수집 장치의 설치/운영 및 거부에 관한 사항"
+              },
+              {
+                "id": "s000057",
+                "text": "(9) 개인정보의 기술적/관리적 보호 대책"
+              },
+              {
+                "id": "s000066",
+                "text": "(10) 개인정보의 국외 이전"
+              },
+              {
+                "id": "s000069",
+                "text": "(11) 개인정보침해에 관한 민원 서비스"
+              },
+              {
+                "id": "s000076",
+                "text": "(12) 고지의 의무"
+              }
+            ],
+            "anchors": [
+              {
+                "id": "s000034",
+                "text": "(6) 개인정보의 파기절차 및 방법"
+              },
+              {
+                "id": "s000041",
+                "text": "(7) 이용자 및 법정대리인의 권리 및 그 행사방법"
+              },
+              {
+                "id": "s000048",
+                "text": "(8) 개인정보 자동수집 장치의 설치/운영 및 거부에 관한 사항"
+              },
+              {
+                "id": "s000057",
+                "text": "(9) 개인정보의 기술적/관리적 보호 대책"
+              },
+              {
+                "id": "s000066",
+                "text": "(10) 개인정보의 국외 이전"
+              },
+              {
+                "id": "s000069",
+                "text": "(11) 개인정보침해에 관한 민원 서비스"
+              },
+              {
+                "id": "s000076",
+                "text": "(12) 고지의 의무"
+              }
+            ],
+            "sentences": [
+              {
+                "id": "s000037",
+                "text": "1)파기절차 - 회원가입 등을 위해 입력하신 정보는 목적이 달성된 후 내부 방침 및 기타 관련 법령에 의한 정보보호 사유에 따라(개인정보의 보유 및 이용기간 참조) 일정 기간 저장된 후 파기됩니다. -",
+                "target": false,
+                "paragraph_id": "p000015",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "3",
+                "section_heading_id": "s000034",
+                "section_heading": "(6) 개인정보의 파기절차 및 방법",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000038",
+                "text": "개인정보는 법률에 의한 경우가 아니고서는 보유되는 이외의 다른 목적으로 이용되지 않습니다.",
+                "target": false,
+                "paragraph_id": "p000015",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "4",
+                "section_heading_id": "s000034",
+                "section_heading": "(6) 개인정보의 파기절차 및 방법",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000039",
+                "text": "2)파기방법 - 전자적 파일형태로 저장된 개인정보는 기록을 재생할 수 없는 기술적 방법을 사용하여 삭제합니다. -",
+                "target": false,
+                "paragraph_id": "p000015",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "5",
+                "section_heading_id": "s000034",
+                "section_heading": "(6) 개인정보의 파기절차 및 방법",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000040",
+                "text": "종이에 출력된 개인정보는 분쇄기로 분쇄하거나 소각을 통하여 파기합니다.",
+                "target": false,
+                "paragraph_id": "p000015",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "6",
+                "section_heading_id": "s000034",
+                "section_heading": "(6) 개인정보의 파기절차 및 방법",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000041",
+                "text": "(7) 이용자 및 법정대리인의 권리 및 그 행사방법",
+                "target": true,
+                "paragraph_id": "p000016",
+                "paragraph_role": "heading",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000041",
+                "section_heading": "(7) 이용자 및 법정대리인의 권리 및 그 행사방법",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000042",
+                "text": "이용자 및 법정대리인은 언제든지 등록되어 있는 자신 혹은 당해 만 14세 미만 아동의 개인정보를 수정하거나 삭제를 요청 할 수 있습니다.",
+                "target": true,
+                "paragraph_id": "p000017",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000041",
+                "section_heading": "(7) 이용자 및 법정대리인의 권리 및 그 행사방법",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000043",
+                "text": "만일, 이용자 및 법정대리인은 회사가 개인정보를 처리하는 것에 동의하지 않는 경우에는 동의를 거부하거나 삭제를 요청할 수 있습니다.",
+                "target": true,
+                "paragraph_id": "p000017",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "2",
+                "section_heading_id": "s000041",
+                "section_heading": "(7) 이용자 및 법정대리인의 권리 및 그 행사방법",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000044",
+                "text": "이 경우 서비스의 일부 또는 전부 이용이 어려울 수 있습니다.",
+                "target": true,
+                "paragraph_id": "p000017",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "3",
+                "section_heading_id": "s000041",
+                "section_heading": "(7) 이용자 및 법정대리인의 권리 및 그 행사방법",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000045",
+                "text": "개인정보를 수정하거나 삭제를 원하는 경우 회사의 개인정보 관리 책임자에게 서면, E-MAIL 등으로 연락하시면 지체 없이 조치하겠습니다.",
+                "target": true,
+                "paragraph_id": "p000017",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "4",
+                "section_heading_id": "s000041",
+                "section_heading": "(7) 이용자 및 법정대리인의 권리 및 그 행사방법",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000046",
+                "text": "회사는 이용자 혹은 법정대리인의 요청에 의해 해지 또는 삭제된 개인정보는 \"6.",
+                "target": true,
+                "paragraph_id": "p000017",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "5",
+                "section_heading_id": "s000041",
+                "section_heading": "(7) 이용자 및 법정대리인의 권리 및 그 행사방법",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000047",
+                "text": "개인정보의 파기절차 및 방법\" 에 명시된 바에 따라 처리하고 그 외의 용도로 열람 또는 이용할 수 없도록 처리하고 있습니다.",
+                "target": true,
+                "paragraph_id": "p000017",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "6",
+                "section_heading_id": "s000041",
+                "section_heading": "(7) 이용자 및 법정대리인의 권리 및 그 행사방법",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000048",
+                "text": "(8) 개인정보 자동수집 장치의 설치/운영 및 거부에 관한 사항",
+                "target": true,
+                "paragraph_id": "p000018",
+                "paragraph_role": "heading",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000048",
+                "section_heading": "(8) 개인정보 자동수집 장치의 설치/운영 및 거부에 관한 사항",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000049",
+                "text": "회사는 회원에게 맞춤화된 서비스를 제공하기 위해 회원의 정보를 저장하고 불러오는 ‘쿠키(Cookie)를 사용합니다.",
+                "target": true,
+                "paragraph_id": "p000019",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000048",
+                "section_heading": "(8) 개인정보 자동수집 장치의 설치/운영 및 거부에 관한 사항",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000050",
+                "text": "쿠키는 서비스를 운영하는데 이용되는 서버가 회원의 모바일 기기/PC에 보내는 아주 작은 텍스트 파일로 회원의 모바일 기기/PC에 저장됩니다.",
+                "target": true,
+                "paragraph_id": "p000019",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "2",
+                "section_heading_id": "s000048",
+                "section_heading": "(8) 개인정보 자동수집 장치의 설치/운영 및 거부에 관한 사항",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000051",
+                "text": "이후, 회원이 서비스를 이용할 경우 서버는 회원의 모바일 기기에 저장되어 있는 쿠키의 내용을 읽어 회원의 정보를 확인 후, 맞춤화된 서비스를 제공합니다.",
+                "target": true,
+                "paragraph_id": "p000019",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "3",
+                "section_heading_id": "s000048",
+                "section_heading": "(8) 개인정보 자동수집 장치의 설치/운영 및 거부에 관한 사항",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000052",
+                "text": "회사는 회원의 프로필 정보 연동 등 맞춤 서비스를 위해 쿠키를 사용하며, 회원은 쿠키 설치에 대한 선택권을 가지고 있습니다.",
+                "target": true,
+                "paragraph_id": "p000019",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "4",
+                "section_heading_id": "s000048",
+                "section_heading": "(8) 개인정보 자동수집 장치의 설치/운영 및 거부에 관한 사항",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000053",
+                "text": "회원은 모바일 기기/PC의 설정에서 쿠키를 허용할 것인지 여부를 설정할 수 있으며, 쿠키 역시 삭제할 수 있습니다.",
+                "target": true,
+                "paragraph_id": "p000019",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "5",
+                "section_heading_id": "s000048",
+                "section_heading": "(8) 개인정보 자동수집 장치의 설치/운영 및 거부에 관한 사항",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000054",
+                "text": "단, 쿠키의 사용을 허용하지 않는 경우 로그인이 필요한 서비스 이용 시 이용에 어려움이 있을 수 있습니다.",
+                "target": true,
+                "paragraph_id": "p000019",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "6",
+                "section_heading_id": "s000048",
+                "section_heading": "(8) 개인정보 자동수집 장치의 설치/운영 및 거부에 관한 사항",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000055",
+                "text": "회사는 서비스 개선을 위해 필요에 따라 아래와 같은 정보를 수집합니다.",
+                "target": true,
+                "paragraph_id": "p000019",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "7",
+                "section_heading_id": "s000048",
+                "section_heading": "(8) 개인정보 자동수집 장치의 설치/운영 및 거부에 관한 사항",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000056",
+                "text": "1)디바이스 정보: 디바이스 모델, 시스템 버전, 네트워크 정보, 접속 국가 등 2)이용 정보: 사용 브라우저, 접속 시각, 페이지 뷰, 게임 플레이 빈도, IP주소 등 3)계정정보: 구글계정 정보 및 애플 게임센터 ID 등",
+                "target": true,
+                "paragraph_id": "p000019",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "8",
+                "section_heading_id": "s000048",
+                "section_heading": "(8) 개인정보 자동수집 장치의 설치/운영 및 거부에 관한 사항",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000057",
+                "text": "(9) 개인정보의 기술적/관리적 보호 대책",
+                "target": true,
+                "paragraph_id": "p000020",
+                "paragraph_role": "heading",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000057",
+                "section_heading": "(9) 개인정보의 기술적/관리적 보호 대책",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000058",
+                "text": "회사는 이용자들의 개인정보를 취급함에 있어 개인정보가 분실, 도난, 누출, 변조 또는 훼손되지 않도록 안전성 확보를 위하여 다음과 같은 기술적/관리적 대책을 강구하고 있습니다.",
+                "target": true,
+                "paragraph_id": "p000021",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000057",
+                "section_heading": "(9) 개인정보의 기술적/관리적 보호 대책",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000059",
+                "text": "1)비밀번호의 암호화 회사는 서비스 제공관련 제휴관계에 있는 플랫폼 회원의 비밀번호를 수집하지 않습니다.",
+                "target": true,
+                "paragraph_id": "p000021",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "2",
+                "section_heading_id": "s000057",
+                "section_heading": "(9) 개인정보의 기술적/관리적 보호 대책",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000060",
+                "text": "2)해킹 등의 대비책 해킹 등에 의해 이용자의 개인정보가 유출되는 것을 막기 위해 외부로부터 침입을 차단하는 장치를 설치, 운용하여 외부로부터의 공격, 해킹 등을 막고 있으며, 특히 이용자의 개인정보를 가지고 있는 서버는 외부의 인터넷 라인과 직접 연결하지 않고 별도로 관리하는 등 최고 수준의 보안을 유지하고 있습니다.",
+                "target": true,
+                "paragraph_id": "p000021",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "3",
+                "section_heading_id": "s000057",
+                "section_heading": "(9) 개인정보의 기술적/관리적 보호 대책",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000061",
+                "text": "또한 만약의 사태에 대비하여 시스템과 데이터를 백업하는 체제를 갖추고 있고, 백신프로그램을 이용하여 컴퓨터 바이러스에 의한 피해를 방지하기 위한 조치를 취하고 있습니다.",
+                "target": true,
+                "paragraph_id": "p000021",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "4",
+                "section_heading_id": "s000057",
+                "section_heading": "(9) 개인정보의 기술적/관리적 보호 대책",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000062",
+                "text": "백신프로그램은 주기적으로 업데이트되며, 갑작스런 바이러스가 출현할 경우 백신이 나오는 즉시 이를 제공함으로써 개인정보가 침해되는 것을 방지하고 있습니다.",
+                "target": true,
+                "paragraph_id": "p000021",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "5",
+                "section_heading_id": "s000057",
+                "section_heading": "(9) 개인정보의 기술적/관리적 보호 대책",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000063",
+                "text": "3)취급 직원의 제한 및 교육 개인정보취급 직원은 최소한으로 제한하고 담당직원에 대한 수시 교육을 통하여 본 방침의 준수를 강조하고 있습니다.",
+                "target": true,
+                "paragraph_id": "p000021",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "6",
+                "section_heading_id": "s000057",
+                "section_heading": "(9) 개인정보의 기술적/관리적 보호 대책",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000064",
+                "text": "4)개인정보보호전담기구의 운영 사내 개인정보보호전담기구 등을 통하여 본 방침의 이행사항 및 담당자의 준수 여부를 점검하여 문제가 발견될 경우 즉시 시정조치하고 있습니다.",
+                "target": true,
+                "paragraph_id": "p000021",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "7",
+                "section_heading_id": "s000057",
+                "section_heading": "(9) 개인정보의 기술적/관리적 보호 대책",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000065",
+                "text": "단, 이용자 본인의 부주의나 인터넷상의 문제로 서비스 제공관련 제휴관계에 있는 플랫폼의 계정(ID) 및 비밀번호, 닉네임, 이메일 등 개인정보가 유출되어 발생한 문제에 대해 회사는 일체의 책임을 지지 않습니다.",
+                "target": true,
+                "paragraph_id": "p000021",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "8",
+                "section_heading_id": "s000057",
+                "section_heading": "(9) 개인정보의 기술적/관리적 보호 대책",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000066",
+                "text": "(10) 개인정보의 국외 이전",
+                "target": true,
+                "paragraph_id": "p000022",
+                "paragraph_role": "heading",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000066",
+                "section_heading": "(10) 개인정보의 국외 이전",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000067",
+                "text": "회사는 본 개인정보 처리방침에 명시된 개인정보를 국외로 이전하여 처리할 수 있습니다.",
+                "target": true,
+                "paragraph_id": "p000023",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000066",
+                "section_heading": "(10) 개인정보의 국외 이전",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000068",
+                "text": "● 이전되는 개인정보: 본 개인정보 처리방침에 명시된 항목 ● 이전되는 국가: 일본 ● 이전 일시: 데이터 수집 시 ● 이전 받는 주체: (주)포노스 ● 이전 목적: 어플리케이션 서비스에 필요한 데이터 처리를 위하여 ● 보유 기간: 본 개인정보 처리방침에 명시된 기간 ● 정보 관리자: 본 개인정보 처리방침에 명시된 정보관리자",
+                "target": true,
+                "paragraph_id": "p000023",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "2",
+                "section_heading_id": "s000066",
+                "section_heading": "(10) 개인정보의 국외 이전",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000069",
+                "text": "(11) 개인정보침해에 관한 민원 서비스",
+                "target": true,
+                "paragraph_id": "p000024",
+                "paragraph_role": "heading",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000069",
+                "section_heading": "(11) 개인정보침해에 관한 민원 서비스",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000070",
+                "text": "이용자의 개인정보와 관련한 문의사항이 있으시면 아래의 개인정보 담당부서로 연락을 주시기 바랍니다.",
+                "target": true,
+                "paragraph_id": "p000025",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000069",
+                "section_heading": "(11) 개인정보침해에 관한 민원 서비스",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000071",
+                "text": "이용자의 문의사항에 신속하고 성실하게 답변해 드리겠습니다. -",
+                "target": true,
+                "paragraph_id": "p000025",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "2",
+                "section_heading_id": "s000069",
+                "section_heading": "(11) 개인정보침해에 관한 민원 서비스",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000072",
+                "text": "담당부서 : 고객상담팀 - 상담시간 : 평일 10:00 ~ 12:00 / 13:00 ~ 18:00 (주말 및 공휴일 휴무) - 전화 : +81 75 222 7706 - 팩스 : +81 75 222 7705 - 이메일 : support_ko@bc01.ponos.net - 주소 : Nittochi Kyoto Bldg.,",
+                "target": true,
+                "paragraph_id": "p000025",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "3",
+                "section_heading_id": "s000069",
+                "section_heading": "(11) 개인정보침해에 관한 민원 서비스",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000073",
+                "text": "12-1 Tachiurihigashi-cho, Shimogyo-ku, Kyoto 600-8005 Japan 또한, 회사는 아래와 같이 개인정보관리 책임자를 두고 있습니다.",
+                "target": true,
+                "paragraph_id": "p000025",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "4",
+                "section_heading_id": "s000069",
+                "section_heading": "(11) 개인정보침해에 관한 민원 서비스",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000074",
+                "text": "개인정보 관리 책임자 - 성 명 : 포노스 법무 부문 - 소 속 : 관리부 - 직 위 : 법무책임자 - 전화 : +81 75 222 7706 - 이메일 : support_ko@bc01.ponos.net 당사 이외의 공공기관에서 상담을 원하실 경우 아래의 기관들로부터 상담을 받으실 수 있습니다. -",
+                "target": true,
+                "paragraph_id": "p000025",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "5",
+                "section_heading_id": "s000069",
+                "section_heading": "(11) 개인정보침해에 관한 민원 서비스",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000075",
+                "text": "한국정보보호진흥원(KISA)내 개인정보침해신고센터(http://www.118.or.kr, 전화 118) - 정보보호마크 인증위원회(http://www.eprivacy.or.kr, 전화 02-550-9531～2) - 대검찰청 첨단범죄수사과(http://www.spo.go.kr, 전화 02-3480-3571) - 경찰청 사이버테러대응센터(http://www.ctrc.go.kr, 전화 182)",
+                "target": true,
+                "paragraph_id": "p000025",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "6",
+                "section_heading_id": "s000069",
+                "section_heading": "(11) 개인정보침해에 관한 민원 서비스",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000076",
+                "text": "(12) 고지의 의무",
+                "target": true,
+                "paragraph_id": "p000026",
+                "paragraph_role": "heading",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000076",
+                "section_heading": "(12) 고지의 의무",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000077",
+                "text": "법령, 정책 또는 보안기술의 변경 등에 따라 본 방침 내용의 추가, 삭제 및 수정이 있을 시에는 개정의 효력발생일 최소 10일이전에 공식홈페이지 또는 회사가 제공하는 어플리케이션을 통해 변경이유 및 내용 등을 공지하도록 하겠습니다.",
+                "target": true,
+                "paragraph_id": "p000027",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000076",
+                "section_heading": "(12) 고지의 의무",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000078",
+                "text": "개인정보처리방침 공고일자: 2014-06-27 개인정보처리방침 시행일자: 2014-06-27",
+                "target": true,
+                "paragraph_id": "p000027",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "2",
+                "section_heading_id": "s000076",
+                "section_heading": "(12) 고지의 의무",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000079",
+                "text": "정책일자별 보기 2022-11-24 2020-05-15 2014-06-27 reg",
+                "target": true,
+                "paragraph_id": "p000028",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000076",
+                "section_heading": "(12) 고지의 의무",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000080",
+                "text": "container",
+                "target": true,
+                "paragraph_id": "p000029",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000076",
+                "section_heading": "(12) 고지의 의무",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              }
+            ],
+            "target_ids": [
+              "s000041",
+              "s000042",
+              "s000043",
+              "s000044",
+              "s000045",
+              "s000046",
+              "s000047",
+              "s000048",
+              "s000049",
+              "s000050",
+              "s000051",
+              "s000052",
+              "s000053",
+              "s000054",
+              "s000055",
+              "s000056",
+              "s000057",
+              "s000058",
+              "s000059",
+              "s000060",
+              "s000061",
+              "s000062",
+              "s000063",
+              "s000064",
+              "s000065",
+              "s000066",
+              "s000067",
+              "s000068",
+              "s000069",
+              "s000070",
+              "s000071",
+              "s000072",
+              "s000073",
+              "s000074",
+              "s000075",
+              "s000076",
+              "s000077",
+              "s000078",
+              "s000079",
+              "s000080"
+            ]
+          },
+          "response": {
+            "decisions": [
+              {
+                "id": "s000041",
+                "label": "none",
+                "basis": "policy_meta_or_heading",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000041",
+                "evidence": ""
+              },
+              {
+                "id": "s000042",
+                "label": "none",
+                "basis": "right_or_request_only",
+                "practice_scope": "data_subject_right_or_request",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000042",
+                "evidence": ""
+              },
+              {
+                "id": "s000043",
+                "label": "none",
+                "basis": "right_or_request_only",
+                "practice_scope": "data_subject_right_or_request",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000043",
+                "evidence": ""
+              },
+              {
+                "id": "s000044",
+                "label": "none",
+                "basis": "invalid_or_nonpolicy_text",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000044",
+                "evidence": ""
+              },
+              {
+                "id": "s000045",
+                "label": "processing_and_minimization",
+                "basis": "conditional_deletion_or_anonymization",
+                "practice_scope": "operator_or_partner_practice",
+                "data_operation": "delete_or_erase",
+                "operation_evidence": "수정하거나 삭제를 원하는 경우",
+                "limit_dimension": "occurrence_condition",
+                "limiting_evidence": "개인정보를 수정하거나 삭제를 원하는 경우",
+                "evidence_source_id": "s000045",
+                "evidence": "개인정보를 수정하거나 삭제를 원하는 경우"
+              },
+              {
+                "id": "s000046",
+                "label": "processing_and_minimization",
+                "basis": "conditional_deletion_or_anonymization",
+                "practice_scope": "operator_or_partner_practice",
+                "data_operation": "delete_or_erase",
+                "operation_evidence": "요청에 의해 해지 또는 삭제된 개인정보는",
+                "limit_dimension": "occurrence_condition",
+                "limiting_evidence": "이용자 혹은 법정대리인의 요청에 의해",
+                "evidence_source_id": "s000046",
+                "evidence": "이용자 혹은 법정대리인의 요청에 의해 해지 또는 삭제된 개인정보는"
+              },
+              {
+                "id": "s000047",
+                "label": "processing_and_minimization",
+                "basis": "negative_operation",
+                "practice_scope": "operator_or_partner_practice",
+                "data_operation": "use_or_analyze",
+                "operation_evidence": "그 외의 용도로 열람 또는 이용할 수 없도록",
+                "limit_dimension": "exclusive_purpose",
+                "limiting_evidence": "그 외의 용도로 열람 또는 이용할 수 없도록",
+                "evidence_source_id": "s000047",
+                "evidence": "그 외의 용도로 열람 또는 이용할 수 없도록"
+              },
+              {
+                "id": "s000048",
+                "label": "none",
+                "basis": "policy_meta_or_heading",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000048",
+                "evidence": ""
+              },
+              {
+                "id": "s000049",
+                "label": "processing",
+                "basis": "explicit_operation",
+                "practice_scope": "operator_or_partner_practice",
+                "data_operation": "use_or_analyze",
+                "operation_evidence": "쿠키를 사용합니다",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000049",
+                "evidence": "쿠키를 사용합니다"
+              },
+              {
+                "id": "s000050",
+                "label": "processing",
+                "basis": "explicit_operation",
+                "practice_scope": "operator_or_partner_practice",
+                "data_operation": "store_or_retain",
+                "operation_evidence": "회원의 모바일 기기/PC에 저장됩니다",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000050",
+                "evidence": "회원의 모바일 기기/PC에 저장됩니다"
+              },
+              {
+                "id": "s000051",
+                "label": "processing",
+                "basis": "explicit_operation",
+                "practice_scope": "operator_or_partner_practice",
+                "data_operation": "access_or_obtain",
+                "operation_evidence": "쿠키의 내용을 읽어 회원의 정보를 확인 후",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000051",
+                "evidence": "쿠키의 내용을 읽어 회원의 정보를 확인 후"
+              },
+              {
+                "id": "s000052",
+                "label": "processing",
+                "basis": "explicit_operation",
+                "practice_scope": "operator_or_partner_practice",
+                "data_operation": "use_or_analyze",
+                "operation_evidence": "쿠키를 사용하며",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000052",
+                "evidence": "쿠키를 사용하며"
+              },
+              {
+                "id": "s000053",
+                "label": "none",
+                "basis": "invalid_or_nonpolicy_text",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000053",
+                "evidence": ""
+              },
+              {
+                "id": "s000054",
+                "label": "none",
+                "basis": "invalid_or_nonpolicy_text",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000054",
+                "evidence": ""
+              },
+              {
+                "id": "s000055",
+                "label": "processing",
+                "basis": "explicit_operation",
+                "practice_scope": "operator_or_partner_practice",
+                "data_operation": "collect_or_receive",
+                "operation_evidence": "아래와 같은 정보를 수집합니다",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000055",
+                "evidence": "아래와 같은 정보를 수집합니다"
+              },
+              {
+                "id": "s000056",
+                "label": "processing",
+                "basis": "inherited_list_or_table_operation",
+                "practice_scope": "operator_or_partner_practice",
+                "data_operation": "collect_or_receive",
+                "operation_evidence": "1)디바이스 정보: 디바이스 모델, 시스템 버전, 네트워크 정보, 접속 국가 등",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000056",
+                "evidence": "1)디바이스 정보: 디바이스 모델, 시스템 버전, 네트워크 정보, 접속 국가 등"
+              },
+              {
+                "id": "s000057",
+                "label": "none",
+                "basis": "policy_meta_or_heading",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000057",
+                "evidence": ""
+              },
+              {
+                "id": "s000058",
+                "label": "none",
+                "basis": "generic_assurance",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000058",
+                "evidence": ""
+              },
+              {
+                "id": "s000059",
+                "label": "processing_and_minimization",
+                "basis": "negative_operation",
+                "practice_scope": "operator_or_partner_practice",
+                "data_operation": "collect_or_receive",
+                "operation_evidence": "수집하지 않습니다",
+                "limit_dimension": "data_scope",
+                "limiting_evidence": "플랫폼 회원의 비밀번호를 수집하지 않습니다",
+                "evidence_source_id": "s000059",
+                "evidence": "플랫폼 회원의 비밀번호를 수집하지 않습니다"
+              },
+              {
+                "id": "s000060",
+                "label": "processing",
+                "basis": "security_transformation_only",
+                "practice_scope": "operator_or_partner_practice",
+                "data_operation": "protect_or_transform",
+                "operation_evidence": "외부로부터 침입을 차단하는 장치를 설치, 운용하여",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000060",
+                "evidence": "외부로부터 침입을 차단하는 장치를 설치, 운용하여"
+              },
+              {
+                "id": "s000061",
+                "label": "processing",
+                "basis": "security_transformation_only",
+                "practice_scope": "operator_or_partner_practice",
+                "data_operation": "protect_or_transform",
+                "operation_evidence": "시스템과 데이터를 백업하는 체제",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000061",
+                "evidence": "시스템과 데이터를 백업하는 체제"
+              },
+              {
+                "id": "s000062",
+                "label": "processing",
+                "basis": "security_transformation_only",
+                "practice_scope": "operator_or_partner_practice",
+                "data_operation": "protect_or_transform",
+                "operation_evidence": "백신프로그램을 이용하여",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000062",
+                "evidence": "백신프로그램을 이용하여"
+              },
+              {
+                "id": "s000063",
+                "label": "none",
+                "basis": "generic_assurance",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000063",
+                "evidence": ""
+              },
+              {
+                "id": "s000064",
+                "label": "none",
+                "basis": "generic_assurance",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000064",
+                "evidence": ""
+              },
+              {
+                "id": "s000065",
+                "label": "none",
+                "basis": "generic_assurance",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000065",
+                "evidence": ""
+              },
+              {
+                "id": "s000066",
+                "label": "none",
+                "basis": "policy_meta_or_heading",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000066",
+                "evidence": ""
+              },
+              {
+                "id": "s000067",
+                "label": "processing",
+                "basis": "explicit_operation",
+                "practice_scope": "operator_or_partner_practice",
+                "data_operation": "share_sell_or_transfer",
+                "operation_evidence": "국외로 이전하여 처리할 수 있습니다",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000067",
+                "evidence": "국외로 이전하여 처리할 수 있습니다"
+              },
+              {
+                "id": "s000068",
+                "label": "processing_and_minimization",
+                "basis": "restricted_disclosure_or_transfer",
+                "practice_scope": "operator_or_partner_practice",
+                "data_operation": "share_sell_or_transfer",
+                "operation_evidence": "이전되는 개인정보: 본 개인정보 처리방침에 명시된 항목",
+                "limit_dimension": "data_scope",
+                "limiting_evidence": "이전되는 개인정보: 본 개인정보 처리방침에 명시된 항목",
+                "evidence_source_id": "s000068",
+                "evidence": "이전되는 개인정보: 본 개인정보 처리방침에 명시된 항목"
+              },
+              {
+                "id": "s000069",
+                "label": "none",
+                "basis": "policy_meta_or_heading",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000069",
+                "evidence": ""
+              },
+              {
+                "id": "s000070",
+                "label": "none",
+                "basis": "invalid_or_nonpolicy_text",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000070",
+                "evidence": ""
+              },
+              {
+                "id": "s000071",
+                "label": "none",
+                "basis": "generic_assurance",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000071",
+                "evidence": ""
+              },
+              {
+                "id": "s000072",
+                "label": "none",
+                "basis": "invalid_or_nonpolicy_text",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000072",
+                "evidence": ""
+              },
+              {
+                "id": "s000073",
+                "label": "none",
+                "basis": "invalid_or_nonpolicy_text",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000073",
+                "evidence": ""
+              },
+              {
+                "id": "s000074",
+                "label": "none",
+                "basis": "invalid_or_nonpolicy_text",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000074",
+                "evidence": ""
+              },
+              {
+                "id": "s000075",
+                "label": "none",
+                "basis": "invalid_or_nonpolicy_text",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000075",
+                "evidence": ""
+              },
+              {
+                "id": "s000076",
+                "label": "none",
+                "basis": "policy_meta_or_heading",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000076",
+                "evidence": ""
+              },
+              {
+                "id": "s000077",
+                "label": "none",
+                "basis": "generic_assurance",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000077",
+                "evidence": ""
+              },
+              {
+                "id": "s000078",
+                "label": "none",
+                "basis": "invalid_or_nonpolicy_text",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000078",
+                "evidence": ""
+              },
+              {
+                "id": "s000079",
+                "label": "none",
+                "basis": "invalid_or_nonpolicy_text",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000079",
+                "evidence": ""
+              },
+              {
+                "id": "s000080",
+                "label": "none",
+                "basis": "invalid_or_nonpolicy_text",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000080",
+                "evidence": ""
+              }
+            ]
+          },
+          "accepted_ids": [
+            "s000041",
+            "s000042",
+            "s000043",
+            "s000044",
+            "s000045",
+            "s000046",
+            "s000047",
+            "s000048",
+            "s000050",
+            "s000051",
+            "s000052",
+            "s000053",
+            "s000054",
+            "s000055",
+            "s000056",
+            "s000057",
+            "s000058",
+            "s000059",
+            "s000060",
+            "s000061",
+            "s000063",
+            "s000064",
+            "s000065",
+            "s000066",
+            "s000067",
+            "s000068",
+            "s000069",
+            "s000070",
+            "s000071",
+            "s000072",
+            "s000073",
+            "s000074",
+            "s000075",
+            "s000076",
+            "s000077",
+            "s000078",
+            "s000079",
+            "s000080"
+          ],
+          "unresolved_ids": [
+            "s000049",
+            "s000062"
+          ],
+          "validation_errors": [
+            "ValueError: s000049: operation evidence must be in the target proposition",
+            "ValueError: s000062: operation evidence must be in the target proposition"
+          ],
+          "usage": {
+            "prompt_tokens": 7227,
+            "completion_tokens": 9266,
+            "total_tokens": 16493
+          }
+        },
+        {
+          "attempt": 2,
+          "status": "success",
+          "input": {
+            "policy_id": "policy_05242",
+            "chunk_id": 2,
+            "document_outline": [
+              {
+                "id": "s000001",
+                "text": "PONOS 개인정보 처리방침"
+              },
+              {
+                "id": "s000005",
+                "text": "(1) 수집하는 개인정보의 항목 및 수집방법"
+              },
+              {
+                "id": "s000015",
+                "text": "(2) 개인정보의 수집 및 이용목적"
+              },
+              {
+                "id": "s000018",
+                "text": "(3) 개인정보의 공유 및 제공"
+              },
+              {
+                "id": "s000024",
+                "text": "(4) 개인정보의 취급위탁"
+              },
+              {
+                "id": "s000028",
+                "text": "(5) 개인정보의 보유 및 이용기간"
+              },
+              {
+                "id": "s000034",
+                "text": "(6) 개인정보의 파기절차 및 방법"
+              },
+              {
+                "id": "s000041",
+                "text": "(7) 이용자 및 법정대리인의 권리 및 그 행사방법"
+              },
+              {
+                "id": "s000048",
+                "text": "(8) 개인정보 자동수집 장치의 설치/운영 및 거부에 관한 사항"
+              },
+              {
+                "id": "s000057",
+                "text": "(9) 개인정보의 기술적/관리적 보호 대책"
+              },
+              {
+                "id": "s000066",
+                "text": "(10) 개인정보의 국외 이전"
+              },
+              {
+                "id": "s000069",
+                "text": "(11) 개인정보침해에 관한 민원 서비스"
+              },
+              {
+                "id": "s000076",
+                "text": "(12) 고지의 의무"
+              }
+            ],
+            "anchors": [
+              {
+                "id": "s000034",
+                "text": "(6) 개인정보의 파기절차 및 방법"
+              },
+              {
+                "id": "s000041",
+                "text": "(7) 이용자 및 법정대리인의 권리 및 그 행사방법"
+              },
+              {
+                "id": "s000048",
+                "text": "(8) 개인정보 자동수집 장치의 설치/운영 및 거부에 관한 사항"
+              },
+              {
+                "id": "s000057",
+                "text": "(9) 개인정보의 기술적/관리적 보호 대책"
+              },
+              {
+                "id": "s000066",
+                "text": "(10) 개인정보의 국외 이전"
+              },
+              {
+                "id": "s000069",
+                "text": "(11) 개인정보침해에 관한 민원 서비스"
+              },
+              {
+                "id": "s000076",
+                "text": "(12) 고지의 의무"
+              }
+            ],
+            "sentences": [
+              {
+                "id": "s000037",
+                "text": "1)파기절차 - 회원가입 등을 위해 입력하신 정보는 목적이 달성된 후 내부 방침 및 기타 관련 법령에 의한 정보보호 사유에 따라(개인정보의 보유 및 이용기간 참조) 일정 기간 저장된 후 파기됩니다. -",
+                "target": false,
+                "paragraph_id": "p000015",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "3",
+                "section_heading_id": "s000034",
+                "section_heading": "(6) 개인정보의 파기절차 및 방법",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000038",
+                "text": "개인정보는 법률에 의한 경우가 아니고서는 보유되는 이외의 다른 목적으로 이용되지 않습니다.",
+                "target": false,
+                "paragraph_id": "p000015",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "4",
+                "section_heading_id": "s000034",
+                "section_heading": "(6) 개인정보의 파기절차 및 방법",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000039",
+                "text": "2)파기방법 - 전자적 파일형태로 저장된 개인정보는 기록을 재생할 수 없는 기술적 방법을 사용하여 삭제합니다. -",
+                "target": false,
+                "paragraph_id": "p000015",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "5",
+                "section_heading_id": "s000034",
+                "section_heading": "(6) 개인정보의 파기절차 및 방법",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000040",
+                "text": "종이에 출력된 개인정보는 분쇄기로 분쇄하거나 소각을 통하여 파기합니다.",
+                "target": false,
+                "paragraph_id": "p000015",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "6",
+                "section_heading_id": "s000034",
+                "section_heading": "(6) 개인정보의 파기절차 및 방법",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000041",
+                "text": "(7) 이용자 및 법정대리인의 권리 및 그 행사방법",
+                "target": false,
+                "paragraph_id": "p000016",
+                "paragraph_role": "heading",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000041",
+                "section_heading": "(7) 이용자 및 법정대리인의 권리 및 그 행사방법",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000042",
+                "text": "이용자 및 법정대리인은 언제든지 등록되어 있는 자신 혹은 당해 만 14세 미만 아동의 개인정보를 수정하거나 삭제를 요청 할 수 있습니다.",
+                "target": false,
+                "paragraph_id": "p000017",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000041",
+                "section_heading": "(7) 이용자 및 법정대리인의 권리 및 그 행사방법",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000043",
+                "text": "만일, 이용자 및 법정대리인은 회사가 개인정보를 처리하는 것에 동의하지 않는 경우에는 동의를 거부하거나 삭제를 요청할 수 있습니다.",
+                "target": false,
+                "paragraph_id": "p000017",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "2",
+                "section_heading_id": "s000041",
+                "section_heading": "(7) 이용자 및 법정대리인의 권리 및 그 행사방법",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000044",
+                "text": "이 경우 서비스의 일부 또는 전부 이용이 어려울 수 있습니다.",
+                "target": false,
+                "paragraph_id": "p000017",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "3",
+                "section_heading_id": "s000041",
+                "section_heading": "(7) 이용자 및 법정대리인의 권리 및 그 행사방법",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000045",
+                "text": "개인정보를 수정하거나 삭제를 원하는 경우 회사의 개인정보 관리 책임자에게 서면, E-MAIL 등으로 연락하시면 지체 없이 조치하겠습니다.",
+                "target": false,
+                "paragraph_id": "p000017",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "4",
+                "section_heading_id": "s000041",
+                "section_heading": "(7) 이용자 및 법정대리인의 권리 및 그 행사방법",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000046",
+                "text": "회사는 이용자 혹은 법정대리인의 요청에 의해 해지 또는 삭제된 개인정보는 \"6.",
+                "target": false,
+                "paragraph_id": "p000017",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "5",
+                "section_heading_id": "s000041",
+                "section_heading": "(7) 이용자 및 법정대리인의 권리 및 그 행사방법",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000047",
+                "text": "개인정보의 파기절차 및 방법\" 에 명시된 바에 따라 처리하고 그 외의 용도로 열람 또는 이용할 수 없도록 처리하고 있습니다.",
+                "target": false,
+                "paragraph_id": "p000017",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "6",
+                "section_heading_id": "s000041",
+                "section_heading": "(7) 이용자 및 법정대리인의 권리 및 그 행사방법",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000048",
+                "text": "(8) 개인정보 자동수집 장치의 설치/운영 및 거부에 관한 사항",
+                "target": false,
+                "paragraph_id": "p000018",
+                "paragraph_role": "heading",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000048",
+                "section_heading": "(8) 개인정보 자동수집 장치의 설치/운영 및 거부에 관한 사항",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000049",
+                "text": "회사는 회원에게 맞춤화된 서비스를 제공하기 위해 회원의 정보를 저장하고 불러오는 ‘쿠키(Cookie)를 사용합니다.",
+                "target": true,
+                "paragraph_id": "p000019",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000048",
+                "section_heading": "(8) 개인정보 자동수집 장치의 설치/운영 및 거부에 관한 사항",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000050",
+                "text": "쿠키는 서비스를 운영하는데 이용되는 서버가 회원의 모바일 기기/PC에 보내는 아주 작은 텍스트 파일로 회원의 모바일 기기/PC에 저장됩니다.",
+                "target": false,
+                "paragraph_id": "p000019",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "2",
+                "section_heading_id": "s000048",
+                "section_heading": "(8) 개인정보 자동수집 장치의 설치/운영 및 거부에 관한 사항",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000051",
+                "text": "이후, 회원이 서비스를 이용할 경우 서버는 회원의 모바일 기기에 저장되어 있는 쿠키의 내용을 읽어 회원의 정보를 확인 후, 맞춤화된 서비스를 제공합니다.",
+                "target": false,
+                "paragraph_id": "p000019",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "3",
+                "section_heading_id": "s000048",
+                "section_heading": "(8) 개인정보 자동수집 장치의 설치/운영 및 거부에 관한 사항",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000052",
+                "text": "회사는 회원의 프로필 정보 연동 등 맞춤 서비스를 위해 쿠키를 사용하며, 회원은 쿠키 설치에 대한 선택권을 가지고 있습니다.",
+                "target": false,
+                "paragraph_id": "p000019",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "4",
+                "section_heading_id": "s000048",
+                "section_heading": "(8) 개인정보 자동수집 장치의 설치/운영 및 거부에 관한 사항",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000053",
+                "text": "회원은 모바일 기기/PC의 설정에서 쿠키를 허용할 것인지 여부를 설정할 수 있으며, 쿠키 역시 삭제할 수 있습니다.",
+                "target": false,
+                "paragraph_id": "p000019",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "5",
+                "section_heading_id": "s000048",
+                "section_heading": "(8) 개인정보 자동수집 장치의 설치/운영 및 거부에 관한 사항",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000054",
+                "text": "단, 쿠키의 사용을 허용하지 않는 경우 로그인이 필요한 서비스 이용 시 이용에 어려움이 있을 수 있습니다.",
+                "target": false,
+                "paragraph_id": "p000019",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "6",
+                "section_heading_id": "s000048",
+                "section_heading": "(8) 개인정보 자동수집 장치의 설치/운영 및 거부에 관한 사항",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000055",
+                "text": "회사는 서비스 개선을 위해 필요에 따라 아래와 같은 정보를 수집합니다.",
+                "target": false,
+                "paragraph_id": "p000019",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "7",
+                "section_heading_id": "s000048",
+                "section_heading": "(8) 개인정보 자동수집 장치의 설치/운영 및 거부에 관한 사항",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000056",
+                "text": "1)디바이스 정보: 디바이스 모델, 시스템 버전, 네트워크 정보, 접속 국가 등 2)이용 정보: 사용 브라우저, 접속 시각, 페이지 뷰, 게임 플레이 빈도, IP주소 등 3)계정정보: 구글계정 정보 및 애플 게임센터 ID 등",
+                "target": false,
+                "paragraph_id": "p000019",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "8",
+                "section_heading_id": "s000048",
+                "section_heading": "(8) 개인정보 자동수집 장치의 설치/운영 및 거부에 관한 사항",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000057",
+                "text": "(9) 개인정보의 기술적/관리적 보호 대책",
+                "target": false,
+                "paragraph_id": "p000020",
+                "paragraph_role": "heading",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000057",
+                "section_heading": "(9) 개인정보의 기술적/관리적 보호 대책",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000058",
+                "text": "회사는 이용자들의 개인정보를 취급함에 있어 개인정보가 분실, 도난, 누출, 변조 또는 훼손되지 않도록 안전성 확보를 위하여 다음과 같은 기술적/관리적 대책을 강구하고 있습니다.",
+                "target": false,
+                "paragraph_id": "p000021",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000057",
+                "section_heading": "(9) 개인정보의 기술적/관리적 보호 대책",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000059",
+                "text": "1)비밀번호의 암호화 회사는 서비스 제공관련 제휴관계에 있는 플랫폼 회원의 비밀번호를 수집하지 않습니다.",
+                "target": false,
+                "paragraph_id": "p000021",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "2",
+                "section_heading_id": "s000057",
+                "section_heading": "(9) 개인정보의 기술적/관리적 보호 대책",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000060",
+                "text": "2)해킹 등의 대비책 해킹 등에 의해 이용자의 개인정보가 유출되는 것을 막기 위해 외부로부터 침입을 차단하는 장치를 설치, 운용하여 외부로부터의 공격, 해킹 등을 막고 있으며, 특히 이용자의 개인정보를 가지고 있는 서버는 외부의 인터넷 라인과 직접 연결하지 않고 별도로 관리하는 등 최고 수준의 보안을 유지하고 있습니다.",
+                "target": false,
+                "paragraph_id": "p000021",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "3",
+                "section_heading_id": "s000057",
+                "section_heading": "(9) 개인정보의 기술적/관리적 보호 대책",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000061",
+                "text": "또한 만약의 사태에 대비하여 시스템과 데이터를 백업하는 체제를 갖추고 있고, 백신프로그램을 이용하여 컴퓨터 바이러스에 의한 피해를 방지하기 위한 조치를 취하고 있습니다.",
+                "target": false,
+                "paragraph_id": "p000021",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "4",
+                "section_heading_id": "s000057",
+                "section_heading": "(9) 개인정보의 기술적/관리적 보호 대책",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000062",
+                "text": "백신프로그램은 주기적으로 업데이트되며, 갑작스런 바이러스가 출현할 경우 백신이 나오는 즉시 이를 제공함으로써 개인정보가 침해되는 것을 방지하고 있습니다.",
+                "target": true,
+                "paragraph_id": "p000021",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "5",
+                "section_heading_id": "s000057",
+                "section_heading": "(9) 개인정보의 기술적/관리적 보호 대책",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000063",
+                "text": "3)취급 직원의 제한 및 교육 개인정보취급 직원은 최소한으로 제한하고 담당직원에 대한 수시 교육을 통하여 본 방침의 준수를 강조하고 있습니다.",
+                "target": false,
+                "paragraph_id": "p000021",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "6",
+                "section_heading_id": "s000057",
+                "section_heading": "(9) 개인정보의 기술적/관리적 보호 대책",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000064",
+                "text": "4)개인정보보호전담기구의 운영 사내 개인정보보호전담기구 등을 통하여 본 방침의 이행사항 및 담당자의 준수 여부를 점검하여 문제가 발견될 경우 즉시 시정조치하고 있습니다.",
+                "target": false,
+                "paragraph_id": "p000021",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "7",
+                "section_heading_id": "s000057",
+                "section_heading": "(9) 개인정보의 기술적/관리적 보호 대책",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000065",
+                "text": "단, 이용자 본인의 부주의나 인터넷상의 문제로 서비스 제공관련 제휴관계에 있는 플랫폼의 계정(ID) 및 비밀번호, 닉네임, 이메일 등 개인정보가 유출되어 발생한 문제에 대해 회사는 일체의 책임을 지지 않습니다.",
+                "target": false,
+                "paragraph_id": "p000021",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "8",
+                "section_heading_id": "s000057",
+                "section_heading": "(9) 개인정보의 기술적/관리적 보호 대책",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000066",
+                "text": "(10) 개인정보의 국외 이전",
+                "target": false,
+                "paragraph_id": "p000022",
+                "paragraph_role": "heading",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000066",
+                "section_heading": "(10) 개인정보의 국외 이전",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000067",
+                "text": "회사는 본 개인정보 처리방침에 명시된 개인정보를 국외로 이전하여 처리할 수 있습니다.",
+                "target": false,
+                "paragraph_id": "p000023",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000066",
+                "section_heading": "(10) 개인정보의 국외 이전",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000068",
+                "text": "● 이전되는 개인정보: 본 개인정보 처리방침에 명시된 항목 ● 이전되는 국가: 일본 ● 이전 일시: 데이터 수집 시 ● 이전 받는 주체: (주)포노스 ● 이전 목적: 어플리케이션 서비스에 필요한 데이터 처리를 위하여 ● 보유 기간: 본 개인정보 처리방침에 명시된 기간 ● 정보 관리자: 본 개인정보 처리방침에 명시된 정보관리자",
+                "target": false,
+                "paragraph_id": "p000023",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "2",
+                "section_heading_id": "s000066",
+                "section_heading": "(10) 개인정보의 국외 이전",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000069",
+                "text": "(11) 개인정보침해에 관한 민원 서비스",
+                "target": false,
+                "paragraph_id": "p000024",
+                "paragraph_role": "heading",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000069",
+                "section_heading": "(11) 개인정보침해에 관한 민원 서비스",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000070",
+                "text": "이용자의 개인정보와 관련한 문의사항이 있으시면 아래의 개인정보 담당부서로 연락을 주시기 바랍니다.",
+                "target": false,
+                "paragraph_id": "p000025",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000069",
+                "section_heading": "(11) 개인정보침해에 관한 민원 서비스",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000071",
+                "text": "이용자의 문의사항에 신속하고 성실하게 답변해 드리겠습니다. -",
+                "target": false,
+                "paragraph_id": "p000025",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "2",
+                "section_heading_id": "s000069",
+                "section_heading": "(11) 개인정보침해에 관한 민원 서비스",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000072",
+                "text": "담당부서 : 고객상담팀 - 상담시간 : 평일 10:00 ~ 12:00 / 13:00 ~ 18:00 (주말 및 공휴일 휴무) - 전화 : +81 75 222 7706 - 팩스 : +81 75 222 7705 - 이메일 : support_ko@bc01.ponos.net - 주소 : Nittochi Kyoto Bldg.,",
+                "target": false,
+                "paragraph_id": "p000025",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "3",
+                "section_heading_id": "s000069",
+                "section_heading": "(11) 개인정보침해에 관한 민원 서비스",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000073",
+                "text": "12-1 Tachiurihigashi-cho, Shimogyo-ku, Kyoto 600-8005 Japan 또한, 회사는 아래와 같이 개인정보관리 책임자를 두고 있습니다.",
+                "target": false,
+                "paragraph_id": "p000025",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "4",
+                "section_heading_id": "s000069",
+                "section_heading": "(11) 개인정보침해에 관한 민원 서비스",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000074",
+                "text": "개인정보 관리 책임자 - 성 명 : 포노스 법무 부문 - 소 속 : 관리부 - 직 위 : 법무책임자 - 전화 : +81 75 222 7706 - 이메일 : support_ko@bc01.ponos.net 당사 이외의 공공기관에서 상담을 원하실 경우 아래의 기관들로부터 상담을 받으실 수 있습니다. -",
+                "target": false,
+                "paragraph_id": "p000025",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "5",
+                "section_heading_id": "s000069",
+                "section_heading": "(11) 개인정보침해에 관한 민원 서비스",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000075",
+                "text": "한국정보보호진흥원(KISA)내 개인정보침해신고센터(http://www.118.or.kr, 전화 118) - 정보보호마크 인증위원회(http://www.eprivacy.or.kr, 전화 02-550-9531～2) - 대검찰청 첨단범죄수사과(http://www.spo.go.kr, 전화 02-3480-3571) - 경찰청 사이버테러대응센터(http://www.ctrc.go.kr, 전화 182)",
+                "target": false,
+                "paragraph_id": "p000025",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "6",
+                "section_heading_id": "s000069",
+                "section_heading": "(11) 개인정보침해에 관한 민원 서비스",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000076",
+                "text": "(12) 고지의 의무",
+                "target": false,
+                "paragraph_id": "p000026",
+                "paragraph_role": "heading",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000076",
+                "section_heading": "(12) 고지의 의무",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000077",
+                "text": "법령, 정책 또는 보안기술의 변경 등에 따라 본 방침 내용의 추가, 삭제 및 수정이 있을 시에는 개정의 효력발생일 최소 10일이전에 공식홈페이지 또는 회사가 제공하는 어플리케이션을 통해 변경이유 및 내용 등을 공지하도록 하겠습니다.",
+                "target": false,
+                "paragraph_id": "p000027",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000076",
+                "section_heading": "(12) 고지의 의무",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000078",
+                "text": "개인정보처리방침 공고일자: 2014-06-27 개인정보처리방침 시행일자: 2014-06-27",
+                "target": false,
+                "paragraph_id": "p000027",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "2",
+                "section_heading_id": "s000076",
+                "section_heading": "(12) 고지의 의무",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000079",
+                "text": "정책일자별 보기 2022-11-24 2020-05-15 2014-06-27 reg",
+                "target": false,
+                "paragraph_id": "p000028",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000076",
+                "section_heading": "(12) 고지의 의무",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000080",
+                "text": "container",
+                "target": false,
+                "paragraph_id": "p000029",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000076",
+                "section_heading": "(12) 고지의 의무",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              }
+            ],
+            "target_ids": [
+              "s000049",
+              "s000062"
+            ],
+            "repair_errors": [
+              "ValueError: s000049: operation evidence must be in the target proposition",
+              "ValueError: s000062: operation evidence must be in the target proposition"
+            ]
+          },
+          "response": {
+            "decisions": [
+              {
+                "id": "s000049",
+                "label": "processing",
+                "basis": "explicit_operation",
+                "practice_scope": "operator_or_partner_practice",
+                "data_operation": "store_or_retain",
+                "operation_evidence": "정보를 저장하고 불러오는 ‘쿠키(Cookie)를 사용합니다.",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000049",
+                "evidence": "정보를 저장하고 불러오는 ‘쿠키(Cookie)를 사용합니다."
+              },
+              {
+                "id": "s000062",
+                "label": "none",
+                "basis": "generic_assurance",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000062",
+                "evidence": ""
+              }
+            ]
+          },
+          "accepted_ids": [
+            "s000049",
+            "s000062"
+          ],
+          "unresolved_ids": [],
+          "validation_errors": [],
+          "usage": {
+            "prompt_tokens": 7111,
+            "completion_tokens": 1092,
+            "total_tokens": 8203
+          }
+        }
+      ]
+    }
+  ]
+}

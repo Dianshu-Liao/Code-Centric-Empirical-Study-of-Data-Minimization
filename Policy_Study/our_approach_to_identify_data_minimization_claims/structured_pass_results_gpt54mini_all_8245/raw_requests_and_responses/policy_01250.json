@@ -1,0 +1,3428 @@
+{
+  "sample_id": "policy_01250",
+  "model": "gpt-5.4-mini",
+  "system_prompt": "You label sentence-level units from a privacy policy using this exact three-class ontology:\n\n- none = (data_processing=0, dm_claim=0)\n- processing = (data_processing=1, dm_claim=0)\n- processing_and_minimization = (data_processing=1, dm_claim=1)\n\nThe combination (data_processing=0, dm_claim=1) is impossible. Decide data processing first, then data minimization.\n\nDATA PROCESSING\nA unit is processing only when it asserts a concrete operation on data: collect, receive, access, obtain, use, analyze, infer, store, retain, share, disclose, sell, transfer, delete, erase, anonymize, aggregate, encrypt, hash, mask, pseudonymize, modify, or another concrete transformation. A negative practice such as \"we do not collect location\" still describes processing. A short list or table item may inherit an operation from an explicit anchor such as \"We collect the following:\".\n\nUse none for headings, definitions, policy-update history, contact details, descriptions of what the policy explains, product features without a data operation, generic security/privacy assurances, and bare rights or request mechanisms. \"You may request deletion\" is none. \"We delete data after verifying a request\" is processing_and_minimization. \"We provide a copy after verifying a request\" is processing.\n\nDATA MINIMIZATION\nBefore deciding DM, reconstruct the complete proposition. If composed_with_anchor is present, read it as one grammatical statement: the anchor supplies the operation or limitation and the target supplies its list item. Apply an explicit limiting anchor to every governed item, even when the item has no verb. Do not import a limitation across a new heading or into an unrelated sentence.\n\nUse processing_and_minimization only when that complete proposition states a concrete boundary that reduces, avoids, conditions, or terminates processing. Valid boundaries include:\n- only necessary/minimum/limited data;\n- processing only for an exclusive purpose, feature, time, or condition;\n- not collecting, using, selling, sharing, retaining, or transferring data;\n- disclosure or transfer limited to minimum/necessary information or explicitly prohibited outside a narrow scope;\n- local/on-device processing or data not leaving the device;\n- a fixed or necessity-bounded retention period;\n- actual deletion/anonymization after an event or when no longer needed;\n- an opt-out, setting, or uninstall explicitly stated to stop or reduce processing;\n- permission explicitly required before a specified collection or access.\n\nHard negatives for minimization:\n- An ordinary purpose is processing, not minimization: \"We use data to improve services.\"\n- A legal basis is not a scope limit: \"We process data as required by law.\"\n- A bare right/request is none: \"You may request deletion\" or \"You may withdraw consent.\"\n- A right, control, button, setting, or opt-out is not DM unless the text explicitly states which collection, use, sharing, sale, or retention actually stops or decreases when exercised.\n- A deletion request or right is not DM unless the operator commits to delete/anonymize data after the request or another event.\n- Consent, authorization, a named recipient, or an enumerated legal disclosure exception states who may process or why processing is allowed; none is DM by itself. Require an additional explicit reduction in data type, amount, purpose, time, or occurrence.\n- \"Necessary\" is not DM when it merely describes a legal basis, service dependency, cookie category, password, purchase, or ordinary purpose. It must grammatically limit the data or operation.\n- UI labels and fragments such as \"Do not sell my information\", \"Necessary\", and \"Always Enabled\" are none unless surrounding policy prose turns them into an operator commitment.\n- Encryption, hashing, access control, Keystore, and generic security alone are processing but not minimization.\n- A bare data-type list item inherits its processing operation, but does not inherit a nearby minimization label unless an explicit limiting anchor grammatically governs that item.\n- Consent alone is not minimization unless it concretely controls whether/when a specified operation occurs.\n- A terms-of-use command prohibiting the user from collecting another person's data is a user_conduct_rule, not the operator's privacy practice, and is none.\n\nMANDATORY HARD-NEGATIVE GATE\nBefore returning processing_and_minimization, explicitly reject all five cases below\nunless the quoted limiting evidence states the required reduction:\n1. Ordinary purpose: naming why data is used is not an exclusive-purpose limit.\n2. Named recipient: naming who receives data is not a disclosure-scope limit.\n3. Consent/legal basis: permission or legal authorization is not minimization unless\n    it concretely controls whether or when the specified operation occurs.\n4. Deletion right: a request/right is not an operator commitment to delete.\n5. Opt-out/control: a choice or setting is not DM unless processing explicitly stops,\n    decreases, or is prevented when exercised.\n\nMANDATORY SEMANTIC DECOMPOSITION\nFor every target, first identify practice_scope. Use operator_or_partner_practice only for an actual practice of the policy operator or a service provider/partner processing on its behalf. Use data_subject_right_or_request for bare rights and request instructions, user_conduct_rule for commands governing what a user must not do, and no_data_practice otherwise.\n\nIdentify data_operation and quote operation_evidence from the target's own text or composed_with_anchor proposition. A neighboring sentence may clarify meaning but cannot supply the entire data operation. \"These services do not address children\" has no data operation; \"We do not collect children's data\" has collect_or_receive.\n\nThen identify limit_dimension. Use a non-none dimension only when the complete target proposition contains a concrete boundary on the operator_or_partner_practice. Quote that boundary verbatim in limiting_evidence. A DM decision is invalid unless practice_scope is operator_or_partner_practice, data_operation is non-none, limit_dimension is non-none, and limiting_evidence states how processing is reduced, avoided, conditioned, or terminated. For processing or none, limit_dimension must be none and limiting_evidence empty.\n\nExamples:\n\"We collect your email address.\" -> processing\n\"We collect only the email required to create an account.\" -> processing_and_minimization\n\"We use information to provide and improve services.\" -> processing\n\"We use location solely to provide navigation.\" -> processing_and_minimization\n\"We may share information with advertising partners.\" -> processing\n\"We do not sell personal information.\" -> processing_and_minimization\n\"We encrypt information in transit.\" -> processing\n\"We take reasonable security measures.\" -> none\n\"You have the right to request deletion.\" -> none\n\"We delete server logs after seven days.\" -> processing_and_minimization\n\nSTRUCTURE AND EVIDENCE\nEach target contains structural context. PoliGraph is auxiliary and can be wrong; never label a sentence solely because PoliGraph selected it. Return every target ID exactly once. For a positive class, provide a short verbatim evidence span and the ID containing that span. Evidence may come from the target or its supplied anchor/context. For none, return empty evidence fields. The basis must match the decisive reason.",
+  "configuration": {
+    "api_mode": "responses",
+    "max_targets": 40,
+    "context_sentences": 4
+  },
+  "chunks": [
+    {
+      "chunk_id": 1,
+      "attempts": [
+        {
+          "attempt": 1,
+          "status": "success",
+          "input": {
+            "policy_id": "policy_01250",
+            "chunk_id": 1,
+            "document_outline": [
+              {
+                "id": "s000011",
+                "text": "Background"
+              },
+              {
+                "id": "s000017",
+                "text": "What information do we collect?"
+              },
+              {
+                "id": "s000018",
+                "text": "Information you give us on Kuda Applications"
+              },
+              {
+                "id": "s000033",
+                "text": "Information you give us when you contact us through other channels"
+              },
+              {
+                "id": "s000038",
+                "text": "Information we collect when you use Kuda channels"
+              },
+              {
+                "id": "s000042",
+                "text": "Information we get from third parties"
+              },
+              {
+                "id": "s000046",
+                "text": "How do we use your information?"
+              },
+              {
+                "id": "s000049",
+                "text": "Contractual Obligation"
+              },
+              {
+                "id": "s000056",
+                "text": "Legal Duty"
+              },
+              {
+                "id": "s000063",
+                "text": "Legitimate Interest of the data controller"
+              },
+              {
+                "id": "s000066",
+                "text": "Consent"
+              },
+              {
+                "id": "s000073",
+                "text": "Who do we share your information with?"
+              },
+              {
+                "id": "s000076",
+                "text": "How long do we keep your data?"
+              },
+              {
+                "id": "s000080",
+                "text": "When do we delete your data?"
+              },
+              {
+                "id": "s000085",
+                "text": "What are your rights?"
+              },
+              {
+                "id": "s000090",
+                "text": "How to make a complaint"
+              },
+              {
+                "id": "s000097",
+                "text": "Changes to this document"
+              }
+            ],
+            "anchors": [
+              {
+                "id": "s000011",
+                "text": "Background"
+              },
+              {
+                "id": "s000017",
+                "text": "What information do we collect?"
+              },
+              {
+                "id": "s000018",
+                "text": "Information you give us on Kuda Applications"
+              },
+              {
+                "id": "s000033",
+                "text": "Information you give us when you contact us through other channels"
+              },
+              {
+                "id": "s000038",
+                "text": "Information we collect when you use Kuda channels"
+              },
+              {
+                "id": "s000042",
+                "text": "Information we get from third parties"
+              }
+            ],
+            "sentences": [
+              {
+                "id": "s000001",
+                "text": "United Kingdom",
+                "target": true,
+                "paragraph_id": "p000001",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "",
+                "section_heading": "",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000002",
+                "text": "Nigeria",
+                "target": true,
+                "paragraph_id": "p000002",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "",
+                "section_heading": "",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000003",
+                "text": "Terms & Conditions",
+                "target": true,
+                "paragraph_id": "p000003",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "",
+                "section_heading": "",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000004",
+                "text": "Terms & Conditions",
+                "target": true,
+                "paragraph_id": "p000004",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "",
+                "section_heading": "",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000005",
+                "text": "Policies",
+                "target": true,
+                "paragraph_id": "p000005",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "",
+                "section_heading": "",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000006",
+                "text": "Privacy Policy",
+                "target": true,
+                "paragraph_id": "p000006",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "",
+                "section_heading": "",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000007",
+                "text": "Complaints",
+                "target": true,
+                "paragraph_id": "p000007",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "",
+                "section_heading": "",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000008",
+                "text": "Cookie Policy",
+                "target": true,
+                "paragraph_id": "p000008",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "",
+                "section_heading": "",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000009",
+                "text": "FAQs",
+                "target": true,
+                "paragraph_id": "p000009",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "",
+                "section_heading": "",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000010",
+                "text": "FAQs",
+                "target": true,
+                "paragraph_id": "p000010",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "",
+                "section_heading": "",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000011",
+                "text": "Background",
+                "target": true,
+                "paragraph_id": "p000011",
+                "paragraph_role": "heading",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000011",
+                "section_heading": "Background",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000012",
+                "text": "We’re Kuda Microfinance Bank Limited (‘we’, ‘our’, ‘us’) and operate under the name Kuda.",
+                "target": true,
+                "paragraph_id": "p000012",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000011",
+                "section_heading": "Background",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000013",
+                "text": "We’re registered with the Corporate Affairs Commission with the number RC796975.",
+                "target": true,
+                "paragraph_id": "p000012",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "2",
+                "section_heading_id": "s000011",
+                "section_heading": "Background",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000014",
+                "text": "This policy describes what information we collect about you, how we collect and use the information you share with us, and with whom we share that information.",
+                "target": true,
+                "paragraph_id": "p000013",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000011",
+                "section_heading": "Background",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": "",
+                "poligraph": {
+                  "relations": "COLLECT; USE",
+                  "actors": "we",
+                  "data_types": "UNSPECIFIED_DATA; information you share with we",
+                  "purposes": "legal"
+                }
+              },
+              {
+                "id": "s000015",
+                "text": "You don’t have to share any information with us, but to use our services, we’ll need some information from you.",
+                "target": true,
+                "paragraph_id": "p000013",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "2",
+                "section_heading_id": "s000011",
+                "section_heading": "Background",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": "",
+                "poligraph": {
+                  "relations": "USE",
+                  "actors": "we",
+                  "data_types": "UNSPECIFIED_DATA",
+                  "purposes": "analytics; legal; security; services"
+                }
+              },
+              {
+                "id": "s000016",
+                "text": "This policy also contains information about when we share your personal information with third parties (such as our service providers and credit bureaus).",
+                "target": true,
+                "paragraph_id": "p000013",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "3",
+                "section_heading_id": "s000011",
+                "section_heading": "Background",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000017",
+                "text": "What information do we collect?",
+                "target": true,
+                "paragraph_id": "p000014",
+                "paragraph_role": "heading",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000017",
+                "section_heading": "What information do we collect?",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000018",
+                "text": "Information you give us on Kuda Applications",
+                "target": true,
+                "paragraph_id": "p000015",
+                "paragraph_role": "heading",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000018",
+                "section_heading": "Information you give us on Kuda Applications",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000019",
+                "text": "We collect and use any information you supply when you interact with any of our touch points.",
+                "target": true,
+                "paragraph_id": "p000016",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000018",
+                "section_heading": "Information you give us on Kuda Applications",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": "",
+                "poligraph": {
+                  "relations": "COLLECT; USE",
+                  "actors": "we",
+                  "data_types": "information you supply"
+                }
+              },
+              {
+                "id": "s000020",
+                "text": "When you open an account with us, you share details like your names, Bank Verification Number (BVN), identification documents, address and pictures.",
+                "target": true,
+                "paragraph_id": "p000016",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "2",
+                "section_heading_id": "s000018",
+                "section_heading": "Information you give us on Kuda Applications",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000021",
+                "text": "By using our card or any Kuda Application to transact, you also share details of your transactions with us.",
+                "target": true,
+                "paragraph_id": "p000016",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "3",
+                "section_heading_id": "s000018",
+                "section_heading": "Information you give us on Kuda Applications",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": "",
+                "poligraph": {
+                  "relations": "BE_SHARED",
+                  "actors": "we",
+                  "data_types": "detail of transaction"
+                }
+              },
+              {
+                "id": "s000022",
+                "text": "Additionally, we may request explicit permission to see other information like your address book, location, photos and data from your phone camera.",
+                "target": true,
+                "paragraph_id": "p000016",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "4",
+                "section_heading_id": "s000018",
+                "section_heading": "Information you give us on Kuda Applications",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000023",
+                "text": "Other details we collect and what we do with them include;",
+                "target": true,
+                "paragraph_id": "p000016",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "5",
+                "section_heading_id": "s000018",
+                "section_heading": "Information you give us on Kuda Applications",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": "",
+                "poligraph": {
+                  "relations": "COLLECT",
+                  "actors": "we",
+                  "data_types": "information you give we through in app chat; profile picture"
+                }
+              },
+              {
+                "id": "s000024",
+                "text": "Details you give when you sign up for a Kuda account, like your BVN, names, date of birth, gender, phone number, residential address, and email address are in fulfillment of regulatory requirements.",
+                "target": true,
+                "paragraph_id": "p000017",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000018",
+                "section_heading": "Information you give us on Kuda Applications",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000025",
+                "text": "Your profile picture.",
+                "target": true,
+                "paragraph_id": "p000018",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000018",
+                "section_heading": "Information you give us on Kuda Applications",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000026",
+                "text": "We collect a video of your face during a liveness check done to confirm that you're the one opening or upgrading your Kuda account.",
+                "target": true,
+                "paragraph_id": "p000019",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000018",
+                "section_heading": "Information you give us on Kuda Applications",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000027",
+                "text": "We share this video with a third-party service provider to facilitate our liveness check.",
+                "target": true,
+                "paragraph_id": "p000019",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "2",
+                "section_heading_id": "s000018",
+                "section_heading": "Information you give us on Kuda Applications",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000028",
+                "text": "You may choose not to upload a video of your face on the Kuda app, however, this will limit what you can do with your Kuda account as the identification and verification will be incomplete.",
+                "target": true,
+                "paragraph_id": "p000020",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000018",
+                "section_heading": "Information you give us on Kuda Applications",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000029",
+                "text": "We will not share the video of your face that we collect during a liveness check with advertisers or anyone else other than the third-party service provider that facilitates the liveness check process.",
+                "target": true,
+                "paragraph_id": "p000021",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000018",
+                "section_heading": "Information you give us on Kuda Applications",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": "",
+                "poligraph": {
+                  "relations": "NOT_BE_SHARED",
+                  "actors": "UNSPECIFIED_ACTOR; advertiser",
+                  "data_types": "video of face we collect during liveness check"
+                }
+              },
+              {
+                "id": "s000030",
+                "text": "If at any time you choose to withdraw your consent for us to use this video for your liveness check, we will delete it.",
+                "target": true,
+                "paragraph_id": "p000022",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000018",
+                "section_heading": "Information you give us on Kuda Applications",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000031",
+                "text": "However, please note that this would affect your ability to use your account as certain services are dependent on us processing your video for the liveness check.",
+                "target": true,
+                "paragraph_id": "p000022",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "2",
+                "section_heading_id": "s000018",
+                "section_heading": "Information you give us on Kuda Applications",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000032",
+                "text": "Information you give us through the in-app chat so we can help you.",
+                "target": true,
+                "paragraph_id": "p000023",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000018",
+                "section_heading": "Information you give us on Kuda Applications",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000033",
+                "text": "Information you give us when you contact us through other channels",
+                "target": true,
+                "paragraph_id": "p000024",
+                "paragraph_role": "heading",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000033",
+                "section_heading": "Information you give us when you contact us through other channels",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000034",
+                "text": "If you contact us via other means than the in-app chat, we collect the following information so we can answer your questions or take action.",
+                "target": true,
+                "paragraph_id": "p000025",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000033",
+                "section_heading": "Information you give us when you contact us through other channels",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": "",
+                "poligraph": {
+                  "relations": "COLLECT",
+                  "actors": "we",
+                  "data_types": "phone number; public detail"
+                }
+              },
+              {
+                "id": "s000035",
+                "text": "The phone number you’re calling from and information you give us during the call",
+                "target": true,
+                "paragraph_id": "p000026",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000033",
+                "section_heading": "Information you give us when you contact us through other channels",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": "",
+                "poligraph": {
+                  "relations": "COLLECT",
+                  "actors": "we",
+                  "data_types": "phone number"
+                }
+              },
+              {
+                "id": "s000036",
+                "text": "The email address you use and the contents of your email (and any attachments) sent to us.",
+                "target": true,
+                "paragraph_id": "p000027",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000033",
+                "section_heading": "Information you give us when you contact us through other channels",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000037",
+                "text": "Public details from your social media profile (like Facebook, Instagram or Twitter) if you reach out to us via these platforms, and the contents of your messages or posts to us.",
+                "target": true,
+                "paragraph_id": "p000028",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000033",
+                "section_heading": "Information you give us when you contact us through other channels",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": "",
+                "poligraph": {
+                  "relations": "COLLECT",
+                  "actors": "we",
+                  "data_types": "public detail"
+                }
+              },
+              {
+                "id": "s000038",
+                "text": "Information we collect when you use Kuda channels",
+                "target": true,
+                "paragraph_id": "p000029",
+                "paragraph_role": "heading",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000038",
+                "section_heading": "Information we collect when you use Kuda channels",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000039",
+                "text": "The mobile network operator and the operating system that you use,",
+                "target": true,
+                "paragraph_id": "p000030",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000038",
+                "section_heading": "Information we collect when you use Kuda channels",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000040",
+                "text": "Your IP addresses and device ID",
+                "target": true,
+                "paragraph_id": "p000031",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000038",
+                "section_heading": "Information we collect when you use Kuda channels",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000041",
+                "text": "Your phone contacts so you can make airtime purchases or pay contacts on Kuda",
+                "target": true,
+                "paragraph_id": "p000032",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000038",
+                "section_heading": "Information we collect when you use Kuda channels",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000042",
+                "text": "Information we get from third parties",
+                "target": false,
+                "paragraph_id": "p000033",
+                "paragraph_role": "heading",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000042",
+                "section_heading": "Information we get from third parties",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000043",
+                "text": "As part of our Know Your Customer (KYC) process, we run checks on the identity information you supply during signup.",
+                "target": false,
+                "paragraph_id": "p000034",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000042",
+                "section_heading": "Information we get from third parties",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000044",
+                "text": "We will try to verify the authenticity and validity of the identification document that you have provided, either directly from the issuing authorities or through authorized service providers.",
+                "target": false,
+                "paragraph_id": "p000034",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "2",
+                "section_heading_id": "s000042",
+                "section_heading": "Information we get from third parties",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000045",
+                "text": "Also, when you request for credit or lending related products and services, we run further checks with the licensed credit bureaus for eligibility checks in line with regulations.",
+                "target": false,
+                "paragraph_id": "p000035",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000042",
+                "section_heading": "Information we get from third parties",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              }
+            ],
+            "target_ids": [
+              "s000001",
+              "s000002",
+              "s000003",
+              "s000004",
+              "s000005",
+              "s000006",
+              "s000007",
+              "s000008",
+              "s000009",
+              "s000010",
+              "s000011",
+              "s000012",
+              "s000013",
+              "s000014",
+              "s000015",
+              "s000016",
+              "s000017",
+              "s000018",
+              "s000019",
+              "s000020",
+              "s000021",
+              "s000022",
+              "s000023",
+              "s000024",
+              "s000025",
+              "s000026",
+              "s000027",
+              "s000028",
+              "s000029",
+              "s000030",
+              "s000031",
+              "s000032",
+              "s000033",
+              "s000034",
+              "s000035",
+              "s000036",
+              "s000037",
+              "s000038",
+              "s000039",
+              "s000040",
+              "s000041"
+            ]
+          },
+          "response": {
+            "decisions": [
+              {
+                "id": "s000001",
+                "label": "none",
+                "basis": "invalid_or_nonpolicy_text",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "",
+                "evidence": ""
+              },
+              {
+                "id": "s000002",
+                "label": "none",
+                "basis": "invalid_or_nonpolicy_text",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "",
+                "evidence": ""
+              },
+              {
+                "id": "s000003",
+                "label": "none",
+                "basis": "invalid_or_nonpolicy_text",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "",
+                "evidence": ""
+              },
+              {
+                "id": "s000004",
+                "label": "none",
+                "basis": "invalid_or_nonpolicy_text",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "",
+                "evidence": ""
+              },
+              {
+                "id": "s000005",
+                "label": "none",
+                "basis": "invalid_or_nonpolicy_text",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "",
+                "evidence": ""
+              },
+              {
+                "id": "s000006",
+                "label": "none",
+                "basis": "invalid_or_nonpolicy_text",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "",
+                "evidence": ""
+              },
+              {
+                "id": "s000007",
+                "label": "none",
+                "basis": "invalid_or_nonpolicy_text",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "",
+                "evidence": ""
+              },
+              {
+                "id": "s000008",
+                "label": "none",
+                "basis": "invalid_or_nonpolicy_text",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "",
+                "evidence": ""
+              },
+              {
+                "id": "s000009",
+                "label": "none",
+                "basis": "invalid_or_nonpolicy_text",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "",
+                "evidence": ""
+              },
+              {
+                "id": "s000010",
+                "label": "none",
+                "basis": "invalid_or_nonpolicy_text",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "",
+                "evidence": ""
+              },
+              {
+                "id": "s000011",
+                "label": "none",
+                "basis": "policy_meta_or_heading",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "",
+                "evidence": ""
+              },
+              {
+                "id": "s000012",
+                "label": "none",
+                "basis": "invalid_or_nonpolicy_text",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "",
+                "evidence": ""
+              },
+              {
+                "id": "s000013",
+                "label": "none",
+                "basis": "invalid_or_nonpolicy_text",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "",
+                "evidence": ""
+              },
+              {
+                "id": "s000014",
+                "label": "none",
+                "basis": "policy_meta_or_heading",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "",
+                "evidence": ""
+              },
+              {
+                "id": "s000015",
+                "label": "processing",
+                "basis": "explicit_operation",
+                "practice_scope": "operator_or_partner_practice",
+                "data_operation": "collect_or_receive",
+                "operation_evidence": "we’ll need some information from you",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000015",
+                "evidence": "we’ll need some information from you"
+              },
+              {
+                "id": "s000016",
+                "label": "none",
+                "basis": "policy_meta_or_heading",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "",
+                "evidence": ""
+              },
+              {
+                "id": "s000017",
+                "label": "none",
+                "basis": "policy_meta_or_heading",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "",
+                "evidence": ""
+              },
+              {
+                "id": "s000018",
+                "label": "none",
+                "basis": "policy_meta_or_heading",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "",
+                "evidence": ""
+              },
+              {
+                "id": "s000019",
+                "label": "processing",
+                "basis": "explicit_operation",
+                "practice_scope": "operator_or_partner_practice",
+                "data_operation": "collect_or_receive",
+                "operation_evidence": "We collect and use any information you supply",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000019",
+                "evidence": "We collect and use any information you supply"
+              },
+              {
+                "id": "s000020",
+                "label": "processing",
+                "basis": "explicit_operation",
+                "practice_scope": "operator_or_partner_practice",
+                "data_operation": "collect_or_receive",
+                "operation_evidence": "you share details like your names, Bank Verification Number (BVN), identification documents, address and pictures",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000020",
+                "evidence": "you share details like your names, Bank Verification Number (BVN), identification documents, address and pictures"
+              },
+              {
+                "id": "s000021",
+                "label": "processing",
+                "basis": "explicit_operation",
+                "practice_scope": "operator_or_partner_practice",
+                "data_operation": "share_sell_or_transfer",
+                "operation_evidence": "you also share details of your transactions with us",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000021",
+                "evidence": "you also share details of your transactions with us"
+              },
+              {
+                "id": "s000022",
+                "label": "processing_and_minimization",
+                "basis": "permission_before_processing",
+                "practice_scope": "operator_or_partner_practice",
+                "data_operation": "access_or_obtain",
+                "operation_evidence": "request explicit permission to see other information like your address book, location, photos and data from your phone camera",
+                "limit_dimension": "occurrence_condition",
+                "limiting_evidence": "request explicit permission to see",
+                "evidence_source_id": "s000022",
+                "evidence": "request explicit permission to see"
+              },
+              {
+                "id": "s000023",
+                "label": "none",
+                "basis": "policy_meta_or_heading",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "",
+                "evidence": ""
+              },
+              {
+                "id": "s000024",
+                "label": "processing",
+                "basis": "inherited_list_or_table_operation",
+                "practice_scope": "operator_or_partner_practice",
+                "data_operation": "collect_or_receive",
+                "operation_evidence": "Details you give when you sign up for a Kuda account, like your BVN, names, date of birth, gender, phone number, residential address, and email address",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000024",
+                "evidence": "Details you give when you sign up for a Kuda account, like your BVN, names, date of birth, gender, phone number, residential address, and email address"
+              },
+              {
+                "id": "s000025",
+                "label": "processing",
+                "basis": "inherited_list_or_table_operation",
+                "practice_scope": "operator_or_partner_practice",
+                "data_operation": "collect_or_receive",
+                "operation_evidence": "Your profile picture",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000025",
+                "evidence": "Your profile picture"
+              },
+              {
+                "id": "s000026",
+                "label": "processing",
+                "basis": "explicit_operation",
+                "practice_scope": "operator_or_partner_practice",
+                "data_operation": "collect_or_receive",
+                "operation_evidence": "We collect a video of your face during a liveness check",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000026",
+                "evidence": "We collect a video of your face during a liveness check"
+              },
+              {
+                "id": "s000027",
+                "label": "processing",
+                "basis": "explicit_operation",
+                "practice_scope": "operator_or_partner_practice",
+                "data_operation": "share_sell_or_transfer",
+                "operation_evidence": "We share this video with a third-party service provider",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000027",
+                "evidence": "We share this video with a third-party service provider"
+              },
+              {
+                "id": "s000028",
+                "label": "none",
+                "basis": "definition_or_feature_only",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "",
+                "evidence": ""
+              },
+              {
+                "id": "s000029",
+                "label": "processing_and_minimization",
+                "basis": "restricted_disclosure_or_transfer",
+                "practice_scope": "operator_or_partner_practice",
+                "data_operation": "share_sell_or_transfer",
+                "operation_evidence": "We will not share the video of your face that we collect during a liveness check with advertisers or anyone else other than the third-party service provider",
+                "limit_dimension": "recipient_or_transfer_scope",
+                "limiting_evidence": "with advertisers or anyone else other than the third-party service provider",
+                "evidence_source_id": "s000029",
+                "evidence": "with advertisers or anyone else other than the third-party service provider"
+              },
+              {
+                "id": "s000030",
+                "label": "processing_and_minimization",
+                "basis": "conditional_deletion_or_anonymization",
+                "practice_scope": "operator_or_partner_practice",
+                "data_operation": "delete_or_erase",
+                "operation_evidence": "we will delete it",
+                "limit_dimension": "occurrence_condition",
+                "limiting_evidence": "If at any time you choose to withdraw your consent for us to use this video for your liveness check",
+                "evidence_source_id": "s000030",
+                "evidence": "we will delete it"
+              },
+              {
+                "id": "s000031",
+                "label": "processing",
+                "basis": "explicit_operation",
+                "practice_scope": "operator_or_partner_practice",
+                "data_operation": "use_or_analyze",
+                "operation_evidence": "us processing your video for the liveness check",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000031",
+                "evidence": "us processing your video for the liveness check"
+              },
+              {
+                "id": "s000032",
+                "label": "processing",
+                "basis": "inherited_list_or_table_operation",
+                "practice_scope": "operator_or_partner_practice",
+                "data_operation": "collect_or_receive",
+                "operation_evidence": "Information you give us through the in-app chat",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000032",
+                "evidence": "Information you give us through the in-app chat"
+              },
+              {
+                "id": "s000033",
+                "label": "none",
+                "basis": "policy_meta_or_heading",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "",
+                "evidence": ""
+              },
+              {
+                "id": "s000034",
+                "label": "processing",
+                "basis": "explicit_operation",
+                "practice_scope": "operator_or_partner_practice",
+                "data_operation": "collect_or_receive",
+                "operation_evidence": "we collect the following information",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000034",
+                "evidence": "we collect the following information"
+              },
+              {
+                "id": "s000035",
+                "label": "processing",
+                "basis": "inherited_list_or_table_operation",
+                "practice_scope": "operator_or_partner_practice",
+                "data_operation": "collect_or_receive",
+                "operation_evidence": "The phone number you’re calling from and information you give us during the call",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000035",
+                "evidence": "The phone number you’re calling from and information you give us during the call"
+              },
+              {
+                "id": "s000036",
+                "label": "processing",
+                "basis": "inherited_list_or_table_operation",
+                "practice_scope": "operator_or_partner_practice",
+                "data_operation": "collect_or_receive",
+                "operation_evidence": "The email address you use and the contents of your email (and any attachments) sent to us",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000036",
+                "evidence": "The email address you use and the contents of your email (and any attachments) sent to us"
+              },
+              {
+                "id": "s000037",
+                "label": "processing",
+                "basis": "inherited_list_or_table_operation",
+                "practice_scope": "operator_or_partner_practice",
+                "data_operation": "collect_or_receive",
+                "operation_evidence": "Public details from your social media profile",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000037",
+                "evidence": "Public details from your social media profile"
+              },
+              {
+                "id": "s000038",
+                "label": "none",
+                "basis": "policy_meta_or_heading",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "",
+                "evidence": ""
+              },
+              {
+                "id": "s000039",
+                "label": "processing",
+                "basis": "inherited_list_or_table_operation",
+                "practice_scope": "operator_or_partner_practice",
+                "data_operation": "collect_or_receive",
+                "operation_evidence": "The mobile network operator and the operating system that you use",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000039",
+                "evidence": "The mobile network operator and the operating system that you use"
+              },
+              {
+                "id": "s000040",
+                "label": "processing",
+                "basis": "inherited_list_or_table_operation",
+                "practice_scope": "operator_or_partner_practice",
+                "data_operation": "collect_or_receive",
+                "operation_evidence": "Your IP addresses and device ID",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000040",
+                "evidence": "Your IP addresses and device ID"
+              },
+              {
+                "id": "s000041",
+                "label": "processing",
+                "basis": "inherited_list_or_table_operation",
+                "practice_scope": "operator_or_partner_practice",
+                "data_operation": "collect_or_receive",
+                "operation_evidence": "Your phone contacts",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000041",
+                "evidence": "Your phone contacts"
+              }
+            ]
+          },
+          "accepted_ids": [
+            "s000001",
+            "s000002",
+            "s000003",
+            "s000004",
+            "s000005",
+            "s000006",
+            "s000007",
+            "s000008",
+            "s000009",
+            "s000010",
+            "s000011",
+            "s000012",
+            "s000013",
+            "s000014",
+            "s000015",
+            "s000016",
+            "s000017",
+            "s000018",
+            "s000019",
+            "s000020",
+            "s000021",
+            "s000022",
+            "s000023",
+            "s000024",
+            "s000025",
+            "s000026",
+            "s000027",
+            "s000028",
+            "s000029",
+            "s000030",
+            "s000031",
+            "s000032",
+            "s000033",
+            "s000034",
+            "s000035",
+            "s000036",
+            "s000037",
+            "s000038",
+            "s000039",
+            "s000040",
+            "s000041"
+          ],
+          "unresolved_ids": [],
+          "validation_errors": [],
+          "usage": {
+            "prompt_tokens": 6032,
+            "completion_tokens": 7813,
+            "total_tokens": 13845
+          }
+        }
+      ]
+    },
+    {
+      "chunk_id": 2,
+      "attempts": [
+        {
+          "attempt": 1,
+          "status": "success",
+          "input": {
+            "policy_id": "policy_01250",
+            "chunk_id": 2,
+            "document_outline": [
+              {
+                "id": "s000011",
+                "text": "Background"
+              },
+              {
+                "id": "s000017",
+                "text": "What information do we collect?"
+              },
+              {
+                "id": "s000018",
+                "text": "Information you give us on Kuda Applications"
+              },
+              {
+                "id": "s000033",
+                "text": "Information you give us when you contact us through other channels"
+              },
+              {
+                "id": "s000038",
+                "text": "Information we collect when you use Kuda channels"
+              },
+              {
+                "id": "s000042",
+                "text": "Information we get from third parties"
+              },
+              {
+                "id": "s000046",
+                "text": "How do we use your information?"
+              },
+              {
+                "id": "s000049",
+                "text": "Contractual Obligation"
+              },
+              {
+                "id": "s000056",
+                "text": "Legal Duty"
+              },
+              {
+                "id": "s000063",
+                "text": "Legitimate Interest of the data controller"
+              },
+              {
+                "id": "s000066",
+                "text": "Consent"
+              },
+              {
+                "id": "s000073",
+                "text": "Who do we share your information with?"
+              },
+              {
+                "id": "s000076",
+                "text": "How long do we keep your data?"
+              },
+              {
+                "id": "s000080",
+                "text": "When do we delete your data?"
+              },
+              {
+                "id": "s000085",
+                "text": "What are your rights?"
+              },
+              {
+                "id": "s000090",
+                "text": "How to make a complaint"
+              },
+              {
+                "id": "s000097",
+                "text": "Changes to this document"
+              }
+            ],
+            "anchors": [
+              {
+                "id": "s000038",
+                "text": "Information we collect when you use Kuda channels"
+              },
+              {
+                "id": "s000042",
+                "text": "Information we get from third parties"
+              },
+              {
+                "id": "s000046",
+                "text": "How do we use your information?"
+              },
+              {
+                "id": "s000049",
+                "text": "Contractual Obligation"
+              },
+              {
+                "id": "s000051",
+                "text": "We use this data to:"
+              },
+              {
+                "id": "s000056",
+                "text": "Legal Duty"
+              },
+              {
+                "id": "s000063",
+                "text": "Legitimate Interest of the data controller"
+              },
+              {
+                "id": "s000066",
+                "text": "Consent"
+              },
+              {
+                "id": "s000068",
+                "text": "We’ll ask for your consent to:"
+              },
+              {
+                "id": "s000073",
+                "text": "Who do we share your information with?"
+              },
+              {
+                "id": "s000076",
+                "text": "How long do we keep your data?"
+              },
+              {
+                "id": "s000080",
+                "text": "When do we delete your data?"
+              }
+            ],
+            "sentences": [
+              {
+                "id": "s000038",
+                "text": "Information we collect when you use Kuda channels",
+                "target": false,
+                "paragraph_id": "p000029",
+                "paragraph_role": "heading",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000038",
+                "section_heading": "Information we collect when you use Kuda channels",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000039",
+                "text": "The mobile network operator and the operating system that you use,",
+                "target": false,
+                "paragraph_id": "p000030",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000038",
+                "section_heading": "Information we collect when you use Kuda channels",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000040",
+                "text": "Your IP addresses and device ID",
+                "target": false,
+                "paragraph_id": "p000031",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000038",
+                "section_heading": "Information we collect when you use Kuda channels",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000041",
+                "text": "Your phone contacts so you can make airtime purchases or pay contacts on Kuda",
+                "target": false,
+                "paragraph_id": "p000032",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000038",
+                "section_heading": "Information we collect when you use Kuda channels",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000042",
+                "text": "Information we get from third parties",
+                "target": true,
+                "paragraph_id": "p000033",
+                "paragraph_role": "heading",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000042",
+                "section_heading": "Information we get from third parties",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000043",
+                "text": "As part of our Know Your Customer (KYC) process, we run checks on the identity information you supply during signup.",
+                "target": true,
+                "paragraph_id": "p000034",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000042",
+                "section_heading": "Information we get from third parties",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000044",
+                "text": "We will try to verify the authenticity and validity of the identification document that you have provided, either directly from the issuing authorities or through authorized service providers.",
+                "target": true,
+                "paragraph_id": "p000034",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "2",
+                "section_heading_id": "s000042",
+                "section_heading": "Information we get from third parties",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000045",
+                "text": "Also, when you request for credit or lending related products and services, we run further checks with the licensed credit bureaus for eligibility checks in line with regulations.",
+                "target": true,
+                "paragraph_id": "p000035",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000042",
+                "section_heading": "Information we get from third parties",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000046",
+                "text": "How do we use your information?",
+                "target": true,
+                "paragraph_id": "p000036",
+                "paragraph_role": "heading",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000046",
+                "section_heading": "How do we use your information?",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000047",
+                "text": "The Nigerian Data Protection Regulations 2019 (NDPR) requires that we have a lawful basis for processing your personal information.",
+                "target": true,
+                "paragraph_id": "p000037",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000046",
+                "section_heading": "How do we use your information?",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000048",
+                "text": "At least one of the following lawful basis must apply before we process your personal information: contractual or legal obligations, legitimate interest of the data controller, public interest, vital interest of the data subject or consent.",
+                "target": true,
+                "paragraph_id": "p000037",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "2",
+                "section_heading_id": "s000046",
+                "section_heading": "How do we use your information?",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000049",
+                "text": "Contractual Obligation",
+                "target": true,
+                "paragraph_id": "p000038",
+                "paragraph_role": "heading",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000049",
+                "section_heading": "Contractual Obligation",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000050",
+                "text": "We collect certain data from you to fulfill the contract we have with you, or to enter into a contract with you.",
+                "target": true,
+                "paragraph_id": "p000039",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000049",
+                "section_heading": "Contractual Obligation",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": "",
+                "poligraph": {
+                  "relations": "COLLECT; USE",
+                  "actors": "we",
+                  "data_types": "UNSPECIFIED_DATA",
+                  "purposes": "analytics; legal; security; services"
+                }
+              },
+              {
+                "id": "s000051",
+                "text": "We use this data to:",
+                "target": true,
+                "paragraph_id": "p000039",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "2",
+                "section_heading_id": "s000049",
+                "section_heading": "Contractual Obligation",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": "",
+                "poligraph": {
+                  "relations": "USE",
+                  "actors": "we",
+                  "data_types": "UNSPECIFIED_DATA",
+                  "purposes": "analytics; legal; security; services"
+                }
+              },
+              {
+                "id": "s000052",
+                "text": "Give you the services we agreed to in line with our terms and conditions.",
+                "target": true,
+                "paragraph_id": "p000040",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000049",
+                "section_heading": "Contractual Obligation",
+                "list_anchor_id": "s000051",
+                "list_anchor": "We use this data to:",
+                "composed_with_anchor": "We use this data to: Give you the services we agreed to in line with our terms and conditions."
+              },
+              {
+                "id": "s000053",
+                "text": "Send you messages about your account and other services you use if you get in touch, or we need to tell you about something..",
+                "target": true,
+                "paragraph_id": "p000041",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000049",
+                "section_heading": "Contractual Obligation",
+                "list_anchor_id": "s000051",
+                "list_anchor": "We use this data to:",
+                "composed_with_anchor": "We use this data to: Send you messages about your account and other services you use if you get in touch, or we need to tell you about something.."
+              },
+              {
+                "id": "s000054",
+                "text": "Exercise our rights under contracts we’ve entered into with you, like managing, collecting and recovering money you owe us.",
+                "target": true,
+                "paragraph_id": "p000042",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000049",
+                "section_heading": "Contractual Obligation",
+                "list_anchor_id": "s000051",
+                "list_anchor": "We use this data to:",
+                "composed_with_anchor": "We use this data to: Exercise our rights under contracts we’ve entered into with you, like managing, collecting and recovering money you owe us."
+              },
+              {
+                "id": "s000055",
+                "text": "Investigate and resolve complaints and other issues.",
+                "target": true,
+                "paragraph_id": "p000043",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000049",
+                "section_heading": "Contractual Obligation",
+                "list_anchor_id": "s000051",
+                "list_anchor": "We use this data to:",
+                "composed_with_anchor": "We use this data to: Investigate and resolve complaints and other issues."
+              },
+              {
+                "id": "s000056",
+                "text": "Legal Duty",
+                "target": true,
+                "paragraph_id": "p000044",
+                "paragraph_role": "heading",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000056",
+                "section_heading": "Legal Duty",
+                "list_anchor_id": "s000051",
+                "list_anchor": "We use this data to:",
+                "composed_with_anchor": "We use this data to: Legal Duty"
+              },
+              {
+                "id": "s000057",
+                "text": "We have to ensure we aren’t breaking any laws by banking you by preventing illegal activities like money laundering, terrorism financing and fraud.",
+                "target": true,
+                "paragraph_id": "p000045",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000056",
+                "section_heading": "Legal Duty",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000058",
+                "text": "To do this, we need your data to;",
+                "target": true,
+                "paragraph_id": "p000045",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "2",
+                "section_heading_id": "s000056",
+                "section_heading": "Legal Duty",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": "",
+                "poligraph": {
+                  "relations": "USE",
+                  "actors": "we",
+                  "data_types": "UNSPECIFIED_DATA",
+                  "purposes": "analytics; legal; security; services"
+                }
+              },
+              {
+                "id": "s000059",
+                "text": "Confirm your identity when you sign up or get in touch.",
+                "target": true,
+                "paragraph_id": "p000046",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000056",
+                "section_heading": "Legal Duty",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000060",
+                "text": "Prevent illegal activities like money laundering, tax evasion and fraud.",
+                "target": true,
+                "paragraph_id": "p000047",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000056",
+                "section_heading": "Legal Duty",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000061",
+                "text": "Keep records of information we hold about you in line with legal requirements.",
+                "target": true,
+                "paragraph_id": "p000048",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000056",
+                "section_heading": "Legal Duty",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000062",
+                "text": "Adhere to banking laws and regulations (these mean we sometimes need to share customer details with regulators, tax authorities, law enforcement or other third parties).",
+                "target": true,
+                "paragraph_id": "p000049",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000056",
+                "section_heading": "Legal Duty",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": "",
+                "poligraph": {
+                  "relations": "BE_SHARED",
+                  "actors": "UNSPECIFIED_ACTOR; law enforcement; regulator; tax authority",
+                  "data_types": "customer detail"
+                }
+              },
+              {
+                "id": "s000063",
+                "text": "Legitimate Interest of the data controller",
+                "target": true,
+                "paragraph_id": "p000050",
+                "paragraph_role": "heading",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000063",
+                "section_heading": "Legitimate Interest of the data controller",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000064",
+                "text": "In some instances, we need to use the data you supply us for our legitimate interests.",
+                "target": true,
+                "paragraph_id": "p000051",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000063",
+                "section_heading": "Legitimate Interest of the data controller",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": "",
+                "poligraph": {
+                  "relations": "USE",
+                  "actors": "we",
+                  "data_types": "datum you supply we"
+                }
+              },
+              {
+                "id": "s000065",
+                "text": "This means we’re using your data in a way that you might expect us to, for a reason which is in your interest and doesn't override your privacy, interests or fundamental rights and freedoms.",
+                "target": true,
+                "paragraph_id": "p000051",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "2",
+                "section_heading_id": "s000063",
+                "section_heading": "Legitimate Interest of the data controller",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": "",
+                "poligraph": {
+                  "relations": "USE",
+                  "actors": "we",
+                  "data_types": "UNSPECIFIED_DATA",
+                  "purposes": "analytics; legal; security; services"
+                }
+              },
+              {
+                "id": "s000066",
+                "text": "Consent",
+                "target": true,
+                "paragraph_id": "p000052",
+                "paragraph_role": "heading",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000066",
+                "section_heading": "Consent",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000067",
+                "text": "For certain information, we’ll ask for your consent.",
+                "target": true,
+                "paragraph_id": "p000053",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000066",
+                "section_heading": "Consent",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000068",
+                "text": "We’ll ask for your consent to:",
+                "target": true,
+                "paragraph_id": "p000053",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "2",
+                "section_heading_id": "s000066",
+                "section_heading": "Consent",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000069",
+                "text": "Market and communicate our products and services.",
+                "target": true,
+                "paragraph_id": "p000054",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000066",
+                "section_heading": "Consent",
+                "list_anchor_id": "s000068",
+                "list_anchor": "We’ll ask for your consent to:",
+                "composed_with_anchor": "We’ll ask for your consent to: Market and communicate our products and services."
+              },
+              {
+                "id": "s000070",
+                "text": "You can always unsubscribe from receiving these if you want to;",
+                "target": true,
+                "paragraph_id": "p000054",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "2",
+                "section_heading_id": "s000066",
+                "section_heading": "Consent",
+                "list_anchor_id": "s000068",
+                "list_anchor": "We’ll ask for your consent to:",
+                "composed_with_anchor": "We’ll ask for your consent to: You can always unsubscribe from receiving these if you want to;"
+              },
+              {
+                "id": "s000071",
+                "text": "Help protect you against fraud by tracking the location of your phone if you’ve authorised it;",
+                "target": true,
+                "paragraph_id": "p000055",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000066",
+                "section_heading": "Consent",
+                "list_anchor_id": "s000068",
+                "list_anchor": "We’ll ask for your consent to:",
+                "composed_with_anchor": "We’ll ask for your consent to: Help protect you against fraud by tracking the location of your phone if you’ve authorised it;"
+              },
+              {
+                "id": "s000072",
+                "text": "View your contact list for airtime purchases.",
+                "target": true,
+                "paragraph_id": "p000056",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000066",
+                "section_heading": "Consent",
+                "list_anchor_id": "s000068",
+                "list_anchor": "We’ll ask for your consent to:",
+                "composed_with_anchor": "We’ll ask for your consent to: View your contact list for airtime purchases."
+              },
+              {
+                "id": "s000073",
+                "text": "Who do we share your information with?",
+                "target": true,
+                "paragraph_id": "p000057",
+                "paragraph_role": "heading",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000073",
+                "section_heading": "Who do we share your information with?",
+                "list_anchor_id": "s000068",
+                "list_anchor": "We’ll ask for your consent to:",
+                "composed_with_anchor": "We’ll ask for your consent to: Who do we share your information with?"
+              },
+              {
+                "id": "s000074",
+                "text": "In some instances, we will share the information provided with some third parties that we do business with, like card producers and credit bureaus, or with law enforcement agencies when required.",
+                "target": true,
+                "paragraph_id": "p000058",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000073",
+                "section_heading": "Who do we share your information with?",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": "",
+                "poligraph": {
+                  "relations": "BE_SHARED; COLLECT",
+                  "actors": "card producer; credit bureaus; law enforcement agency; we",
+                  "data_types": "information provide"
+                }
+              },
+              {
+                "id": "s000075",
+                "text": "Sharing of confidential customer information with these related third parties would be done in a secure manner.",
+                "target": true,
+                "paragraph_id": "p000058",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "2",
+                "section_heading_id": "s000073",
+                "section_heading": "Who do we share your information with?",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000076",
+                "text": "How long do we keep your data?",
+                "target": true,
+                "paragraph_id": "p000059",
+                "paragraph_role": "heading",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000076",
+                "section_heading": "How long do we keep your data?",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000077",
+                "text": "We keep your information as long as you are a Kuda customer and for any additional period as required under applicable law or regulations.",
+                "target": true,
+                "paragraph_id": "p000060",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000076",
+                "section_heading": "How long do we keep your data?",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": "",
+                "poligraph": {
+                  "relations": "STORE",
+                  "actors": "we",
+                  "data_types": "UNSPECIFIED_DATA"
+                }
+              },
+              {
+                "id": "s000078",
+                "text": "These retention requirements supersede any right to erasure requests under applicable data protection laws.",
+                "target": true,
+                "paragraph_id": "p000061",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000076",
+                "section_heading": "How long do we keep your data?",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000079",
+                "text": "We cannot therefore erase your data in relation to your Kuda Account until after this time period, however we can assure you that your data will be held safely and securely whilst under our supervision.",
+                "target": true,
+                "paragraph_id": "p000061",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "2",
+                "section_heading_id": "s000076",
+                "section_heading": "How long do we keep your data?",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000080",
+                "text": "When do we delete your data?",
+                "target": false,
+                "paragraph_id": "p000062",
+                "paragraph_role": "heading",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000080",
+                "section_heading": "When do we delete your data?",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000081",
+                "text": "We are basically storing and processing your personal data only as long as it is necessary to perform our obligations under the agreement with you or as long as the law requires us to store it.",
+                "target": false,
+                "paragraph_id": "p000063",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000080",
+                "section_heading": "When do we delete your data?",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": "",
+                "poligraph": {
+                  "relations": "STORE; USE",
+                  "actors": "we",
+                  "data_types": "personal information"
+                }
+              },
+              {
+                "id": "s000082",
+                "text": "That means, if the data is not required anymore for statutory or contractual obligations, your data will be deleted.",
+                "target": false,
+                "paragraph_id": "p000064",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000080",
+                "section_heading": "When do we delete your data?",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000083",
+                "text": "If you choose to delete your Kuda account, we will delete any data you have previously given us, including the video of your face uploaded during the liveness check.",
+                "target": false,
+                "paragraph_id": "p000065",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000080",
+                "section_heading": "When do we delete your data?",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              }
+            ],
+            "target_ids": [
+              "s000042",
+              "s000043",
+              "s000044",
+              "s000045",
+              "s000046",
+              "s000047",
+              "s000048",
+              "s000049",
+              "s000050",
+              "s000051",
+              "s000052",
+              "s000053",
+              "s000054",
+              "s000055",
+              "s000056",
+              "s000057",
+              "s000058",
+              "s000059",
+              "s000060",
+              "s000061",
+              "s000062",
+              "s000063",
+              "s000064",
+              "s000065",
+              "s000066",
+              "s000067",
+              "s000068",
+              "s000069",
+              "s000070",
+              "s000071",
+              "s000072",
+              "s000073",
+              "s000074",
+              "s000075",
+              "s000076",
+              "s000077",
+              "s000078",
+              "s000079"
+            ]
+          },
+          "response": {
+            "decisions": [
+              {
+                "id": "s000042",
+                "label": "none",
+                "basis": "policy_meta_or_heading",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000042",
+                "evidence": ""
+              },
+              {
+                "id": "s000043",
+                "label": "processing",
+                "basis": "explicit_operation",
+                "practice_scope": "operator_or_partner_practice",
+                "data_operation": "use_or_analyze",
+                "operation_evidence": "we run checks on the identity information you supply during signup",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000043",
+                "evidence": "we run checks on the identity information you supply during signup"
+              },
+              {
+                "id": "s000044",
+                "label": "processing",
+                "basis": "explicit_operation",
+                "practice_scope": "operator_or_partner_practice",
+                "data_operation": "use_or_analyze",
+                "operation_evidence": "verify the authenticity and validity of the identification document that you have provided",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000044",
+                "evidence": "verify the authenticity and validity of the identification document that you have provided"
+              },
+              {
+                "id": "s000045",
+                "label": "processing_and_minimization",
+                "basis": "exclusive_purpose_or_condition",
+                "practice_scope": "operator_or_partner_practice",
+                "data_operation": "use_or_analyze",
+                "operation_evidence": "we run further checks with the licensed credit bureaus for eligibility checks",
+                "limit_dimension": "occurrence_condition",
+                "limiting_evidence": "when you request for credit or lending related products and services",
+                "evidence_source_id": "s000045",
+                "evidence": "when you request for credit or lending related products and services, we run further checks with the licensed credit bureaus for eligibility checks in line with regulations."
+              },
+              {
+                "id": "s000046",
+                "label": "none",
+                "basis": "policy_meta_or_heading",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000046",
+                "evidence": ""
+              },
+              {
+                "id": "s000047",
+                "label": "none",
+                "basis": "definition_or_feature_only",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000047",
+                "evidence": ""
+              },
+              {
+                "id": "s000048",
+                "label": "none",
+                "basis": "definition_or_feature_only",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000048",
+                "evidence": ""
+              },
+              {
+                "id": "s000049",
+                "label": "none",
+                "basis": "policy_meta_or_heading",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000049",
+                "evidence": ""
+              },
+              {
+                "id": "s000050",
+                "label": "processing",
+                "basis": "explicit_operation",
+                "practice_scope": "operator_or_partner_practice",
+                "data_operation": "collect_or_receive",
+                "operation_evidence": "We collect certain data from you",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000050",
+                "evidence": "We collect certain data from you to fulfill the contract we have with you, or to enter into a contract with you."
+              },
+              {
+                "id": "s000051",
+                "label": "none",
+                "basis": "policy_meta_or_heading",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000051",
+                "evidence": ""
+              },
+              {
+                "id": "s000052",
+                "label": "processing",
+                "basis": "explicit_operation",
+                "practice_scope": "operator_or_partner_practice",
+                "data_operation": "use_or_analyze",
+                "operation_evidence": "Give you the services we agreed to",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000052",
+                "evidence": "Give you the services we agreed to in line with our terms and conditions."
+              },
+              {
+                "id": "s000053",
+                "label": "processing",
+                "basis": "explicit_operation",
+                "practice_scope": "operator_or_partner_practice",
+                "data_operation": "use_or_analyze",
+                "operation_evidence": "Send you messages about your account and other services you use",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000053",
+                "evidence": "Send you messages about your account and other services you use if you get in touch, or we need to tell you about something.."
+              },
+              {
+                "id": "s000054",
+                "label": "processing",
+                "basis": "explicit_operation",
+                "practice_scope": "operator_or_partner_practice",
+                "data_operation": "use_or_analyze",
+                "operation_evidence": "managing, collecting and recovering money you owe us",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000054",
+                "evidence": "Exercise our rights under contracts we’ve entered into with you, like managing, collecting and recovering money you owe us."
+              },
+              {
+                "id": "s000055",
+                "label": "processing",
+                "basis": "explicit_operation",
+                "practice_scope": "operator_or_partner_practice",
+                "data_operation": "use_or_analyze",
+                "operation_evidence": "Investigate and resolve complaints and other issues",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000055",
+                "evidence": "Investigate and resolve complaints and other issues."
+              },
+              {
+                "id": "s000056",
+                "label": "none",
+                "basis": "policy_meta_or_heading",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000056",
+                "evidence": ""
+              },
+              {
+                "id": "s000057",
+                "label": "processing",
+                "basis": "explicit_operation",
+                "practice_scope": "operator_or_partner_practice",
+                "data_operation": "use_or_analyze",
+                "operation_evidence": "preventing illegal activities like money laundering, terrorism financing and fraud",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000057",
+                "evidence": "We have to ensure we aren’t breaking any laws by banking you by preventing illegal activities like money laundering, terrorism financing and fraud."
+              },
+              {
+                "id": "s000058",
+                "label": "none",
+                "basis": "policy_meta_or_heading",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000058",
+                "evidence": ""
+              },
+              {
+                "id": "s000059",
+                "label": "processing",
+                "basis": "explicit_operation",
+                "practice_scope": "operator_or_partner_practice",
+                "data_operation": "use_or_analyze",
+                "operation_evidence": "Confirm your identity when you sign up or get in touch",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000059",
+                "evidence": "Confirm your identity when you sign up or get in touch."
+              },
+              {
+                "id": "s000060",
+                "label": "processing",
+                "basis": "explicit_operation",
+                "practice_scope": "operator_or_partner_practice",
+                "data_operation": "use_or_analyze",
+                "operation_evidence": "Prevent illegal activities like money laundering, tax evasion and fraud",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000060",
+                "evidence": "Prevent illegal activities like money laundering, tax evasion and fraud."
+              },
+              {
+                "id": "s000061",
+                "label": "processing",
+                "basis": "explicit_operation",
+                "practice_scope": "operator_or_partner_practice",
+                "data_operation": "store_or_retain",
+                "operation_evidence": "Keep records of information we hold about you",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000061",
+                "evidence": "Keep records of information we hold about you in line with legal requirements."
+              },
+              {
+                "id": "s000062",
+                "label": "processing",
+                "basis": "explicit_operation",
+                "practice_scope": "operator_or_partner_practice",
+                "data_operation": "share_sell_or_transfer",
+                "operation_evidence": "share customer details with regulators, tax authorities, law enforcement or other third parties",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000062",
+                "evidence": "these mean we sometimes need to share customer details with regulators, tax authorities, law enforcement or other third parties"
+              },
+              {
+                "id": "s000063",
+                "label": "none",
+                "basis": "policy_meta_or_heading",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000063",
+                "evidence": ""
+              },
+              {
+                "id": "s000064",
+                "label": "processing",
+                "basis": "explicit_operation",
+                "practice_scope": "operator_or_partner_practice",
+                "data_operation": "use_or_analyze",
+                "operation_evidence": "we need to use the data you supply us for our legitimate interests",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000064",
+                "evidence": "In some instances, we need to use the data you supply us for our legitimate interests."
+              },
+              {
+                "id": "s000065",
+                "label": "processing",
+                "basis": "explicit_operation",
+                "practice_scope": "operator_or_partner_practice",
+                "data_operation": "use_or_analyze",
+                "operation_evidence": "we’re using your data",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000065",
+                "evidence": "we’re using your data in a way that you might expect us to, for a reason which is in your interest and doesn't override your privacy, interests or fundamental rights and freedoms."
+              },
+              {
+                "id": "s000066",
+                "label": "none",
+                "basis": "policy_meta_or_heading",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000066",
+                "evidence": ""
+              },
+              {
+                "id": "s000067",
+                "label": "none",
+                "basis": "definition_or_feature_only",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000067",
+                "evidence": ""
+              },
+              {
+                "id": "s000068",
+                "label": "none",
+                "basis": "policy_meta_or_heading",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000068",
+                "evidence": ""
+              },
+              {
+                "id": "s000069",
+                "label": "processing",
+                "basis": "explicit_operation",
+                "practice_scope": "operator_or_partner_practice",
+                "data_operation": "use_or_analyze",
+                "operation_evidence": "Market and communicate our products and services",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000069",
+                "evidence": "Market and communicate our products and services."
+              },
+              {
+                "id": "s000070",
+                "label": "none",
+                "basis": "right_or_request_only",
+                "practice_scope": "data_subject_right_or_request",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000070",
+                "evidence": ""
+              },
+              {
+                "id": "s000071",
+                "label": "processing_and_minimization",
+                "basis": "permission_before_processing",
+                "practice_scope": "operator_or_partner_practice",
+                "data_operation": "use_or_analyze",
+                "operation_evidence": "tracking the location of your phone",
+                "limit_dimension": "occurrence_condition",
+                "limiting_evidence": "if you’ve authorised it",
+                "evidence_source_id": "s000071",
+                "evidence": "Help protect you against fraud by tracking the location of your phone if you’ve authorised it;"
+              },
+              {
+                "id": "s000072",
+                "label": "processing",
+                "basis": "explicit_operation",
+                "practice_scope": "operator_or_partner_practice",
+                "data_operation": "access_or_obtain",
+                "operation_evidence": "View your contact list",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000072",
+                "evidence": "View your contact list for airtime purchases."
+              },
+              {
+                "id": "s000073",
+                "label": "none",
+                "basis": "policy_meta_or_heading",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000073",
+                "evidence": ""
+              },
+              {
+                "id": "s000074",
+                "label": "processing",
+                "basis": "explicit_operation",
+                "practice_scope": "operator_or_partner_practice",
+                "data_operation": "share_sell_or_transfer",
+                "operation_evidence": "we will share the information provided with some third parties that we do business with",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000074",
+                "evidence": "we will share the information provided with some third parties that we do business with, like card producers and credit bureaus, or with law enforcement agencies when required."
+              },
+              {
+                "id": "s000075",
+                "label": "none",
+                "basis": "generic_assurance",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000075",
+                "evidence": ""
+              },
+              {
+                "id": "s000076",
+                "label": "none",
+                "basis": "policy_meta_or_heading",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000076",
+                "evidence": ""
+              },
+              {
+                "id": "s000077",
+                "label": "processing_and_minimization",
+                "basis": "retention_limit",
+                "practice_scope": "operator_or_partner_practice",
+                "data_operation": "store_or_retain",
+                "operation_evidence": "We keep your information",
+                "limit_dimension": "retention_period",
+                "limiting_evidence": "as long as you are a Kuda customer and for any additional period as required under applicable law or regulations",
+                "evidence_source_id": "s000077",
+                "evidence": "We keep your information as long as you are a Kuda customer and for any additional period as required under applicable law or regulations."
+              },
+              {
+                "id": "s000078",
+                "label": "none",
+                "basis": "right_or_request_only",
+                "practice_scope": "data_subject_right_or_request",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000078",
+                "evidence": ""
+              },
+              {
+                "id": "s000079",
+                "label": "processing_and_minimization",
+                "basis": "conditional_deletion_or_anonymization",
+                "practice_scope": "operator_or_partner_practice",
+                "data_operation": "delete_or_erase",
+                "operation_evidence": "We cannot therefore erase your data",
+                "limit_dimension": "retention_period",
+                "limiting_evidence": "until after this time period",
+                "evidence_source_id": "s000079",
+                "evidence": "We cannot therefore erase your data in relation to your Kuda Account until after this time period, however we can assure you that your data will be held safely and securely whilst under our supervision."
+              }
+            ]
+          },
+          "accepted_ids": [
+            "s000042",
+            "s000043",
+            "s000044",
+            "s000045",
+            "s000046",
+            "s000047",
+            "s000048",
+            "s000049",
+            "s000050",
+            "s000051",
+            "s000052",
+            "s000053",
+            "s000054",
+            "s000055",
+            "s000056",
+            "s000057",
+            "s000058",
+            "s000059",
+            "s000060",
+            "s000061",
+            "s000062",
+            "s000063",
+            "s000064",
+            "s000065",
+            "s000066",
+            "s000067",
+            "s000068",
+            "s000069",
+            "s000070",
+            "s000071",
+            "s000072",
+            "s000073",
+            "s000074",
+            "s000075",
+            "s000076",
+            "s000077",
+            "s000078",
+            "s000079"
+          ],
+          "unresolved_ids": [],
+          "validation_errors": [],
+          "usage": {
+            "prompt_tokens": 6589,
+            "completion_tokens": 10543,
+            "total_tokens": 17132
+          }
+        }
+      ]
+    },
+    {
+      "chunk_id": 3,
+      "attempts": [
+        {
+          "attempt": 1,
+          "status": "success",
+          "input": {
+            "policy_id": "policy_01250",
+            "chunk_id": 3,
+            "document_outline": [
+              {
+                "id": "s000011",
+                "text": "Background"
+              },
+              {
+                "id": "s000017",
+                "text": "What information do we collect?"
+              },
+              {
+                "id": "s000018",
+                "text": "Information you give us on Kuda Applications"
+              },
+              {
+                "id": "s000033",
+                "text": "Information you give us when you contact us through other channels"
+              },
+              {
+                "id": "s000038",
+                "text": "Information we collect when you use Kuda channels"
+              },
+              {
+                "id": "s000042",
+                "text": "Information we get from third parties"
+              },
+              {
+                "id": "s000046",
+                "text": "How do we use your information?"
+              },
+              {
+                "id": "s000049",
+                "text": "Contractual Obligation"
+              },
+              {
+                "id": "s000056",
+                "text": "Legal Duty"
+              },
+              {
+                "id": "s000063",
+                "text": "Legitimate Interest of the data controller"
+              },
+              {
+                "id": "s000066",
+                "text": "Consent"
+              },
+              {
+                "id": "s000073",
+                "text": "Who do we share your information with?"
+              },
+              {
+                "id": "s000076",
+                "text": "How long do we keep your data?"
+              },
+              {
+                "id": "s000080",
+                "text": "When do we delete your data?"
+              },
+              {
+                "id": "s000085",
+                "text": "What are your rights?"
+              },
+              {
+                "id": "s000090",
+                "text": "How to make a complaint"
+              },
+              {
+                "id": "s000097",
+                "text": "Changes to this document"
+              }
+            ],
+            "anchors": [
+              {
+                "id": "s000076",
+                "text": "How long do we keep your data?"
+              },
+              {
+                "id": "s000080",
+                "text": "When do we delete your data?"
+              },
+              {
+                "id": "s000085",
+                "text": "What are your rights?"
+              },
+              {
+                "id": "s000090",
+                "text": "How to make a complaint"
+              },
+              {
+                "id": "s000092",
+                "text": "If you have any worries, reservations or complaints about your personal information, please contact our Data Protection Officer by:"
+              },
+              {
+                "id": "s000097",
+                "text": "Changes to this document"
+              }
+            ],
+            "sentences": [
+              {
+                "id": "s000076",
+                "text": "How long do we keep your data?",
+                "target": false,
+                "paragraph_id": "p000059",
+                "paragraph_role": "heading",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000076",
+                "section_heading": "How long do we keep your data?",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000077",
+                "text": "We keep your information as long as you are a Kuda customer and for any additional period as required under applicable law or regulations.",
+                "target": false,
+                "paragraph_id": "p000060",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000076",
+                "section_heading": "How long do we keep your data?",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": "",
+                "poligraph": {
+                  "relations": "STORE",
+                  "actors": "we",
+                  "data_types": "UNSPECIFIED_DATA"
+                }
+              },
+              {
+                "id": "s000078",
+                "text": "These retention requirements supersede any right to erasure requests under applicable data protection laws.",
+                "target": false,
+                "paragraph_id": "p000061",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000076",
+                "section_heading": "How long do we keep your data?",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000079",
+                "text": "We cannot therefore erase your data in relation to your Kuda Account until after this time period, however we can assure you that your data will be held safely and securely whilst under our supervision.",
+                "target": false,
+                "paragraph_id": "p000061",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "2",
+                "section_heading_id": "s000076",
+                "section_heading": "How long do we keep your data?",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000080",
+                "text": "When do we delete your data?",
+                "target": true,
+                "paragraph_id": "p000062",
+                "paragraph_role": "heading",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000080",
+                "section_heading": "When do we delete your data?",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000081",
+                "text": "We are basically storing and processing your personal data only as long as it is necessary to perform our obligations under the agreement with you or as long as the law requires us to store it.",
+                "target": true,
+                "paragraph_id": "p000063",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000080",
+                "section_heading": "When do we delete your data?",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": "",
+                "poligraph": {
+                  "relations": "STORE; USE",
+                  "actors": "we",
+                  "data_types": "personal information"
+                }
+              },
+              {
+                "id": "s000082",
+                "text": "That means, if the data is not required anymore for statutory or contractual obligations, your data will be deleted.",
+                "target": true,
+                "paragraph_id": "p000064",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000080",
+                "section_heading": "When do we delete your data?",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000083",
+                "text": "If you choose to delete your Kuda account, we will delete any data you have previously given us, including the video of your face uploaded during the liveness check.",
+                "target": true,
+                "paragraph_id": "p000065",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000080",
+                "section_heading": "When do we delete your data?",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000084",
+                "text": "However this is subject to the retention regulations that apply to such data as stipulated by the regulators.",
+                "target": true,
+                "paragraph_id": "p000065",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "2",
+                "section_heading_id": "s000080",
+                "section_heading": "When do we delete your data?",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000085",
+                "text": "What are your rights?",
+                "target": true,
+                "paragraph_id": "p000066",
+                "paragraph_role": "heading",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000085",
+                "section_heading": "What are your rights?",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000086",
+                "text": "You have the right to access and request the information that we have on you in our records.",
+                "target": true,
+                "paragraph_id": "p000067",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000085",
+                "section_heading": "What are your rights?",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000087",
+                "text": "You may also ask us to delete your information on our record, restrict the way in which we use your personal information, ask that we update the personal information we hold about you or correct such personal information which you think is incorrect or incomplete, and we will grant this request as long as we’re legally allowed to.",
+                "target": true,
+                "paragraph_id": "p000067",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "2",
+                "section_heading_id": "s000085",
+                "section_heading": "What are your rights?",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000088",
+                "text": "You also have the right to object to us using your information for our marketing purposes or any additional services we may be offering you.",
+                "target": true,
+                "paragraph_id": "p000067",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "3",
+                "section_heading_id": "s000085",
+                "section_heading": "What are your rights?",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000089",
+                "text": "Lastly, you may also withdraw any consent you’ve previously given us.",
+                "target": true,
+                "paragraph_id": "p000067",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "4",
+                "section_heading_id": "s000085",
+                "section_heading": "What are your rights?",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000090",
+                "text": "How to make a complaint",
+                "target": true,
+                "paragraph_id": "p000068",
+                "paragraph_role": "heading",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000090",
+                "section_heading": "How to make a complaint",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000091",
+                "text": "At Kuda, we’re extremely committed to respecting and protecting your personal information.",
+                "target": true,
+                "paragraph_id": "p000069",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000090",
+                "section_heading": "How to make a complaint",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000092",
+                "text": "If you have any worries, reservations or complaints about your personal information, please contact our Data Protection Officer by:",
+                "target": true,
+                "paragraph_id": "p000069",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "2",
+                "section_heading_id": "s000090",
+                "section_heading": "How to make a complaint",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000093",
+                "text": "Sending a message via the app",
+                "target": true,
+                "paragraph_id": "p000070",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000090",
+                "section_heading": "How to make a complaint",
+                "list_anchor_id": "s000092",
+                "list_anchor": "If you have any worries, reservations or complaints about your personal information, please contact our Data Protection Officer by:",
+                "composed_with_anchor": "If you have any worries, reservations or complaints about your personal information, please contact our Data Protection Officer by: Sending a message via the app"
+              },
+              {
+                "id": "s000094",
+                "text": "Emailing us at dpo@kuda.com",
+                "target": true,
+                "paragraph_id": "p000071",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000090",
+                "section_heading": "How to make a complaint",
+                "list_anchor_id": "s000092",
+                "list_anchor": "If you have any worries, reservations or complaints about your personal information, please contact our Data Protection Officer by:",
+                "composed_with_anchor": "If you have any worries, reservations or complaints about your personal information, please contact our Data Protection Officer by: Emailing us at dpo@kuda.com"
+              },
+              {
+                "id": "s000095",
+                "text": "Writing to us at 1-11 Commercial Avenue, Yaba, Lagos",
+                "target": true,
+                "paragraph_id": "p000072",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000090",
+                "section_heading": "How to make a complaint",
+                "list_anchor_id": "s000092",
+                "list_anchor": "If you have any worries, reservations or complaints about your personal information, please contact our Data Protection Officer by:",
+                "composed_with_anchor": "If you have any worries, reservations or complaints about your personal information, please contact our Data Protection Officer by: Writing to us at 1-11 Commercial Avenue, Yaba, Lagos"
+              },
+              {
+                "id": "s000096",
+                "text": "We will do our best to fix the problem.",
+                "target": true,
+                "paragraph_id": "p000073",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000090",
+                "section_heading": "How to make a complaint",
+                "list_anchor_id": "s000092",
+                "list_anchor": "If you have any worries, reservations or complaints about your personal information, please contact our Data Protection Officer by:",
+                "composed_with_anchor": "If you have any worries, reservations or complaints about your personal information, please contact our Data Protection Officer by: We will do our best to fix the problem."
+              },
+              {
+                "id": "s000097",
+                "text": "Changes to this document",
+                "target": true,
+                "paragraph_id": "p000074",
+                "paragraph_role": "heading",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000097",
+                "section_heading": "Changes to this document",
+                "list_anchor_id": "s000092",
+                "list_anchor": "If you have any worries, reservations or complaints about your personal information, please contact our Data Protection Officer by:",
+                "composed_with_anchor": "If you have any worries, reservations or complaints about your personal information, please contact our Data Protection Officer by: Changes to this document"
+              },
+              {
+                "id": "s000098",
+                "text": "This document will be reviewed on a yearly basis, or more frequently if occasioned by changes or amendment to applicable data protection regulations.",
+                "target": true,
+                "paragraph_id": "p000075",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000097",
+                "section_heading": "Changes to this document",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000099",
+                "text": "If we make any changes, we’ll add a note to this page and if there are significant changes we’ll let you know by email.",
+                "target": true,
+                "paragraph_id": "p000075",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "2",
+                "section_heading_id": "s000097",
+                "section_heading": "Changes to this document",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000100",
+                "text": "This policy was last updated on 2 November 2022.",
+                "target": true,
+                "paragraph_id": "p000076",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000097",
+                "section_heading": "Changes to this document",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              }
+            ],
+            "target_ids": [
+              "s000080",
+              "s000081",
+              "s000082",
+              "s000083",
+              "s000084",
+              "s000085",
+              "s000086",
+              "s000087",
+              "s000088",
+              "s000089",
+              "s000090",
+              "s000091",
+              "s000092",
+              "s000093",
+              "s000094",
+              "s000095",
+              "s000096",
+              "s000097",
+              "s000098",
+              "s000099",
+              "s000100"
+            ]
+          },
+          "response": {
+            "decisions": [
+              {
+                "id": "s000080",
+                "label": "none",
+                "basis": "policy_meta_or_heading",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000080",
+                "evidence": ""
+              },
+              {
+                "id": "s000081",
+                "label": "processing_and_minimization",
+                "basis": "retention_limit",
+                "practice_scope": "operator_or_partner_practice",
+                "data_operation": "store_or_retain",
+                "operation_evidence": "storing and processing your personal data",
+                "limit_dimension": "retention_period",
+                "limiting_evidence": "only as long as it is necessary to perform our obligations under the agreement with you or as long as the law requires us to store it",
+                "evidence_source_id": "s000081",
+                "evidence": "We are basically storing and processing your personal data only as long as it is necessary to perform our obligations under the agreement with you or as long as the law requires us to store it."
+              },
+              {
+                "id": "s000082",
+                "label": "processing_and_minimization",
+                "basis": "conditional_deletion_or_anonymization",
+                "practice_scope": "operator_or_partner_practice",
+                "data_operation": "delete_or_erase",
+                "operation_evidence": "your data will be deleted",
+                "limit_dimension": "occurrence_condition",
+                "limiting_evidence": "if the data is not required anymore for statutory or contractual obligations",
+                "evidence_source_id": "s000082",
+                "evidence": "if the data is not required anymore for statutory or contractual obligations, your data will be deleted"
+              },
+              {
+                "id": "s000083",
+                "label": "processing_and_minimization",
+                "basis": "conditional_deletion_or_anonymization",
+                "practice_scope": "operator_or_partner_practice",
+                "data_operation": "delete_or_erase",
+                "operation_evidence": "we will delete any data you have previously given us",
+                "limit_dimension": "occurrence_condition",
+                "limiting_evidence": "If you choose to delete your Kuda account",
+                "evidence_source_id": "s000083",
+                "evidence": "If you choose to delete your Kuda account, we will delete any data you have previously given us, including the video of your face uploaded during the liveness check."
+              },
+              {
+                "id": "s000084",
+                "label": "none",
+                "basis": "invalid_or_nonpolicy_text",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000084",
+                "evidence": ""
+              },
+              {
+                "id": "s000085",
+                "label": "none",
+                "basis": "policy_meta_or_heading",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000085",
+                "evidence": ""
+              },
+              {
+                "id": "s000086",
+                "label": "none",
+                "basis": "right_or_request_only",
+                "practice_scope": "data_subject_right_or_request",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000086",
+                "evidence": ""
+              },
+              {
+                "id": "s000087",
+                "label": "none",
+                "basis": "right_or_request_only",
+                "practice_scope": "data_subject_right_or_request",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000087",
+                "evidence": ""
+              },
+              {
+                "id": "s000088",
+                "label": "none",
+                "basis": "right_or_request_only",
+                "practice_scope": "data_subject_right_or_request",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000088",
+                "evidence": ""
+              },
+              {
+                "id": "s000089",
+                "label": "none",
+                "basis": "right_or_request_only",
+                "practice_scope": "data_subject_right_or_request",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000089",
+                "evidence": ""
+              },
+              {
+                "id": "s000090",
+                "label": "none",
+                "basis": "policy_meta_or_heading",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000090",
+                "evidence": ""
+              },
+              {
+                "id": "s000091",
+                "label": "none",
+                "basis": "generic_assurance",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000091",
+                "evidence": ""
+              },
+              {
+                "id": "s000092",
+                "label": "none",
+                "basis": "no_data_operation",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000092",
+                "evidence": ""
+              },
+              {
+                "id": "s000093",
+                "label": "none",
+                "basis": "no_data_operation",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000093",
+                "evidence": ""
+              },
+              {
+                "id": "s000094",
+                "label": "none",
+                "basis": "no_data_operation",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000094",
+                "evidence": ""
+              },
+              {
+                "id": "s000095",
+                "label": "none",
+                "basis": "no_data_operation",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000095",
+                "evidence": ""
+              },
+              {
+                "id": "s000096",
+                "label": "none",
+                "basis": "generic_assurance",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000096",
+                "evidence": ""
+              },
+              {
+                "id": "s000097",
+                "label": "none",
+                "basis": "policy_meta_or_heading",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000097",
+                "evidence": ""
+              },
+              {
+                "id": "s000098",
+                "label": "none",
+                "basis": "policy_meta_or_heading",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000098",
+                "evidence": ""
+              },
+              {
+                "id": "s000099",
+                "label": "none",
+                "basis": "policy_meta_or_heading",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000099",
+                "evidence": ""
+              },
+              {
+                "id": "s000100",
+                "label": "none",
+                "basis": "policy_meta_or_heading",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000100",
+                "evidence": ""
+              }
+            ]
+          },
+          "accepted_ids": [
+            "s000080",
+            "s000081",
+            "s000082",
+            "s000083",
+            "s000084",
+            "s000085",
+            "s000086",
+            "s000087",
+            "s000088",
+            "s000089",
+            "s000090",
+            "s000091",
+            "s000092",
+            "s000093",
+            "s000094",
+            "s000095",
+            "s000096",
+            "s000097",
+            "s000098",
+            "s000099",
+            "s000100"
+          ],
+          "unresolved_ids": [],
+          "validation_errors": [],
+          "usage": {
+            "prompt_tokens": 4630,
+            "completion_tokens": 2985,
+            "total_tokens": 7615
+          }
+        }
+      ]
+    }
+  ]
+}

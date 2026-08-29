@@ -1,0 +1,422 @@
+# Calendar Reminders Android App
+
+=== FILE: AndroidManifest.xml ===
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    package="com.example.calendarreminders">
+
+    <uses-permission android:name="android.permission.READ_CALENDAR" />
+
+    <application
+        android:allowBackup="true"
+        android:icon="@mipmap/ic_launcher"
+        android:label="@string/app_name"
+        android:roundIcon="@mipmap/ic_launcher_round"
+        android:supportsRtl="true"
+        android:theme="@style/AppTheme">
+        <activity
+            android:name=".MainActivity"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+    </application>
+
+</manifest>
+
+=== FILE: res/values/strings.xml ===
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Calendar Reminders</string>
+    <string name="permission_required">Calendar permission is required to display reminders</string>
+    <string name="grant_permission">Grant Permission</string>
+    <string name="no_reminders">No upcoming reminders found</string>
+    <string name="refresh">Refresh</string>
+    <string name="upcoming_reminders">Upcoming Reminders</string>
+</resources>
+
+=== FILE: res/values/colors.xml ===
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="colorPrimary">#6200EE</color>
+    <color name="colorPrimaryDark">#3700B3</color>
+    <color name="colorAccent">#03DAC5</color>
+    <color name="white">#FFFFFF</color>
+    <color name="black">#000000</color>
+    <color name="gray">#808080</color>
+    <color name="light_gray">#F5F5F5</color>
+</resources>
+
+=== FILE: res/values/styles.xml ===
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="AppTheme" parent="Theme.AppCompat.Light.DarkActionBar">
+        <item name="colorPrimary">@color/colorPrimary</item>
+        <item name="colorPrimaryDark">@color/colorPrimaryDark</item>
+        <item name="colorAccent">@color/colorAccent</item>
+    </style>
+</resources>
+
+=== FILE: res/layout/activity_main.xml ===
+<?xml version="1.0" encoding="utf-8"?>
+<RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:padding="16dp">
+
+    <LinearLayout
+        android:id="@+id/headerLayout"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:gravity="center_vertical"
+        android:layout_alignParentTop="true">
+
+        <TextView
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:text="@string/upcoming_reminders"
+            android:textSize="20sp"
+            android:textStyle="bold"
+            android:textColor="@color/black" />
+
+        <Button
+            android:id="@+id/refreshButton"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/refresh" />
+    </LinearLayout>
+
+    <androidx.recyclerview.widget.RecyclerView
+        android:id="@+id/remindersRecyclerView"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:layout_below="@id/headerLayout"
+        android:layout_marginTop="16dp"
+        android:visibility="gone" />
+
+    <LinearLayout
+        android:id="@+id/permissionLayout"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:layout_below="@id/headerLayout"
+        android:layout_marginTop="16dp"
+        android:orientation="vertical"
+        android:gravity="center"
+        android:visibility="gone">
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/permission_required"
+            android:textSize="16sp"
+            android:textAlignment="center"
+            android:layout_marginBottom="16dp" />
+
+        <Button
+            android:id="@+id/permissionButton"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/grant_permission" />
+    </LinearLayout>
+
+    <TextView
+        android:id="@+id/emptyTextView"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_centerInParent="true"
+        android:text="@string/no_reminders"
+        android:textSize="16sp"
+        android:textColor="@color/gray"
+        android:visibility="gone" />
+
+    <ProgressBar
+        android:id="@+id/progressBar"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_centerInParent="true"
+        android:visibility="gone" />
+
+</RelativeLayout>
+
+=== FILE: res/layout/item_reminder.xml ===
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.cardview.widget.CardView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_margin="8dp"
+    app:cardCornerRadius="8dp"
+    app:cardElevation="4dp">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="16dp">
+
+        <TextView
+            android:id="@+id/eventTitle"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:textSize="18sp"
+            android:textStyle="bold"
+            android:textColor="@color/black"
+            android:layout_marginBottom="4dp" />
+
+        <TextView
+            android:id="@+id/eventDateTime"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:textSize="14sp"
+            android:textColor="@color/gray"
+            android:layout_marginBottom="4dp" />
+
+        <TextView
+            android:id="@+id/eventLocation"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:textSize="14sp"
+            android:textColor="@color/gray"
+            android:visibility="gone" />
+
+        <TextView
+            android:id="@+id/reminderTime"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:textSize="12sp"
+            android:textColor="@color/colorAccent"
+            android:layout_marginTop="8dp"
+            android:textStyle="italic" />
+
+    </LinearLayout>
+
+</androidx.cardview.widget.CardView>
+
+=== FILE: build.gradle ===
+plugins {
+    id 'com.android.application'
+}
+
+android {
+    compileSdkVersion 33
+    
+    defaultConfig {
+        applicationId "com.example.calendarreminders"
+        minSdkVersion 21
+        targetSdkVersion 33
+        versionCode 1
+        versionName "1.0"
+    }
+    
+    buildTypes {
+        release {
+            minifyEnabled false
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+        }
+    }
+    
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_1_8
+        targetCompatibility JavaVersion.VERSION_1_8
+    }
+}
+
+dependencies {
+    implementation 'androidx.appcompat:appcompat:1.6.1'
+    implementation 'com.google.android.material:material:1.9.0'
+    implementation 'androidx.recyclerview:recyclerview:1.3.0'
+    implementation 'androidx.cardview:cardview:1.0.0'
+}
+
+=== FILE: MainActivity.java ===
+package com.example.calendarreminders;
+
+import android.Manifest;
+import android.content.ContentResolver;
+import android.content.pm.PackageManager;
+import android.database.Cursor;
+import android.net.Uri;
+import android.os.Bundle;
+import android.provider.CalendarContract;
+import android.view.View;
+import android.widget.Button;
+import android.widget.LinearLayout;
+import android.widget.ProgressBar;
+import android.widget.TextView;
+
+import androidx.annotation.NonNull;
+import androidx.appcompat.app.AppCompatActivity;
+import androidx.core.app.ActivityCompat;
+import androidx.core.content.ContextCompat;
+import androidx.recyclerview.widget.LinearLayoutManager;
+import androidx.recyclerview.widget.RecyclerView;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+
+public class MainActivity extends AppCompatActivity {
+
+    private static final int PERMISSION_REQUEST_CODE = 100;
+    
+    private RecyclerView remindersRecyclerView;
+    private LinearLayout permissionLayout;
+    private TextView emptyTextView;
+    private ProgressBar progressBar;
+    private Button refreshButton;
+    private Button permissionButton;
+    
+    private ReminderAdapter reminderAdapter;
+    private List<ReminderItem> reminderList;
+    private ExecutorService executorService;
+
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        setContentView(R.layout.activity_main);
+
+        initializeViews();
+        setupRecyclerView();
+        executorService = Executors.newSingleThreadExecutor();
+
+        refreshButton.setOnClickListener(v -> checkPermissionAndLoadReminders());
+        permissionButton.setOnClickListener(v -> requestCalendarPermission());
+
+        checkPermissionAndLoadReminders();
+    }
+
+    private void initializeViews() {
+        remindersRecyclerView = findViewById(R.id.remindersRecyclerView);
+        permissionLayout = findViewById(R.id.permissionLayout);
+        emptyTextView = findViewById(R.id.emptyTextView);
+        progressBar = findViewById(R.id.progressBar);
+        refreshButton = findViewById(R.id.refreshButton);
+        permissionButton = findViewById(R.id.permissionButton);
+    }
+
+    private void setupRecyclerView() {
+        reminderList = new ArrayList<>();
+        reminderAdapter = new ReminderAdapter(reminderList);
+        remindersRecyclerView.setLayoutManager(new LinearLayoutManager(this));
+        remindersRecyclerView.setAdapter(reminderAdapter);
+    }
+
+    private void checkPermissionAndLoadReminders() {
+        if (hasCalendarPermission()) {
+            loadReminders();
+        } else {
+            showPermissionLayout();
+        }
+    }
+
+    private boolean hasCalendarPermission() {
+        return ContextCompat.checkSelfPermission(this, Manifest.permission.READ_CALENDAR)
+                == PackageManager.PERMISSION_GRANTED;
+    }
+
+    private void requestCalendarPermission() {
+        ActivityCompat.requestPermissions(this,
+                new String[]{Manifest.permission.READ_CALENDAR},
+                PERMISSION_REQUEST_CODE);
+    }
+
+    @Override
+    public void onRequestPermissionsResult(int requestCode, @NonNull String[] permissions,
+                                           @NonNull int[] grantResults) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults);
+        if (requestCode == PERMISSION_REQUEST_CODE) {
+            if (grantResults.length > 0 && grantResults[0] == PackageManager.PERMISSION_GRANTED) {
+                loadReminders();
+            } else {
+                showPermissionLayout();
+            }
+        }
+    }
+
+    private void loadReminders() {
+        showLoading();
+        executorService.execute(() -> {
+            List<ReminderItem> reminders = fetchCalendarReminders();
+            runOnUiThread(() -> {
+                hideLoading();
+                if (reminders.isEmpty()) {
+                    showEmptyState();
+                } else {
+                    showReminders(reminders);
+                }
+            });
+        });
+    }
+
+    private List<ReminderItem> fetchCalendarReminders() {
+        List<ReminderItem> reminders = new ArrayList<>();
+        ContentResolver contentResolver = getContentResolver();
+
+        long currentTime = System.currentTimeMillis();
+        long futureTime = currentTime + (30L * 24 * 60 * 60 * 1000); // 30 days ahead
+
+        Uri eventsUri = CalendarContract.Events.CONTENT_URI;
+        String[] eventProjection = {
+                CalendarContract.Events._ID,
+                CalendarContract.Events.TITLE,
+                CalendarContract.Events.DTSTART,
+                CalendarContract.Events.DTEND,
+                CalendarContract.Events.EVENT_LOCATION,
+                CalendarContract.Events.DESCRIPTION
+        };
+
+        String eventSelection = CalendarContract.Events.DTSTART + " >= ? AND " +
+                CalendarContract.Events.DTSTART + " <= ?";
+        String[] eventSelectionArgs = {
+                String.valueOf(currentTime),
+                String.valueOf(futureTime)
+        };
+        String eventSortOrder = CalendarContract.Events.DTSTART + " ASC";
+
+        try (Cursor eventCursor = contentResolver.query(eventsUri, eventProjection,
+                eventSelection, eventSelectionArgs, eventSortOrder)) {
+
+            if (eventCursor != null && eventCursor.moveToFirst()) {
+                int idIndex = eventCursor.getColumnIndex(CalendarContract.Events._ID);
+                int titleIndex = eventCursor.getColumnIndex(CalendarContract.Events.TITLE);
+                int startIndex = eventCursor.getColumnIndex(CalendarContract.Events.DTSTART);
+                int endIndex = eventCursor.getColumnIndex(CalendarContract.Events.DTEND);
+                int locationIndex = eventCursor.getColumnIndex(CalendarContract.Events.EVENT_LOCATION);
+
+                do {
+                    long eventId = eventCursor.getLong(idIndex);
+                    String title = eventCursor.getString(titleIndex);
+                    long startTime = eventCursor.getLong(startIndex);
+                    long endTime = eventCursor.getLong(endIndex);
+                    String location = eventCursor.getString(locationIndex);
+
+                    List<Long> reminderMinutes = fetchRemindersForEvent(eventId);
+                    
+                    if (!reminderMinutes.isEmpty()) {
+                        ReminderItem item = new ReminderItem(
+                                eventId,
+                                title != null ? title : "Untitled Event",
+                                startTime,
+                                endTime,
+                                location,
+                                reminderMinutes
+                        );
+                        reminders.add(item);
+                    }
+                } while (eventCursor.moveToNext());
+            }
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+
+        return reminders;
+    }
+
+    private List<Long> fetchRemindersForEvent(long eventId) {
+        List<Long> reminderMinutes = new ArrayList<>();
+        ContentResolver content

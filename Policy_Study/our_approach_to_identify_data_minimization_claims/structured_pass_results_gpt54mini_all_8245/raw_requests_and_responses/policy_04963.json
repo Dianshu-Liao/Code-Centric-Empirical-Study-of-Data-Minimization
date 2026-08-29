@@ -1,0 +1,3583 @@
+{
+  "sample_id": "policy_04963",
+  "model": "gpt-5.4-mini",
+  "system_prompt": "You label sentence-level units from a privacy policy using this exact three-class ontology:\n\n- none = (data_processing=0, dm_claim=0)\n- processing = (data_processing=1, dm_claim=0)\n- processing_and_minimization = (data_processing=1, dm_claim=1)\n\nThe combination (data_processing=0, dm_claim=1) is impossible. Decide data processing first, then data minimization.\n\nDATA PROCESSING\nA unit is processing only when it asserts a concrete operation on data: collect, receive, access, obtain, use, analyze, infer, store, retain, share, disclose, sell, transfer, delete, erase, anonymize, aggregate, encrypt, hash, mask, pseudonymize, modify, or another concrete transformation. A negative practice such as \"we do not collect location\" still describes processing. A short list or table item may inherit an operation from an explicit anchor such as \"We collect the following:\".\n\nUse none for headings, definitions, policy-update history, contact details, descriptions of what the policy explains, product features without a data operation, generic security/privacy assurances, and bare rights or request mechanisms. \"You may request deletion\" is none. \"We delete data after verifying a request\" is processing_and_minimization. \"We provide a copy after verifying a request\" is processing.\n\nDATA MINIMIZATION\nBefore deciding DM, reconstruct the complete proposition. If composed_with_anchor is present, read it as one grammatical statement: the anchor supplies the operation or limitation and the target supplies its list item. Apply an explicit limiting anchor to every governed item, even when the item has no verb. Do not import a limitation across a new heading or into an unrelated sentence.\n\nUse processing_and_minimization only when that complete proposition states a concrete boundary that reduces, avoids, conditions, or terminates processing. Valid boundaries include:\n- only necessary/minimum/limited data;\n- processing only for an exclusive purpose, feature, time, or condition;\n- not collecting, using, selling, sharing, retaining, or transferring data;\n- disclosure or transfer limited to minimum/necessary information or explicitly prohibited outside a narrow scope;\n- local/on-device processing or data not leaving the device;\n- a fixed or necessity-bounded retention period;\n- actual deletion/anonymization after an event or when no longer needed;\n- an opt-out, setting, or uninstall explicitly stated to stop or reduce processing;\n- permission explicitly required before a specified collection or access.\n\nHard negatives for minimization:\n- An ordinary purpose is processing, not minimization: \"We use data to improve services.\"\n- A legal basis is not a scope limit: \"We process data as required by law.\"\n- A bare right/request is none: \"You may request deletion\" or \"You may withdraw consent.\"\n- A right, control, button, setting, or opt-out is not DM unless the text explicitly states which collection, use, sharing, sale, or retention actually stops or decreases when exercised.\n- A deletion request or right is not DM unless the operator commits to delete/anonymize data after the request or another event.\n- Consent, authorization, a named recipient, or an enumerated legal disclosure exception states who may process or why processing is allowed; none is DM by itself. Require an additional explicit reduction in data type, amount, purpose, time, or occurrence.\n- \"Necessary\" is not DM when it merely describes a legal basis, service dependency, cookie category, password, purchase, or ordinary purpose. It must grammatically limit the data or operation.\n- UI labels and fragments such as \"Do not sell my information\", \"Necessary\", and \"Always Enabled\" are none unless surrounding policy prose turns them into an operator commitment.\n- Encryption, hashing, access control, Keystore, and generic security alone are processing but not minimization.\n- A bare data-type list item inherits its processing operation, but does not inherit a nearby minimization label unless an explicit limiting anchor grammatically governs that item.\n- Consent alone is not minimization unless it concretely controls whether/when a specified operation occurs.\n- A terms-of-use command prohibiting the user from collecting another person's data is a user_conduct_rule, not the operator's privacy practice, and is none.\n\nMANDATORY HARD-NEGATIVE GATE\nBefore returning processing_and_minimization, explicitly reject all five cases below\nunless the quoted limiting evidence states the required reduction:\n1. Ordinary purpose: naming why data is used is not an exclusive-purpose limit.\n2. Named recipient: naming who receives data is not a disclosure-scope limit.\n3. Consent/legal basis: permission or legal authorization is not minimization unless\n    it concretely controls whether or when the specified operation occurs.\n4. Deletion right: a request/right is not an operator commitment to delete.\n5. Opt-out/control: a choice or setting is not DM unless processing explicitly stops,\n    decreases, or is prevented when exercised.\n\nMANDATORY SEMANTIC DECOMPOSITION\nFor every target, first identify practice_scope. Use operator_or_partner_practice only for an actual practice of the policy operator or a service provider/partner processing on its behalf. Use data_subject_right_or_request for bare rights and request instructions, user_conduct_rule for commands governing what a user must not do, and no_data_practice otherwise.\n\nIdentify data_operation and quote operation_evidence from the target's own text or composed_with_anchor proposition. A neighboring sentence may clarify meaning but cannot supply the entire data operation. \"These services do not address children\" has no data operation; \"We do not collect children's data\" has collect_or_receive.\n\nThen identify limit_dimension. Use a non-none dimension only when the complete target proposition contains a concrete boundary on the operator_or_partner_practice. Quote that boundary verbatim in limiting_evidence. A DM decision is invalid unless practice_scope is operator_or_partner_practice, data_operation is non-none, limit_dimension is non-none, and limiting_evidence states how processing is reduced, avoided, conditioned, or terminated. For processing or none, limit_dimension must be none and limiting_evidence empty.\n\nExamples:\n\"We collect your email address.\" -> processing\n\"We collect only the email required to create an account.\" -> processing_and_minimization\n\"We use information to provide and improve services.\" -> processing\n\"We use location solely to provide navigation.\" -> processing_and_minimization\n\"We may share information with advertising partners.\" -> processing\n\"We do not sell personal information.\" -> processing_and_minimization\n\"We encrypt information in transit.\" -> processing\n\"We take reasonable security measures.\" -> none\n\"You have the right to request deletion.\" -> none\n\"We delete server logs after seven days.\" -> processing_and_minimization\n\nSTRUCTURE AND EVIDENCE\nEach target contains structural context. PoliGraph is auxiliary and can be wrong; never label a sentence solely because PoliGraph selected it. Return every target ID exactly once. For a positive class, provide a short verbatim evidence span and the ID containing that span. Evidence may come from the target or its supplied anchor/context. For none, return empty evidence fields. The basis must match the decisive reason.",
+  "configuration": {
+    "api_mode": "responses",
+    "max_targets": 40,
+    "context_sentences": 4
+  },
+  "chunks": [
+    {
+      "chunk_id": 1,
+      "attempts": [
+        {
+          "attempt": 1,
+          "status": "success",
+          "input": {
+            "policy_id": "policy_04963",
+            "chunk_id": 1,
+            "document_outline": [
+              {
+                "id": "s000001",
+                "text": "Privacy Policy for Apps"
+              },
+              {
+                "id": "s000003",
+                "text": "WITH WHAT PURPOSE WILL WeeWoo PROCESS THE USER’S PERSONAL DATA AND FOR HOW LONG?"
+              },
+              {
+                "id": "s000020",
+                "text": "WHAT DATA WILL WE DEAL WITH?"
+              },
+              {
+                "id": "s000029",
+                "text": "WHAT DATA WeeWoo DOES NOT DEAL WITH?"
+              },
+              {
+                "id": "s000049",
+                "text": "WHAT IS THE LEGITIMACY OF DATA PROCESSING?"
+              },
+              {
+                "id": "s000062",
+                "text": "FOR HOW LONG WILL WE KEEP USER’S DATA?"
+              },
+              {
+                "id": "s000066",
+                "text": "WHO THE DATA WILL BE SHARED WITH?"
+              },
+              {
+                "id": "s000075",
+                "text": "EXERCISE OF RIGHTS"
+              },
+              {
+                "id": "s000089",
+                "text": "SECURITY MEASURES"
+              },
+              {
+                "id": "s000092",
+                "text": "MINORS AND INCAPABLE PERSONS"
+              },
+              {
+                "id": "s000094",
+                "text": "We help you create the Future"
+              },
+              {
+                "id": "s000095",
+                "text": "Menu"
+              },
+              {
+                "id": "s000102",
+                "text": "Legal"
+              }
+            ],
+            "anchors": [
+              {
+                "id": "s000001",
+                "text": "Privacy Policy for Apps"
+              },
+              {
+                "id": "s000003",
+                "text": "WITH WHAT PURPOSE WILL WeeWoo PROCESS THE USER’S PERSONAL DATA AND FOR HOW LONG?"
+              },
+              {
+                "id": "s000004",
+                "text": "Your collected personal data will be processed by WeeWoo in conformity with the following purposes:"
+              },
+              {
+                "id": "s000020",
+                "text": "WHAT DATA WILL WE DEAL WITH?"
+              },
+              {
+                "id": "s000021",
+                "text": "We will treat Your data that are necessary to give You the required service, among others:"
+              },
+              {
+                "id": "s000029",
+                "text": "WHAT DATA WeeWoo DOES NOT DEAL WITH?"
+              },
+              {
+                "id": "s000033",
+                "text": "Exactly, what does WeeWoo not keep or archive:"
+              },
+              {
+                "id": "s000049",
+                "text": "WHAT IS THE LEGITIMACY OF DATA PROCESSING?"
+              },
+              {
+                "id": "s000050",
+                "text": "The legitimacy of the data processing will be:"
+              }
+            ],
+            "sentences": [
+              {
+                "id": "s000001",
+                "text": "Privacy Policy for Apps",
+                "target": true,
+                "paragraph_id": "p000001",
+                "paragraph_role": "heading",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000001",
+                "section_heading": "Privacy Policy for Apps",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000002",
+                "text": "1.",
+                "target": true,
+                "paragraph_id": "p000002",
+                "paragraph_role": "heading",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000001",
+                "section_heading": "Privacy Policy for Apps",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000003",
+                "text": "WITH WHAT PURPOSE WILL WeeWoo PROCESS THE USER’S PERSONAL DATA AND FOR HOW LONG?",
+                "target": true,
+                "paragraph_id": "p000002",
+                "paragraph_role": "heading",
+                "paragraph_sentence_order": "2",
+                "section_heading_id": "s000003",
+                "section_heading": "WITH WHAT PURPOSE WILL WeeWoo PROCESS THE USER’S PERSONAL DATA AND FOR HOW LONG?",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000004",
+                "text": "Your collected personal data will be processed by WeeWoo in conformity with the following purposes:",
+                "target": true,
+                "paragraph_id": "p000003",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000003",
+                "section_heading": "WITH WHAT PURPOSE WILL WeeWoo PROCESS THE USER’S PERSONAL DATA AND FOR HOW LONG?",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": "",
+                "poligraph": {
+                  "relations": "USE",
+                  "actors": "weewoo",
+                  "data_types": "collect personal datum"
+                }
+              },
+              {
+                "id": "s000005",
+                "text": "1.",
+                "target": true,
+                "paragraph_id": "p000004",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000003",
+                "section_heading": "WITH WHAT PURPOSE WILL WeeWoo PROCESS THE USER’S PERSONAL DATA AND FOR HOW LONG?",
+                "list_anchor_id": "s000004",
+                "list_anchor": "Your collected personal data will be processed by WeeWoo in conformity with the following purposes:",
+                "composed_with_anchor": "Your collected personal data will be processed by WeeWoo in conformity with the following purposes: 1."
+              },
+              {
+                "id": "s000006",
+                "text": "Reception, management and giving response when you report a problem, contact or communicate with Us.",
+                "target": true,
+                "paragraph_id": "p000004",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "2",
+                "section_heading_id": "s000003",
+                "section_heading": "WITH WHAT PURPOSE WILL WeeWoo PROCESS THE USER’S PERSONAL DATA AND FOR HOW LONG?",
+                "list_anchor_id": "s000004",
+                "list_anchor": "Your collected personal data will be processed by WeeWoo in conformity with the following purposes:",
+                "composed_with_anchor": "Your collected personal data will be processed by WeeWoo in conformity with the following purposes: Reception, management and giving response when you report a problem, contact or communicate with Us."
+              },
+              {
+                "id": "s000007",
+                "text": "2.",
+                "target": true,
+                "paragraph_id": "p000005",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000003",
+                "section_heading": "WITH WHAT PURPOSE WILL WeeWoo PROCESS THE USER’S PERSONAL DATA AND FOR HOW LONG?",
+                "list_anchor_id": "s000004",
+                "list_anchor": "Your collected personal data will be processed by WeeWoo in conformity with the following purposes:",
+                "composed_with_anchor": "Your collected personal data will be processed by WeeWoo in conformity with the following purposes: 2."
+              },
+              {
+                "id": "s000008",
+                "text": "Maintenance, support and updating of the Services, as well as of the contents",
+                "target": true,
+                "paragraph_id": "p000005",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "2",
+                "section_heading_id": "s000003",
+                "section_heading": "WITH WHAT PURPOSE WILL WeeWoo PROCESS THE USER’S PERSONAL DATA AND FOR HOW LONG?",
+                "list_anchor_id": "s000004",
+                "list_anchor": "Your collected personal data will be processed by WeeWoo in conformity with the following purposes:",
+                "composed_with_anchor": "Your collected personal data will be processed by WeeWoo in conformity with the following purposes: Maintenance, support and updating of the Services, as well as of the contents"
+              },
+              {
+                "id": "s000009",
+                "text": "3.",
+                "target": true,
+                "paragraph_id": "p000006",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000003",
+                "section_heading": "WITH WHAT PURPOSE WILL WeeWoo PROCESS THE USER’S PERSONAL DATA AND FOR HOW LONG?",
+                "list_anchor_id": "s000004",
+                "list_anchor": "Your collected personal data will be processed by WeeWoo in conformity with the following purposes:",
+                "composed_with_anchor": "Your collected personal data will be processed by WeeWoo in conformity with the following purposes: 3."
+              },
+              {
+                "id": "s000010",
+                "text": "Resolution of possible technical incidents or of those of any other nature that may arise in relation to the Apps or Services.",
+                "target": true,
+                "paragraph_id": "p000006",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "2",
+                "section_heading_id": "s000003",
+                "section_heading": "WITH WHAT PURPOSE WILL WeeWoo PROCESS THE USER’S PERSONAL DATA AND FOR HOW LONG?",
+                "list_anchor_id": "s000004",
+                "list_anchor": "Your collected personal data will be processed by WeeWoo in conformity with the following purposes:",
+                "composed_with_anchor": "Your collected personal data will be processed by WeeWoo in conformity with the following purposes: Resolution of possible technical incidents or of those of any other nature that may arise in relation to the Apps or Services."
+              },
+              {
+                "id": "s000011",
+                "text": "4.",
+                "target": true,
+                "paragraph_id": "p000007",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000003",
+                "section_heading": "WITH WHAT PURPOSE WILL WeeWoo PROCESS THE USER’S PERSONAL DATA AND FOR HOW LONG?",
+                "list_anchor_id": "s000004",
+                "list_anchor": "Your collected personal data will be processed by WeeWoo in conformity with the following purposes:",
+                "composed_with_anchor": "Your collected personal data will be processed by WeeWoo in conformity with the following purposes: 4."
+              },
+              {
+                "id": "s000012",
+                "text": "Draw-up of anonymous statistical reports on access habits and the activity developed by Users.",
+                "target": true,
+                "paragraph_id": "p000007",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "2",
+                "section_heading_id": "s000003",
+                "section_heading": "WITH WHAT PURPOSE WILL WeeWoo PROCESS THE USER’S PERSONAL DATA AND FOR HOW LONG?",
+                "list_anchor_id": "s000004",
+                "list_anchor": "Your collected personal data will be processed by WeeWoo in conformity with the following purposes:",
+                "composed_with_anchor": "Your collected personal data will be processed by WeeWoo in conformity with the following purposes: Draw-up of anonymous statistical reports on access habits and the activity developed by Users."
+              },
+              {
+                "id": "s000013",
+                "text": "5.",
+                "target": true,
+                "paragraph_id": "p000008",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000003",
+                "section_heading": "WITH WHAT PURPOSE WILL WeeWoo PROCESS THE USER’S PERSONAL DATA AND FOR HOW LONG?",
+                "list_anchor_id": "s000004",
+                "list_anchor": "Your collected personal data will be processed by WeeWoo in conformity with the following purposes:",
+                "composed_with_anchor": "Your collected personal data will be processed by WeeWoo in conformity with the following purposes: 5."
+              },
+              {
+                "id": "s000014",
+                "text": "To use certain features in Our Services, You may allow Us to access Your camera or the microphone.",
+                "target": true,
+                "paragraph_id": "p000008",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "2",
+                "section_heading_id": "s000003",
+                "section_heading": "WITH WHAT PURPOSE WILL WeeWoo PROCESS THE USER’S PERSONAL DATA AND FOR HOW LONG?",
+                "list_anchor_id": "s000004",
+                "list_anchor": "Your collected personal data will be processed by WeeWoo in conformity with the following purposes:",
+                "composed_with_anchor": "Your collected personal data will be processed by WeeWoo in conformity with the following purposes: To use certain features in Our Services, You may allow Us to access Your camera or the microphone.",
+                "poligraph": {
+                  "relations": "USE",
+                  "actors": "we",
+                  "data_types": "camera; microphone"
+                }
+              },
+              {
+                "id": "s000015",
+                "text": "Depending on Your device, Apple and Android systems will ask for Your permission before allowing Us to access these features.",
+                "target": true,
+                "paragraph_id": "p000008",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "3",
+                "section_heading_id": "s000003",
+                "section_heading": "WITH WHAT PURPOSE WILL WeeWoo PROCESS THE USER’S PERSONAL DATA AND FOR HOW LONG?",
+                "list_anchor_id": "s000004",
+                "list_anchor": "Your collected personal data will be processed by WeeWoo in conformity with the following purposes:",
+                "composed_with_anchor": "Your collected personal data will be processed by WeeWoo in conformity with the following purposes: Depending on Your device, Apple and Android systems will ask for Your permission before allowing Us to access these features."
+              },
+              {
+                "id": "s000016",
+                "text": "In the event that the User provides data from third parties, he/she declares to have their consent and undertakes to transfer the information contained in the Privacy Policy to the interested party, the holder of said data, exempting WeeWoo from any responsibility in this regard.",
+                "target": true,
+                "paragraph_id": "p000009",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000003",
+                "section_heading": "WITH WHAT PURPOSE WILL WeeWoo PROCESS THE USER’S PERSONAL DATA AND FOR HOW LONG?",
+                "list_anchor_id": "s000004",
+                "list_anchor": "Your collected personal data will be processed by WeeWoo in conformity with the following purposes:",
+                "composed_with_anchor": "Your collected personal data will be processed by WeeWoo in conformity with the following purposes: In the event that the User provides data from third parties, he/she declares to have their consent and undertakes to transfer the information contained in the Privacy Policy to the interested party, the holder of said data, exempting WeeWoo from any responsibility in this regard."
+              },
+              {
+                "id": "s000017",
+                "text": "However, WeeWoo may carry out the necessary verifications to confirm this fact, adopting the corresponding due diligence measures, in accordance with current legislation on data protection.",
+                "target": true,
+                "paragraph_id": "p000009",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "2",
+                "section_heading_id": "s000003",
+                "section_heading": "WITH WHAT PURPOSE WILL WeeWoo PROCESS THE USER’S PERSONAL DATA AND FOR HOW LONG?",
+                "list_anchor_id": "s000004",
+                "list_anchor": "Your collected personal data will be processed by WeeWoo in conformity with the following purposes:",
+                "composed_with_anchor": "Your collected personal data will be processed by WeeWoo in conformity with the following purposes: However, WeeWoo may carry out the necessary verifications to confirm this fact, adopting the corresponding due diligence measures, in accordance with current legislation on data protection."
+              },
+              {
+                "id": "s000018",
+                "text": "The data will be treated during the time necessary for the realization of the objectives, differentiating between the data necessary for the management of the contracted service and the collection of those treated for reasons of publicity or customer service, unless the User requests its cancellation to WeeWoo, opposes or revokes its consent.",
+                "target": true,
+                "paragraph_id": "p000010",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000003",
+                "section_heading": "WITH WHAT PURPOSE WILL WeeWoo PROCESS THE USER’S PERSONAL DATA AND FOR HOW LONG?",
+                "list_anchor_id": "s000004",
+                "list_anchor": "Your collected personal data will be processed by WeeWoo in conformity with the following purposes:",
+                "composed_with_anchor": "Your collected personal data will be processed by WeeWoo in conformity with the following purposes: The data will be treated during the time necessary for the realization of the objectives, differentiating between the data necessary for the management of the contracted service and the collection of those treated for reasons of publicity or customer service, unless the User requests its cancellation to WeeWoo, opposes or revokes its consent."
+              },
+              {
+                "id": "s000019",
+                "text": "2.",
+                "target": true,
+                "paragraph_id": "p000011",
+                "paragraph_role": "heading",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000003",
+                "section_heading": "WITH WHAT PURPOSE WILL WeeWoo PROCESS THE USER’S PERSONAL DATA AND FOR HOW LONG?",
+                "list_anchor_id": "s000004",
+                "list_anchor": "Your collected personal data will be processed by WeeWoo in conformity with the following purposes:",
+                "composed_with_anchor": "Your collected personal data will be processed by WeeWoo in conformity with the following purposes: 2."
+              },
+              {
+                "id": "s000020",
+                "text": "WHAT DATA WILL WE DEAL WITH?",
+                "target": true,
+                "paragraph_id": "p000011",
+                "paragraph_role": "heading",
+                "paragraph_sentence_order": "2",
+                "section_heading_id": "s000020",
+                "section_heading": "WHAT DATA WILL WE DEAL WITH?",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000021",
+                "text": "We will treat Your data that are necessary to give You the required service, among others:",
+                "target": true,
+                "paragraph_id": "p000012",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000020",
+                "section_heading": "WHAT DATA WILL WE DEAL WITH?",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": "",
+                "poligraph": {
+                  "relations": "COLLECT",
+                  "actors": "UNSPECIFIED_ACTOR",
+                  "data_types": "datum be"
+                }
+              },
+              {
+                "id": "s000022",
+                "text": "Usage Information.",
+                "target": true,
+                "paragraph_id": "p000013",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000020",
+                "section_heading": "WHAT DATA WILL WE DEAL WITH?",
+                "list_anchor_id": "s000021",
+                "list_anchor": "We will treat Your data that are necessary to give You the required service, among others:",
+                "composed_with_anchor": "We will treat Your data that are necessary to give You the required service, among others: Usage Information."
+              },
+              {
+                "id": "s000023",
+                "text": "We collect information about Your activity on Our Services, for instance how you use them (e.g., date and time you logged in, time spent in the App, features you’ve been using, advertising that You click on).",
+                "target": true,
+                "paragraph_id": "p000013",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "2",
+                "section_heading_id": "s000020",
+                "section_heading": "WHAT DATA WILL WE DEAL WITH?",
+                "list_anchor_id": "s000021",
+                "list_anchor": "We will treat Your data that are necessary to give You the required service, among others:",
+                "composed_with_anchor": "We will treat Your data that are necessary to give You the required service, among others: We collect information about Your activity on Our Services, for instance how you use them (e.g., date and time you logged in, time spent in the App, features you’ve been using, advertising that You click on).",
+                "poligraph": {
+                  "relations": "COLLECT",
+                  "actors": "we",
+                  "data_types": "internet activity"
+                }
+              },
+              {
+                "id": "s000024",
+                "text": "Geolocation data (in some of our apps), which is any information which indicates the geographical position of Your device and which may include the time the location was recorded, and may include precise (e.g., GPS-level) location data.",
+                "target": true,
+                "paragraph_id": "p000014",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000020",
+                "section_heading": "WHAT DATA WILL WE DEAL WITH?",
+                "list_anchor_id": "s000021",
+                "list_anchor": "We will treat Your data that are necessary to give You the required service, among others:",
+                "composed_with_anchor": "We will treat Your data that are necessary to give You the required service, among others: Geolocation data (in some of our apps), which is any information which indicates the geographical position of Your device and which may include the time the location was recorded, and may include precise (e.g., GPS-level) location data.",
+                "poligraph": {
+                  "relations": "COLLECT",
+                  "actors": "UNSPECIFIED_ACTOR",
+                  "data_types": "geolocation"
+                }
+              },
+              {
+                "id": "s000025",
+                "text": "Some apps may collect this data when the app is not open or actively in use.",
+                "target": true,
+                "paragraph_id": "p000014",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "2",
+                "section_heading_id": "s000020",
+                "section_heading": "WHAT DATA WILL WE DEAL WITH?",
+                "list_anchor_id": "s000021",
+                "list_anchor": "We will treat Your data that are necessary to give You the required service, among others:",
+                "composed_with_anchor": "We will treat Your data that are necessary to give You the required service, among others: Some apps may collect this data when the app is not open or actively in use.",
+                "poligraph": {
+                  "relations": "COLLECT",
+                  "actors": "UNSPECIFIED_ACTOR",
+                  "data_types": "datum be; geolocation"
+                }
+              },
+              {
+                "id": "s000026",
+                "text": "Information on your wireless and mobile network connection, like your service provider and signal strength.",
+                "target": true,
+                "paragraph_id": "p000015",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000020",
+                "section_heading": "WHAT DATA WILL WE DEAL WITH?",
+                "list_anchor_id": "s000021",
+                "list_anchor": "We will treat Your data that are necessary to give You the required service, among others:",
+                "composed_with_anchor": "We will treat Your data that are necessary to give You the required service, among others: Information on your wireless and mobile network connection, like your service provider and signal strength."
+              },
+              {
+                "id": "s000027",
+                "text": "Hardware and software information such as IP address, device type, App crashes, app version, advertising IDs (such as Google’s Advertising ID and Apple’s IDFA, both of which are randomly generated numbers that you can reset by going into your device’s settings), browser type, version and language, operating system, time zones, identifiers associated with cookies or other technologies that may uniquely identify your device or browser (e.g., IMEI/UDID and MAC address).",
+                "target": true,
+                "paragraph_id": "p000016",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000020",
+                "section_heading": "WHAT DATA WILL WE DEAL WITH?",
+                "list_anchor_id": "s000021",
+                "list_anchor": "We will treat Your data that are necessary to give You the required service, among others:",
+                "composed_with_anchor": "We will treat Your data that are necessary to give You the required service, among others: Hardware and software information such as IP address, device type, App crashes, app version, advertising IDs (such as Google’s Advertising ID and Apple’s IDFA, both of which are randomly generated numbers that you can reset by going into your device’s settings), browser type, version and language, operating system, time zones, identifiers associated with cookies or other technologies that may uniquely identify your device or browser (e.g., IMEI/UDID and MAC address)."
+              },
+              {
+                "id": "s000028",
+                "text": "3.",
+                "target": true,
+                "paragraph_id": "p000017",
+                "paragraph_role": "heading",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000020",
+                "section_heading": "WHAT DATA WILL WE DEAL WITH?",
+                "list_anchor_id": "s000021",
+                "list_anchor": "We will treat Your data that are necessary to give You the required service, among others:",
+                "composed_with_anchor": "We will treat Your data that are necessary to give You the required service, among others: 3."
+              },
+              {
+                "id": "s000029",
+                "text": "WHAT DATA WeeWoo DOES NOT DEAL WITH?",
+                "target": true,
+                "paragraph_id": "p000017",
+                "paragraph_role": "heading",
+                "paragraph_sentence_order": "2",
+                "section_heading_id": "s000029",
+                "section_heading": "WHAT DATA WeeWoo DOES NOT DEAL WITH?",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000030",
+                "text": "Your security & safety comes first.",
+                "target": true,
+                "paragraph_id": "p000018",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000029",
+                "section_heading": "WHAT DATA WeeWoo DOES NOT DEAL WITH?",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000031",
+                "text": "That’s why in WeeWoo your sensitive information is under no circumstances collected or stored in any way.",
+                "target": true,
+                "paragraph_id": "p000018",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "2",
+                "section_heading_id": "s000029",
+                "section_heading": "WHAT DATA WeeWoo DOES NOT DEAL WITH?",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000032",
+                "text": "You will always be in possession of your data regarding personal information such as email, name, etc…",
+                "target": true,
+                "paragraph_id": "p000018",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "3",
+                "section_heading_id": "s000029",
+                "section_heading": "WHAT DATA WeeWoo DOES NOT DEAL WITH?",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000033",
+                "text": "Exactly, what does WeeWoo not keep or archive:",
+                "target": true,
+                "paragraph_id": "p000019",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000029",
+                "section_heading": "WHAT DATA WeeWoo DOES NOT DEAL WITH?",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": "",
+                "poligraph": {
+                  "relations": "NOT_USE",
+                  "actors": "weewoo",
+                  "data_types": "phone number"
+                }
+              },
+              {
+                "id": "s000034",
+                "text": "Name & Surname.",
+                "target": true,
+                "paragraph_id": "p000020",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000029",
+                "section_heading": "WHAT DATA WeeWoo DOES NOT DEAL WITH?",
+                "list_anchor_id": "s000033",
+                "list_anchor": "Exactly, what does WeeWoo not keep or archive:",
+                "composed_with_anchor": "Exactly, what does WeeWoo not keep or archive: Name & Surname."
+              },
+              {
+                "id": "s000035",
+                "text": "Your identification is private at all times, WeeWoo does not have access to this matter.",
+                "target": true,
+                "paragraph_id": "p000020",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "2",
+                "section_heading_id": "s000029",
+                "section_heading": "WHAT DATA WeeWoo DOES NOT DEAL WITH?",
+                "list_anchor_id": "s000033",
+                "list_anchor": "Exactly, what does WeeWoo not keep or archive:",
+                "composed_with_anchor": "Exactly, what does WeeWoo not keep or archive: Your identification is private at all times, WeeWoo does not have access to this matter."
+              },
+              {
+                "id": "s000036",
+                "text": "Email.",
+                "target": true,
+                "paragraph_id": "p000021",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000029",
+                "section_heading": "WHAT DATA WeeWoo DOES NOT DEAL WITH?",
+                "list_anchor_id": "s000033",
+                "list_anchor": "Exactly, what does WeeWoo not keep or archive:",
+                "composed_with_anchor": "Exactly, what does WeeWoo not keep or archive: Email."
+              },
+              {
+                "id": "s000037",
+                "text": "WeeWoo does not receive your email.",
+                "target": true,
+                "paragraph_id": "p000021",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "2",
+                "section_heading_id": "s000029",
+                "section_heading": "WHAT DATA WeeWoo DOES NOT DEAL WITH?",
+                "list_anchor_id": "s000033",
+                "list_anchor": "Exactly, what does WeeWoo not keep or archive:",
+                "composed_with_anchor": "Exactly, what does WeeWoo not keep or archive: WeeWoo does not receive your email.",
+                "poligraph": {
+                  "relations": "NOT_COLLECT",
+                  "actors": "weewoo",
+                  "data_types": "email address"
+                }
+              },
+              {
+                "id": "s000038",
+                "text": "The company will only have access to this matter if there were any will on the user’s behalf to get in touch via survey or form.",
+                "target": true,
+                "paragraph_id": "p000021",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "3",
+                "section_heading_id": "s000029",
+                "section_heading": "WHAT DATA WeeWoo DOES NOT DEAL WITH?",
+                "list_anchor_id": "s000033",
+                "list_anchor": "Exactly, what does WeeWoo not keep or archive:",
+                "composed_with_anchor": "Exactly, what does WeeWoo not keep or archive: The company will only have access to this matter if there were any will on the user’s behalf to get in touch via survey or form."
+              },
+              {
+                "id": "s000039",
+                "text": "Phone number.",
+                "target": true,
+                "paragraph_id": "p000022",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000029",
+                "section_heading": "WHAT DATA WeeWoo DOES NOT DEAL WITH?",
+                "list_anchor_id": "s000033",
+                "list_anchor": "Exactly, what does WeeWoo not keep or archive:",
+                "composed_with_anchor": "Exactly, what does WeeWoo not keep or archive: Phone number."
+              },
+              {
+                "id": "s000040",
+                "text": "WeeWoo does not use this information for any of its functioning purposes thus, WeeWoo does not entitle the usage of phone credentials, nor its storage.",
+                "target": true,
+                "paragraph_id": "p000022",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "2",
+                "section_heading_id": "s000029",
+                "section_heading": "WHAT DATA WeeWoo DOES NOT DEAL WITH?",
+                "list_anchor_id": "s000033",
+                "list_anchor": "Exactly, what does WeeWoo not keep or archive:",
+                "composed_with_anchor": "Exactly, what does WeeWoo not keep or archive: WeeWoo does not use this information for any of its functioning purposes thus, WeeWoo does not entitle the usage of phone credentials, nor its storage.",
+                "poligraph": {
+                  "relations": "NOT_USE",
+                  "actors": "weewoo",
+                  "data_types": "phone number"
+                }
+              },
+              {
+                "id": "s000041",
+                "text": "Passwords of any kind.",
+                "target": true,
+                "paragraph_id": "p000023",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000029",
+                "section_heading": "WHAT DATA WeeWoo DOES NOT DEAL WITH?",
+                "list_anchor_id": "s000033",
+                "list_anchor": "Exactly, what does WeeWoo not keep or archive:",
+                "composed_with_anchor": "Exactly, what does WeeWoo not keep or archive: Passwords of any kind."
+              },
+              {
+                "id": "s000042",
+                "text": "All passwords are fully encrypted, your access credentials are under the most strict algorithm security methods.",
+                "target": true,
+                "paragraph_id": "p000023",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "2",
+                "section_heading_id": "s000029",
+                "section_heading": "WHAT DATA WeeWoo DOES NOT DEAL WITH?",
+                "list_anchor_id": "s000033",
+                "list_anchor": "Exactly, what does WeeWoo not keep or archive:",
+                "composed_with_anchor": "Exactly, what does WeeWoo not keep or archive: All passwords are fully encrypted, your access credentials are under the most strict algorithm security methods."
+              },
+              {
+                "id": "s000043",
+                "text": "Address.",
+                "target": true,
+                "paragraph_id": "p000024",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000029",
+                "section_heading": "WHAT DATA WeeWoo DOES NOT DEAL WITH?",
+                "list_anchor_id": "s000033",
+                "list_anchor": "Exactly, what does WeeWoo not keep or archive:",
+                "composed_with_anchor": "Exactly, what does WeeWoo not keep or archive: Address."
+              },
+              {
+                "id": "s000044",
+                "text": "None of WeeWoo’s apps, ask for or collect specific address codes, what they do, if location permissions are required for function purposes, is track essential geolocation data anonymously for the correct running of the app.",
+                "target": true,
+                "paragraph_id": "p000024",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "2",
+                "section_heading_id": "s000029",
+                "section_heading": "WHAT DATA WeeWoo DOES NOT DEAL WITH?",
+                "list_anchor_id": "s000033",
+                "list_anchor": "Exactly, what does WeeWoo not keep or archive:",
+                "composed_with_anchor": "Exactly, what does WeeWoo not keep or archive: None of WeeWoo’s apps, ask for or collect specific address codes, what they do, if location permissions are required for function purposes, is track essential geolocation data anonymously for the correct running of the app."
+              },
+              {
+                "id": "s000045",
+                "text": "Credit card or any billing or payment details.",
+                "target": true,
+                "paragraph_id": "p000025",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000029",
+                "section_heading": "WHAT DATA WeeWoo DOES NOT DEAL WITH?",
+                "list_anchor_id": "s000033",
+                "list_anchor": "Exactly, what does WeeWoo not keep or archive:",
+                "composed_with_anchor": "Exactly, what does WeeWoo not keep or archive: Credit card or any billing or payment details."
+              },
+              {
+                "id": "s000046",
+                "text": "All sensitive data regarding payments such as; credit card and/or banking information is handled & processed by Google or Apple for any digital products consumed through our apps.",
+                "target": true,
+                "paragraph_id": "p000025",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "2",
+                "section_heading_id": "s000029",
+                "section_heading": "WHAT DATA WeeWoo DOES NOT DEAL WITH?",
+                "list_anchor_id": "s000033",
+                "list_anchor": "Exactly, what does WeeWoo not keep or archive:",
+                "composed_with_anchor": "Exactly, what does WeeWoo not keep or archive: All sensitive data regarding payments such as; credit card and/or banking information is handled & processed by Google or Apple for any digital products consumed through our apps.",
+                "poligraph": {
+                  "relations": "NOT_USE; USE",
+                  "actors": "Apple; Google; weewoo",
+                  "data_types": "credit / debit card number; sensitive datum regard payment"
+                }
+              },
+              {
+                "id": "s000047",
+                "text": "WeeWoo does not have access to this information or related banking elements.",
+                "target": true,
+                "paragraph_id": "p000025",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "3",
+                "section_heading_id": "s000029",
+                "section_heading": "WHAT DATA WeeWoo DOES NOT DEAL WITH?",
+                "list_anchor_id": "s000033",
+                "list_anchor": "Exactly, what does WeeWoo not keep or archive:",
+                "composed_with_anchor": "Exactly, what does WeeWoo not keep or archive: WeeWoo does not have access to this information or related banking elements.",
+                "poligraph": {
+                  "relations": "NOT_USE",
+                  "actors": "weewoo",
+                  "data_types": "credit / debit card number"
+                }
+              },
+              {
+                "id": "s000048",
+                "text": "4.",
+                "target": false,
+                "paragraph_id": "p000026",
+                "paragraph_role": "heading",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000029",
+                "section_heading": "WHAT DATA WeeWoo DOES NOT DEAL WITH?",
+                "list_anchor_id": "s000033",
+                "list_anchor": "Exactly, what does WeeWoo not keep or archive:",
+                "composed_with_anchor": "Exactly, what does WeeWoo not keep or archive: 4."
+              },
+              {
+                "id": "s000049",
+                "text": "WHAT IS THE LEGITIMACY OF DATA PROCESSING?",
+                "target": false,
+                "paragraph_id": "p000026",
+                "paragraph_role": "heading",
+                "paragraph_sentence_order": "2",
+                "section_heading_id": "s000049",
+                "section_heading": "WHAT IS THE LEGITIMACY OF DATA PROCESSING?",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000050",
+                "text": "The legitimacy of the data processing will be:",
+                "target": false,
+                "paragraph_id": "p000027",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000049",
+                "section_heading": "WHAT IS THE LEGITIMACY OF DATA PROCESSING?",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000051",
+                "text": "The execution of the Agreement for:",
+                "target": false,
+                "paragraph_id": "p000028",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000049",
+                "section_heading": "WHAT IS THE LEGITIMACY OF DATA PROCESSING?",
+                "list_anchor_id": "s000050",
+                "list_anchor": "The legitimacy of the data processing will be:",
+                "composed_with_anchor": "The legitimacy of the data processing will be: The execution of the Agreement for:"
+              }
+            ],
+            "target_ids": [
+              "s000001",
+              "s000002",
+              "s000003",
+              "s000004",
+              "s000005",
+              "s000006",
+              "s000007",
+              "s000008",
+              "s000009",
+              "s000010",
+              "s000011",
+              "s000012",
+              "s000013",
+              "s000014",
+              "s000015",
+              "s000016",
+              "s000017",
+              "s000018",
+              "s000019",
+              "s000020",
+              "s000021",
+              "s000022",
+              "s000023",
+              "s000024",
+              "s000025",
+              "s000026",
+              "s000027",
+              "s000028",
+              "s000029",
+              "s000030",
+              "s000031",
+              "s000032",
+              "s000033",
+              "s000034",
+              "s000035",
+              "s000036",
+              "s000037",
+              "s000038",
+              "s000039",
+              "s000040",
+              "s000041",
+              "s000042",
+              "s000043",
+              "s000044",
+              "s000045",
+              "s000046",
+              "s000047"
+            ]
+          },
+          "response": {
+            "decisions": [
+              {
+                "id": "s000001",
+                "label": "none",
+                "basis": "policy_meta_or_heading",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000001",
+                "evidence": ""
+              },
+              {
+                "id": "s000002",
+                "label": "none",
+                "basis": "policy_meta_or_heading",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000002",
+                "evidence": ""
+              },
+              {
+                "id": "s000003",
+                "label": "none",
+                "basis": "policy_meta_or_heading",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000003",
+                "evidence": ""
+              },
+              {
+                "id": "s000004",
+                "label": "processing",
+                "basis": "explicit_operation",
+                "practice_scope": "operator_or_partner_practice",
+                "data_operation": "use_or_analyze",
+                "operation_evidence": "will be processed by WeeWoo",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000004",
+                "evidence": "Your collected personal data will be processed by WeeWoo in conformity with the following purposes:"
+              },
+              {
+                "id": "s000005",
+                "label": "none",
+                "basis": "policy_meta_or_heading",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000005",
+                "evidence": ""
+              },
+              {
+                "id": "s000006",
+                "label": "processing",
+                "basis": "explicit_operation",
+                "practice_scope": "operator_or_partner_practice",
+                "data_operation": "use_or_analyze",
+                "operation_evidence": "Reception, management and giving response",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000006",
+                "evidence": "Reception, management and giving response when you report a problem, contact or communicate with Us."
+              },
+              {
+                "id": "s000007",
+                "label": "none",
+                "basis": "policy_meta_or_heading",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000007",
+                "evidence": ""
+              },
+              {
+                "id": "s000008",
+                "label": "processing",
+                "basis": "explicit_operation",
+                "practice_scope": "operator_or_partner_practice",
+                "data_operation": "use_or_analyze",
+                "operation_evidence": "Maintenance, support and updating of the Services",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000008",
+                "evidence": "Maintenance, support and updating of the Services, as well as of the contents"
+              },
+              {
+                "id": "s000009",
+                "label": "none",
+                "basis": "policy_meta_or_heading",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000009",
+                "evidence": ""
+              },
+              {
+                "id": "s000010",
+                "label": "processing",
+                "basis": "explicit_operation",
+                "practice_scope": "operator_or_partner_practice",
+                "data_operation": "use_or_analyze",
+                "operation_evidence": "Resolution of possible technical incidents",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000010",
+                "evidence": "Resolution of possible technical incidents or of those of any other nature that may arise in relation to the Apps or Services."
+              },
+              {
+                "id": "s000011",
+                "label": "none",
+                "basis": "policy_meta_or_heading",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000011",
+                "evidence": ""
+              },
+              {
+                "id": "s000012",
+                "label": "processing_and_minimization",
+                "basis": "explicit_operation",
+                "practice_scope": "operator_or_partner_practice",
+                "data_operation": "anonymize_or_aggregate",
+                "operation_evidence": "anonymous statistical reports",
+                "limit_dimension": "data_scope",
+                "limiting_evidence": "anonymous statistical reports",
+                "evidence_source_id": "s000012",
+                "evidence": "Draw-up of anonymous statistical reports on access habits and the activity developed by Users."
+              },
+              {
+                "id": "s000013",
+                "label": "none",
+                "basis": "policy_meta_or_heading",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000013",
+                "evidence": ""
+              },
+              {
+                "id": "s000014",
+                "label": "processing_and_minimization",
+                "basis": "permission_before_processing",
+                "practice_scope": "operator_or_partner_practice",
+                "data_operation": "access_or_obtain",
+                "operation_evidence": "allow Us to access Your camera or the microphone",
+                "limit_dimension": "occurrence_condition",
+                "limiting_evidence": "You may allow Us to access Your camera or the microphone",
+                "evidence_source_id": "s000014",
+                "evidence": "To use certain features in Our Services, You may allow Us to access Your camera or the microphone."
+              },
+              {
+                "id": "s000015",
+                "label": "processing_and_minimization",
+                "basis": "permission_before_processing",
+                "practice_scope": "operator_or_partner_practice",
+                "data_operation": "access_or_obtain",
+                "operation_evidence": "allowing Us to access these features",
+                "limit_dimension": "occurrence_condition",
+                "limiting_evidence": "will ask for Your permission before allowing Us to access these features",
+                "evidence_source_id": "s000015",
+                "evidence": "Depending on Your device, Apple and Android systems will ask for Your permission before allowing Us to access these features."
+              },
+              {
+                "id": "s000016",
+                "label": "none",
+                "basis": "invalid_or_nonpolicy_text",
+                "practice_scope": "user_conduct_rule",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000016",
+                "evidence": ""
+              },
+              {
+                "id": "s000017",
+                "label": "processing",
+                "basis": "explicit_operation",
+                "practice_scope": "operator_or_partner_practice",
+                "data_operation": "access_or_obtain",
+                "operation_evidence": "carry out the necessary verifications",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000017",
+                "evidence": "However, WeeWoo may carry out the necessary verifications to confirm this fact, adopting the corresponding due diligence measures, in accordance with current legislation on data protection."
+              },
+              {
+                "id": "s000018",
+                "label": "processing_and_minimization",
+                "basis": "retention_limit",
+                "practice_scope": "operator_or_partner_practice",
+                "data_operation": "store_or_retain",
+                "operation_evidence": "The data will be treated during the time necessary",
+                "limit_dimension": "retention_period",
+                "limiting_evidence": "during the time necessary for the realization of the objectives",
+                "evidence_source_id": "s000018",
+                "evidence": "The data will be treated during the time necessary for the realization of the objectives, differentiating between the data necessary for the management of the contracted service and the collection of those treated for reasons of publicity or customer service, unless the User requests its cancellation to WeeWoo, opposes or revokes its consent."
+              },
+              {
+                "id": "s000019",
+                "label": "none",
+                "basis": "policy_meta_or_heading",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000019",
+                "evidence": ""
+              },
+              {
+                "id": "s000020",
+                "label": "none",
+                "basis": "policy_meta_or_heading",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000020",
+                "evidence": ""
+              },
+              {
+                "id": "s000021",
+                "label": "processing_and_minimization",
+                "basis": "necessary_or_limited_data",
+                "practice_scope": "operator_or_partner_practice",
+                "data_operation": "use_or_analyze",
+                "operation_evidence": "We will treat Your data",
+                "limit_dimension": "data_scope",
+                "limiting_evidence": "necessary to give You the required service",
+                "evidence_source_id": "s000021",
+                "evidence": "We will treat Your data that are necessary to give You the required service, among others:"
+              },
+              {
+                "id": "s000022",
+                "label": "processing_and_minimization",
+                "basis": "inherited_list_or_table_operation",
+                "practice_scope": "operator_or_partner_practice",
+                "data_operation": "use_or_analyze",
+                "operation_evidence": "We will treat Your data",
+                "limit_dimension": "data_scope",
+                "limiting_evidence": "necessary to give You the required service",
+                "evidence_source_id": "s000022",
+                "evidence": "We will treat Your data that are necessary to give You the required service, among others: Usage Information."
+              },
+              {
+                "id": "s000023",
+                "label": "processing_and_minimization",
+                "basis": "inherited_list_or_table_operation",
+                "practice_scope": "operator_or_partner_practice",
+                "data_operation": "collect_or_receive",
+                "operation_evidence": "We collect information about Your activity on Our Services",
+                "limit_dimension": "data_scope",
+                "limiting_evidence": "necessary to give You the required service",
+                "evidence_source_id": "s000023",
+                "evidence": "We will treat Your data that are necessary to give You the required service, among others: We collect information about Your activity on Our Services, for instance how you use them (e.g., date and time you logged in, time spent in the App, features you’ve been using, advertising that You click on)."
+              },
+              {
+                "id": "s000024",
+                "label": "processing_and_minimization",
+                "basis": "inherited_list_or_table_operation",
+                "practice_scope": "operator_or_partner_practice",
+                "data_operation": "collect_or_receive",
+                "operation_evidence": "Geolocation data",
+                "limit_dimension": "data_scope",
+                "limiting_evidence": "necessary to give You the required service",
+                "evidence_source_id": "s000024",
+                "evidence": "We will treat Your data that are necessary to give You the required service, among others: Geolocation data (in some of our apps), which is any information which indicates the geographical position of Your device and which may include the time the location was recorded, and may include precise (e.g., GPS-level) location data."
+              },
+              {
+                "id": "s000025",
+                "label": "processing_and_minimization",
+                "basis": "inherited_list_or_table_operation",
+                "practice_scope": "operator_or_partner_practice",
+                "data_operation": "collect_or_receive",
+                "operation_evidence": "Some apps may collect this data",
+                "limit_dimension": "data_scope",
+                "limiting_evidence": "necessary to give You the required service",
+                "evidence_source_id": "s000025",
+                "evidence": "We will treat Your data that are necessary to give You the required service, among others: Some apps may collect this data when the app is not open or actively in use."
+              },
+              {
+                "id": "s000026",
+                "label": "processing_and_minimization",
+                "basis": "inherited_list_or_table_operation",
+                "practice_scope": "operator_or_partner_practice",
+                "data_operation": "use_or_analyze",
+                "operation_evidence": "Information on your wireless and mobile network connection",
+                "limit_dimension": "data_scope",
+                "limiting_evidence": "necessary to give You the required service",
+                "evidence_source_id": "s000026",
+                "evidence": "We will treat Your data that are necessary to give You the required service, among others: Information on your wireless and mobile network connection, like your service provider and signal strength."
+              },
+              {
+                "id": "s000027",
+                "label": "processing_and_minimization",
+                "basis": "inherited_list_or_table_operation",
+                "practice_scope": "operator_or_partner_practice",
+                "data_operation": "use_or_analyze",
+                "operation_evidence": "Hardware and software information such as IP address",
+                "limit_dimension": "data_scope",
+                "limiting_evidence": "necessary to give You the required service",
+                "evidence_source_id": "s000027",
+                "evidence": "We will treat Your data that are necessary to give You the required service, among others: Hardware and software information such as IP address, device type, App crashes, app version, advertising IDs (such as Google’s Advertising ID and Apple’s IDFA, both of which are randomly generated numbers that you can reset by going into your device’s settings), browser type, version and language, operating system, time zones, identifiers associated with cookies or other technologies that may uniquely identify your device or browser (e.g., IMEI/UDID and MAC address)."
+              },
+              {
+                "id": "s000028",
+                "label": "none",
+                "basis": "policy_meta_or_heading",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000028",
+                "evidence": ""
+              },
+              {
+                "id": "s000029",
+                "label": "none",
+                "basis": "policy_meta_or_heading",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000029",
+                "evidence": ""
+              },
+              {
+                "id": "s000030",
+                "label": "none",
+                "basis": "generic_assurance",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000030",
+                "evidence": ""
+              },
+              {
+                "id": "s000031",
+                "label": "processing_and_minimization",
+                "basis": "negative_operation",
+                "practice_scope": "operator_or_partner_practice",
+                "data_operation": "collect_or_receive",
+                "operation_evidence": "collected or stored in any way",
+                "limit_dimension": "occurrence_condition",
+                "limiting_evidence": "under no circumstances collected or stored in any way",
+                "evidence_source_id": "s000031",
+                "evidence": "That’s why in WeeWoo your sensitive information is under no circumstances collected or stored in any way."
+              },
+              {
+                "id": "s000032",
+                "label": "none",
+                "basis": "generic_assurance",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000032",
+                "evidence": ""
+              },
+              {
+                "id": "s000033",
+                "label": "none",
+                "basis": "policy_meta_or_heading",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000033",
+                "evidence": ""
+              },
+              {
+                "id": "s000034",
+                "label": "processing_and_minimization",
+                "basis": "inherited_list_or_table_operation",
+                "practice_scope": "operator_or_partner_practice",
+                "data_operation": "store_or_retain",
+                "operation_evidence": "Name & Surname",
+                "limit_dimension": "data_scope",
+                "limiting_evidence": "not keep or archive",
+                "evidence_source_id": "s000034",
+                "evidence": "Exactly, what does WeeWoo not keep or archive: Name & Surname."
+              },
+              {
+                "id": "s000035",
+                "label": "processing_and_minimization",
+                "basis": "negative_operation",
+                "practice_scope": "operator_or_partner_practice",
+                "data_operation": "access_or_obtain",
+                "operation_evidence": "WeeWoo does not have access to this matter",
+                "limit_dimension": "data_scope",
+                "limiting_evidence": "does not have access to this matter",
+                "evidence_source_id": "s000035",
+                "evidence": "Exactly, what does WeeWoo not keep or archive: Your identification is private at all times, WeeWoo does not have access to this matter."
+              },
+              {
+                "id": "s000036",
+                "label": "processing_and_minimization",
+                "basis": "inherited_list_or_table_operation",
+                "practice_scope": "operator_or_partner_practice",
+                "data_operation": "store_or_retain",
+                "operation_evidence": "Email",
+                "limit_dimension": "data_scope",
+                "limiting_evidence": "not keep or archive",
+                "evidence_source_id": "s000036",
+                "evidence": "Exactly, what does WeeWoo not keep or archive: Email."
+              },
+              {
+                "id": "s000037",
+                "label": "processing_and_minimization",
+                "basis": "negative_operation",
+                "practice_scope": "operator_or_partner_practice",
+                "data_operation": "collect_or_receive",
+                "operation_evidence": "WeeWoo does not receive your email",
+                "limit_dimension": "data_scope",
+                "limiting_evidence": "does not receive your email",
+                "evidence_source_id": "s000037",
+                "evidence": "Exactly, what does WeeWoo not keep or archive: WeeWoo does not receive your email."
+              },
+              {
+                "id": "s000038",
+                "label": "processing_and_minimization",
+                "basis": "exclusive_purpose_or_condition",
+                "practice_scope": "operator_or_partner_practice",
+                "data_operation": "access_or_obtain",
+                "operation_evidence": "The company will only have access to this matter",
+                "limit_dimension": "occurrence_condition",
+                "limiting_evidence": "only have access to this matter if there were any will on the user’s behalf to get in touch via survey or form",
+                "evidence_source_id": "s000038",
+                "evidence": "Exactly, what does WeeWoo not keep or archive: The company will only have access to this matter if there were any will on the user’s behalf to get in touch via survey or form."
+              },
+              {
+                "id": "s000039",
+                "label": "processing_and_minimization",
+                "basis": "inherited_list_or_table_operation",
+                "practice_scope": "operator_or_partner_practice",
+                "data_operation": "store_or_retain",
+                "operation_evidence": "Phone number",
+                "limit_dimension": "data_scope",
+                "limiting_evidence": "not keep or archive",
+                "evidence_source_id": "s000039",
+                "evidence": "Exactly, what does WeeWoo not keep or archive: Phone number."
+              },
+              {
+                "id": "s000040",
+                "label": "processing_and_minimization",
+                "basis": "exclusive_purpose_or_condition",
+                "practice_scope": "operator_or_partner_practice",
+                "data_operation": "use_or_analyze",
+                "operation_evidence": "WeeWoo does not use this information for any of its functioning purposes",
+                "limit_dimension": "exclusive_purpose",
+                "limiting_evidence": "for any of its functioning purposes",
+                "evidence_source_id": "s000040",
+                "evidence": "Exactly, what does WeeWoo not keep or archive: WeeWoo does not use this information for any of its functioning purposes thus, WeeWoo does not entitle the usage of phone credentials, nor its storage."
+              },
+              {
+                "id": "s000041",
+                "label": "processing_and_minimization",
+                "basis": "inherited_list_or_table_operation",
+                "practice_scope": "operator_or_partner_practice",
+                "data_operation": "store_or_retain",
+                "operation_evidence": "Passwords of any kind",
+                "limit_dimension": "data_scope",
+                "limiting_evidence": "not keep or archive",
+                "evidence_source_id": "s000041",
+                "evidence": "Exactly, what does WeeWoo not keep or archive: Passwords of any kind."
+              },
+              {
+                "id": "s000042",
+                "label": "processing",
+                "basis": "security_transformation_only",
+                "practice_scope": "operator_or_partner_practice",
+                "data_operation": "protect_or_transform",
+                "operation_evidence": "All passwords are fully encrypted",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000042",
+                "evidence": "All passwords are fully encrypted, your access credentials are under the most strict algorithm security methods."
+              },
+              {
+                "id": "s000043",
+                "label": "processing_and_minimization",
+                "basis": "inherited_list_or_table_operation",
+                "practice_scope": "operator_or_partner_practice",
+                "data_operation": "store_or_retain",
+                "operation_evidence": "Address",
+                "limit_dimension": "data_scope",
+                "limiting_evidence": "not keep or archive",
+                "evidence_source_id": "s000043",
+                "evidence": "Exactly, what does WeeWoo not keep or archive: Address."
+              },
+              {
+                "id": "s000044",
+                "label": "processing_and_minimization",
+                "basis": "negative_operation",
+                "practice_scope": "operator_or_partner_practice",
+                "data_operation": "collect_or_receive",
+                "operation_evidence": "ask for or collect specific address codes",
+                "limit_dimension": "data_scope",
+                "limiting_evidence": "ask for or collect specific address codes",
+                "evidence_source_id": "s000044",
+                "evidence": "None of WeeWoo’s apps, ask for or collect specific address codes, what they do, if location permissions are required for function purposes, is track essential geolocation data anonymously for the correct running of the app."
+              },
+              {
+                "id": "s000045",
+                "label": "processing_and_minimization",
+                "basis": "inherited_list_or_table_operation",
+                "practice_scope": "operator_or_partner_practice",
+                "data_operation": "store_or_retain",
+                "operation_evidence": "Credit card or any billing or payment details",
+                "limit_dimension": "data_scope",
+                "limiting_evidence": "not keep or archive",
+                "evidence_source_id": "s000045",
+                "evidence": "Exactly, what does WeeWoo not keep or archive: Credit card or any billing or payment details."
+              },
+              {
+                "id": "s000046",
+                "label": "processing",
+                "basis": "restricted_disclosure_or_transfer",
+                "practice_scope": "operator_or_partner_practice",
+                "data_operation": "share_sell_or_transfer",
+                "operation_evidence": "handled & processed by Google or Apple",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000046",
+                "evidence": "All sensitive data regarding payments such as; credit card and/or banking information is handled & processed by Google or Apple for any digital products consumed through our apps."
+              },
+              {
+                "id": "s000047",
+                "label": "processing_and_minimization",
+                "basis": "negative_operation",
+                "practice_scope": "operator_or_partner_practice",
+                "data_operation": "access_or_obtain",
+                "operation_evidence": "WeeWoo does not have access to this information",
+                "limit_dimension": "data_scope",
+                "limiting_evidence": "does not have access to this information",
+                "evidence_source_id": "s000047",
+                "evidence": "WeeWoo does not have access to this information or related banking elements."
+              }
+            ]
+          },
+          "accepted_ids": [
+            "s000001",
+            "s000002",
+            "s000003",
+            "s000004",
+            "s000005",
+            "s000006",
+            "s000007",
+            "s000008",
+            "s000009",
+            "s000010",
+            "s000011",
+            "s000012",
+            "s000013",
+            "s000014",
+            "s000015",
+            "s000016",
+            "s000017",
+            "s000018",
+            "s000019",
+            "s000020",
+            "s000021",
+            "s000022",
+            "s000023",
+            "s000024",
+            "s000025",
+            "s000026",
+            "s000027",
+            "s000028",
+            "s000029",
+            "s000030",
+            "s000031",
+            "s000032",
+            "s000033",
+            "s000034",
+            "s000035",
+            "s000036",
+            "s000037",
+            "s000038",
+            "s000039",
+            "s000040",
+            "s000041",
+            "s000042",
+            "s000043",
+            "s000044",
+            "s000045",
+            "s000046",
+            "s000047"
+          ],
+          "unresolved_ids": [],
+          "validation_errors": [],
+          "usage": {
+            "prompt_tokens": 8969,
+            "completion_tokens": 14940,
+            "total_tokens": 23909
+          }
+        }
+      ]
+    },
+    {
+      "chunk_id": 2,
+      "attempts": [
+        {
+          "attempt": 1,
+          "status": "success",
+          "input": {
+            "policy_id": "policy_04963",
+            "chunk_id": 2,
+            "document_outline": [
+              {
+                "id": "s000001",
+                "text": "Privacy Policy for Apps"
+              },
+              {
+                "id": "s000003",
+                "text": "WITH WHAT PURPOSE WILL WeeWoo PROCESS THE USER’S PERSONAL DATA AND FOR HOW LONG?"
+              },
+              {
+                "id": "s000020",
+                "text": "WHAT DATA WILL WE DEAL WITH?"
+              },
+              {
+                "id": "s000029",
+                "text": "WHAT DATA WeeWoo DOES NOT DEAL WITH?"
+              },
+              {
+                "id": "s000049",
+                "text": "WHAT IS THE LEGITIMACY OF DATA PROCESSING?"
+              },
+              {
+                "id": "s000062",
+                "text": "FOR HOW LONG WILL WE KEEP USER’S DATA?"
+              },
+              {
+                "id": "s000066",
+                "text": "WHO THE DATA WILL BE SHARED WITH?"
+              },
+              {
+                "id": "s000075",
+                "text": "EXERCISE OF RIGHTS"
+              },
+              {
+                "id": "s000089",
+                "text": "SECURITY MEASURES"
+              },
+              {
+                "id": "s000092",
+                "text": "MINORS AND INCAPABLE PERSONS"
+              },
+              {
+                "id": "s000094",
+                "text": "We help you create the Future"
+              },
+              {
+                "id": "s000095",
+                "text": "Menu"
+              },
+              {
+                "id": "s000102",
+                "text": "Legal"
+              }
+            ],
+            "anchors": [
+              {
+                "id": "s000029",
+                "text": "WHAT DATA WeeWoo DOES NOT DEAL WITH?"
+              },
+              {
+                "id": "s000033",
+                "text": "Exactly, what does WeeWoo not keep or archive:"
+              },
+              {
+                "id": "s000049",
+                "text": "WHAT IS THE LEGITIMACY OF DATA PROCESSING?"
+              },
+              {
+                "id": "s000050",
+                "text": "The legitimacy of the data processing will be:"
+              },
+              {
+                "id": "s000051",
+                "text": "The execution of the Agreement for:"
+              },
+              {
+                "id": "s000054",
+                "text": "The User’s consent to:"
+              },
+              {
+                "id": "s000057",
+                "text": "The legitimate interest of WeeWoo for:"
+              },
+              {
+                "id": "s000062",
+                "text": "FOR HOW LONG WILL WE KEEP USER’S DATA?"
+              },
+              {
+                "id": "s000066",
+                "text": "WHO THE DATA WILL BE SHARED WITH?"
+              },
+              {
+                "id": "s000067",
+                "text": "User’s data may be communicated to:"
+              },
+              {
+                "id": "s000075",
+                "text": "EXERCISE OF RIGHTS"
+              },
+              {
+                "id": "s000076",
+                "text": "The User may at any time and free of charge send a letter to the address indicated in the heading of this Policy or send an e-mail to the address legal@weewoo.com with the Reference “Data Protection”, attaching a photocopy of his identity document, to:"
+              },
+              {
+                "id": "s000089",
+                "text": "SECURITY MEASURES"
+              }
+            ],
+            "sentences": [
+              {
+                "id": "s000044",
+                "text": "None of WeeWoo’s apps, ask for or collect specific address codes, what they do, if location permissions are required for function purposes, is track essential geolocation data anonymously for the correct running of the app.",
+                "target": false,
+                "paragraph_id": "p000024",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "2",
+                "section_heading_id": "s000029",
+                "section_heading": "WHAT DATA WeeWoo DOES NOT DEAL WITH?",
+                "list_anchor_id": "s000033",
+                "list_anchor": "Exactly, what does WeeWoo not keep or archive:",
+                "composed_with_anchor": "Exactly, what does WeeWoo not keep or archive: None of WeeWoo’s apps, ask for or collect specific address codes, what they do, if location permissions are required for function purposes, is track essential geolocation data anonymously for the correct running of the app."
+              },
+              {
+                "id": "s000045",
+                "text": "Credit card or any billing or payment details.",
+                "target": false,
+                "paragraph_id": "p000025",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000029",
+                "section_heading": "WHAT DATA WeeWoo DOES NOT DEAL WITH?",
+                "list_anchor_id": "s000033",
+                "list_anchor": "Exactly, what does WeeWoo not keep or archive:",
+                "composed_with_anchor": "Exactly, what does WeeWoo not keep or archive: Credit card or any billing or payment details."
+              },
+              {
+                "id": "s000046",
+                "text": "All sensitive data regarding payments such as; credit card and/or banking information is handled & processed by Google or Apple for any digital products consumed through our apps.",
+                "target": false,
+                "paragraph_id": "p000025",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "2",
+                "section_heading_id": "s000029",
+                "section_heading": "WHAT DATA WeeWoo DOES NOT DEAL WITH?",
+                "list_anchor_id": "s000033",
+                "list_anchor": "Exactly, what does WeeWoo not keep or archive:",
+                "composed_with_anchor": "Exactly, what does WeeWoo not keep or archive: All sensitive data regarding payments such as; credit card and/or banking information is handled & processed by Google or Apple for any digital products consumed through our apps.",
+                "poligraph": {
+                  "relations": "NOT_USE; USE",
+                  "actors": "Apple; Google; weewoo",
+                  "data_types": "credit / debit card number; sensitive datum regard payment"
+                }
+              },
+              {
+                "id": "s000047",
+                "text": "WeeWoo does not have access to this information or related banking elements.",
+                "target": false,
+                "paragraph_id": "p000025",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "3",
+                "section_heading_id": "s000029",
+                "section_heading": "WHAT DATA WeeWoo DOES NOT DEAL WITH?",
+                "list_anchor_id": "s000033",
+                "list_anchor": "Exactly, what does WeeWoo not keep or archive:",
+                "composed_with_anchor": "Exactly, what does WeeWoo not keep or archive: WeeWoo does not have access to this information or related banking elements.",
+                "poligraph": {
+                  "relations": "NOT_USE",
+                  "actors": "weewoo",
+                  "data_types": "credit / debit card number"
+                }
+              },
+              {
+                "id": "s000048",
+                "text": "4.",
+                "target": true,
+                "paragraph_id": "p000026",
+                "paragraph_role": "heading",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000029",
+                "section_heading": "WHAT DATA WeeWoo DOES NOT DEAL WITH?",
+                "list_anchor_id": "s000033",
+                "list_anchor": "Exactly, what does WeeWoo not keep or archive:",
+                "composed_with_anchor": "Exactly, what does WeeWoo not keep or archive: 4."
+              },
+              {
+                "id": "s000049",
+                "text": "WHAT IS THE LEGITIMACY OF DATA PROCESSING?",
+                "target": true,
+                "paragraph_id": "p000026",
+                "paragraph_role": "heading",
+                "paragraph_sentence_order": "2",
+                "section_heading_id": "s000049",
+                "section_heading": "WHAT IS THE LEGITIMACY OF DATA PROCESSING?",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000050",
+                "text": "The legitimacy of the data processing will be:",
+                "target": true,
+                "paragraph_id": "p000027",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000049",
+                "section_heading": "WHAT IS THE LEGITIMACY OF DATA PROCESSING?",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000051",
+                "text": "The execution of the Agreement for:",
+                "target": true,
+                "paragraph_id": "p000028",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000049",
+                "section_heading": "WHAT IS THE LEGITIMACY OF DATA PROCESSING?",
+                "list_anchor_id": "s000050",
+                "list_anchor": "The legitimacy of the data processing will be:",
+                "composed_with_anchor": "The legitimacy of the data processing will be: The execution of the Agreement for:"
+              },
+              {
+                "id": "s000052",
+                "text": "1.",
+                "target": true,
+                "paragraph_id": "p000029",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000049",
+                "section_heading": "WHAT IS THE LEGITIMACY OF DATA PROCESSING?",
+                "list_anchor_id": "s000051",
+                "list_anchor": "The execution of the Agreement for:",
+                "composed_with_anchor": "The execution of the Agreement for: 1."
+              },
+              {
+                "id": "s000053",
+                "text": "Management of the Services selected by the User",
+                "target": true,
+                "paragraph_id": "p000029",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "2",
+                "section_heading_id": "s000049",
+                "section_heading": "WHAT IS THE LEGITIMACY OF DATA PROCESSING?",
+                "list_anchor_id": "s000051",
+                "list_anchor": "The execution of the Agreement for:",
+                "composed_with_anchor": "The execution of the Agreement for: Management of the Services selected by the User"
+              },
+              {
+                "id": "s000054",
+                "text": "The User’s consent to:",
+                "target": true,
+                "paragraph_id": "p000030",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000049",
+                "section_heading": "WHAT IS THE LEGITIMACY OF DATA PROCESSING?",
+                "list_anchor_id": "s000051",
+                "list_anchor": "The execution of the Agreement for:",
+                "composed_with_anchor": "The execution of the Agreement for: The User’s consent to:"
+              },
+              {
+                "id": "s000055",
+                "text": "1.",
+                "target": true,
+                "paragraph_id": "p000031",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000049",
+                "section_heading": "WHAT IS THE LEGITIMACY OF DATA PROCESSING?",
+                "list_anchor_id": "s000054",
+                "list_anchor": "The User’s consent to:",
+                "composed_with_anchor": "The User’s consent to: 1."
+              },
+              {
+                "id": "s000056",
+                "text": "The management of queries, requests of information, complaints and claims.",
+                "target": true,
+                "paragraph_id": "p000031",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "2",
+                "section_heading_id": "s000049",
+                "section_heading": "WHAT IS THE LEGITIMACY OF DATA PROCESSING?",
+                "list_anchor_id": "s000054",
+                "list_anchor": "The User’s consent to:",
+                "composed_with_anchor": "The User’s consent to: The management of queries, requests of information, complaints and claims."
+              },
+              {
+                "id": "s000057",
+                "text": "The legitimate interest of WeeWoo for:",
+                "target": true,
+                "paragraph_id": "p000032",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000049",
+                "section_heading": "WHAT IS THE LEGITIMACY OF DATA PROCESSING?",
+                "list_anchor_id": "s000054",
+                "list_anchor": "The User’s consent to:",
+                "composed_with_anchor": "The User’s consent to: The legitimate interest of WeeWoo for:"
+              },
+              {
+                "id": "s000058",
+                "text": "1.",
+                "target": true,
+                "paragraph_id": "p000033",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000049",
+                "section_heading": "WHAT IS THE LEGITIMACY OF DATA PROCESSING?",
+                "list_anchor_id": "s000057",
+                "list_anchor": "The legitimate interest of WeeWoo for:",
+                "composed_with_anchor": "The legitimate interest of WeeWoo for: 1."
+              },
+              {
+                "id": "s000059",
+                "text": "The creation of anonymous statistical reports..",
+                "target": true,
+                "paragraph_id": "p000033",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "2",
+                "section_heading_id": "s000049",
+                "section_heading": "WHAT IS THE LEGITIMACY OF DATA PROCESSING?",
+                "list_anchor_id": "s000057",
+                "list_anchor": "The legitimate interest of WeeWoo for:",
+                "composed_with_anchor": "The legitimate interest of WeeWoo for: The creation of anonymous statistical reports.."
+              },
+              {
+                "id": "s000060",
+                "text": "You may revoke Your permission for any of the treatments, although this will not affect the lawfulness of the treatments carried out previously To revoke this consent, the User may contact WeeWoo at the following e-mail address: legal@weewoo.com.",
+                "target": true,
+                "paragraph_id": "p000034",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000049",
+                "section_heading": "WHAT IS THE LEGITIMACY OF DATA PROCESSING?",
+                "list_anchor_id": "s000057",
+                "list_anchor": "The legitimate interest of WeeWoo for:",
+                "composed_with_anchor": "The legitimate interest of WeeWoo for: You may revoke Your permission for any of the treatments, although this will not affect the lawfulness of the treatments carried out previously To revoke this consent, the User may contact WeeWoo at the following e-mail address: legal@weewoo.com."
+              },
+              {
+                "id": "s000061",
+                "text": "5.",
+                "target": true,
+                "paragraph_id": "p000035",
+                "paragraph_role": "heading",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000049",
+                "section_heading": "WHAT IS THE LEGITIMACY OF DATA PROCESSING?",
+                "list_anchor_id": "s000057",
+                "list_anchor": "The legitimate interest of WeeWoo for:",
+                "composed_with_anchor": "The legitimate interest of WeeWoo for: 5."
+              },
+              {
+                "id": "s000062",
+                "text": "FOR HOW LONG WILL WE KEEP USER’S DATA?",
+                "target": true,
+                "paragraph_id": "p000035",
+                "paragraph_role": "heading",
+                "paragraph_sentence_order": "2",
+                "section_heading_id": "s000062",
+                "section_heading": "FOR HOW LONG WILL WE KEEP USER’S DATA?",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000063",
+                "text": "The data will be processed during the time interval necessary to accomplish the purposes they have been collected for, unless the User requests to withdraw from WeeWoo, opposes or revokes his consent.",
+                "target": true,
+                "paragraph_id": "p000036",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000062",
+                "section_heading": "FOR HOW LONG WILL WE KEEP USER’S DATA?",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000064",
+                "text": "The data will be processed during the time interval necessary to accomplish the purposes they have been collected for, unless the User requests to withdraw from WeeWoo, opposes or revokes his consent.",
+                "target": true,
+                "paragraph_id": "p000037",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000062",
+                "section_heading": "FOR HOW LONG WILL WE KEEP USER’S DATA?",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000065",
+                "text": "6.",
+                "target": true,
+                "paragraph_id": "p000038",
+                "paragraph_role": "heading",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000062",
+                "section_heading": "FOR HOW LONG WILL WE KEEP USER’S DATA?",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000066",
+                "text": "WHO THE DATA WILL BE SHARED WITH?",
+                "target": true,
+                "paragraph_id": "p000038",
+                "paragraph_role": "heading",
+                "paragraph_sentence_order": "2",
+                "section_heading_id": "s000066",
+                "section_heading": "WHO THE DATA WILL BE SHARED WITH?",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000067",
+                "text": "User’s data may be communicated to:",
+                "target": true,
+                "paragraph_id": "p000039",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000066",
+                "section_heading": "WHO THE DATA WILL BE SHARED WITH?",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000068",
+                "text": "Entities in charge of managing the corresponding Services, as the case may be.",
+                "target": true,
+                "paragraph_id": "p000040",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000066",
+                "section_heading": "WHO THE DATA WILL BE SHARED WITH?",
+                "list_anchor_id": "s000067",
+                "list_anchor": "User’s data may be communicated to:",
+                "composed_with_anchor": "User’s data may be communicated to: Entities in charge of managing the corresponding Services, as the case may be."
+              },
+              {
+                "id": "s000069",
+                "text": "Other group companies to assist us in technical processing operations.",
+                "target": true,
+                "paragraph_id": "p000041",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000066",
+                "section_heading": "WHO THE DATA WILL BE SHARED WITH?",
+                "list_anchor_id": "s000067",
+                "list_anchor": "User’s data may be communicated to:",
+                "composed_with_anchor": "User’s data may be communicated to: Other group companies to assist us in technical processing operations."
+              },
+              {
+                "id": "s000070",
+                "text": "We may disclose Your information if reasonably necessary: (i) to comply with a legal process, such as a court order, subpoena or search warrant, government / law enforcement investigation or other legal requirements; (ii) in connection with efforts to investigate, prevent, or take other action regarding illegal activity, suspected fraud or other wrongdoing; or (iii) to protect and defend the rights, property or safety of Our company, Our users, Our employees, or others.",
+                "target": true,
+                "paragraph_id": "p000042",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000066",
+                "section_heading": "WHO THE DATA WILL BE SHARED WITH?",
+                "list_anchor_id": "s000067",
+                "list_anchor": "User’s data may be communicated to:",
+                "composed_with_anchor": "User’s data may be communicated to: We may disclose Your information if reasonably necessary: (i) to comply with a legal process, such as a court order, subpoena or search warrant, government / law enforcement investigation or other legal requirements; (ii) in connection with efforts to investigate, prevent, or take other action regarding illegal activity, suspected fraud or other wrongdoing; or (iii) to protect and defend the rights, property or safety of Our company, Our users, Our employees, or others.",
+                "poligraph": {
+                  "relations": "COLLECT",
+                  "actors": "we",
+                  "data_types": "UNSPECIFIED_DATA"
+                }
+              },
+              {
+                "id": "s000071",
+                "text": "Additionally, the data may be accessible by WeeWoo suppliers, being the said access necessary for adequate meeting of legal obligations and/or the provision of services for the aforementioned purposes.",
+                "target": true,
+                "paragraph_id": "p000043",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000066",
+                "section_heading": "WHO THE DATA WILL BE SHARED WITH?",
+                "list_anchor_id": "s000067",
+                "list_anchor": "User’s data may be communicated to:",
+                "composed_with_anchor": "User’s data may be communicated to: Additionally, the data may be accessible by WeeWoo suppliers, being the said access necessary for adequate meeting of legal obligations and/or the provision of services for the aforementioned purposes."
+              },
+              {
+                "id": "s000072",
+                "text": "The said suppliers will not process your data for their own purposes that have not been previously informed by WeeWoo.",
+                "target": true,
+                "paragraph_id": "p000043",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "2",
+                "section_heading_id": "s000066",
+                "section_heading": "WHO THE DATA WILL BE SHARED WITH?",
+                "list_anchor_id": "s000067",
+                "list_anchor": "User’s data may be communicated to:",
+                "composed_with_anchor": "User’s data may be communicated to: The said suppliers will not process your data for their own purposes that have not been previously informed by WeeWoo.",
+                "poligraph": {
+                  "relations": "NOT_USE",
+                  "actors": "said supplier",
+                  "data_types": "UNSPECIFIED_DATA"
+                }
+              },
+              {
+                "id": "s000073",
+                "text": "The recipients indicated in this section may be located within or outside the European Economic Zone; in the latter case, International data transfers are duly legitimate.",
+                "target": true,
+                "paragraph_id": "p000044",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000066",
+                "section_heading": "WHO THE DATA WILL BE SHARED WITH?",
+                "list_anchor_id": "s000067",
+                "list_anchor": "User’s data may be communicated to:",
+                "composed_with_anchor": "User’s data may be communicated to: The recipients indicated in this section may be located within or outside the European Economic Zone; in the latter case, International data transfers are duly legitimate."
+              },
+              {
+                "id": "s000074",
+                "text": "7.",
+                "target": true,
+                "paragraph_id": "p000045",
+                "paragraph_role": "heading",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000066",
+                "section_heading": "WHO THE DATA WILL BE SHARED WITH?",
+                "list_anchor_id": "s000067",
+                "list_anchor": "User’s data may be communicated to:",
+                "composed_with_anchor": "User’s data may be communicated to: 7."
+              },
+              {
+                "id": "s000075",
+                "text": "EXERCISE OF RIGHTS",
+                "target": true,
+                "paragraph_id": "p000045",
+                "paragraph_role": "heading",
+                "paragraph_sentence_order": "2",
+                "section_heading_id": "s000075",
+                "section_heading": "EXERCISE OF RIGHTS",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000076",
+                "text": "The User may at any time and free of charge send a letter to the address indicated in the heading of this Policy or send an e-mail to the address legal@weewoo.com with the Reference “Data Protection”, attaching a photocopy of his identity document, to:",
+                "target": true,
+                "paragraph_id": "p000046",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000075",
+                "section_heading": "EXERCISE OF RIGHTS",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": "",
+                "poligraph": {
+                  "relations": "COLLECT",
+                  "actors": "user",
+                  "data_types": "personal information"
+                }
+              },
+              {
+                "id": "s000077",
+                "text": "Revoke the granted consent",
+                "target": true,
+                "paragraph_id": "p000047",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000075",
+                "section_heading": "EXERCISE OF RIGHTS",
+                "list_anchor_id": "s000076",
+                "list_anchor": "The User may at any time and free of charge send a letter to the address indicated in the heading of this Policy or send an e-mail to the address legal@weewoo.com with the Reference “Data Protection”, attaching a photocopy of his identity document, to:",
+                "composed_with_anchor": "The User may at any time and free of charge send a letter to the address indicated in the heading of this Policy or send an e-mail to the address legal@weewoo.com with the Reference “Data Protection”, attaching a photocopy of his identity document, to: Revoke the granted consent"
+              },
+              {
+                "id": "s000078",
+                "text": "Obtain confirmation of whether at WeeWoo are processed personal data concerning the User or not.",
+                "target": true,
+                "paragraph_id": "p000048",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000075",
+                "section_heading": "EXERCISE OF RIGHTS",
+                "list_anchor_id": "s000076",
+                "list_anchor": "The User may at any time and free of charge send a letter to the address indicated in the heading of this Policy or send an e-mail to the address legal@weewoo.com with the Reference “Data Protection”, attaching a photocopy of his identity document, to:",
+                "composed_with_anchor": "The User may at any time and free of charge send a letter to the address indicated in the heading of this Policy or send an e-mail to the address legal@weewoo.com with the Reference “Data Protection”, attaching a photocopy of his identity document, to: Obtain confirmation of whether at WeeWoo are processed personal data concerning the User or not."
+              },
+              {
+                "id": "s000079",
+                "text": "Access Your personal data.",
+                "target": true,
+                "paragraph_id": "p000049",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000075",
+                "section_heading": "EXERCISE OF RIGHTS",
+                "list_anchor_id": "s000076",
+                "list_anchor": "The User may at any time and free of charge send a letter to the address indicated in the heading of this Policy or send an e-mail to the address legal@weewoo.com with the Reference “Data Protection”, attaching a photocopy of his identity document, to:",
+                "composed_with_anchor": "The User may at any time and free of charge send a letter to the address indicated in the heading of this Policy or send an e-mail to the address legal@weewoo.com with the Reference “Data Protection”, attaching a photocopy of his identity document, to: Access Your personal data."
+              },
+              {
+                "id": "s000080",
+                "text": "Rectify inaccurate or incomplete data.",
+                "target": true,
+                "paragraph_id": "p000050",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000075",
+                "section_heading": "EXERCISE OF RIGHTS",
+                "list_anchor_id": "s000076",
+                "list_anchor": "The User may at any time and free of charge send a letter to the address indicated in the heading of this Policy or send an e-mail to the address legal@weewoo.com with the Reference “Data Protection”, attaching a photocopy of his identity document, to:",
+                "composed_with_anchor": "The User may at any time and free of charge send a letter to the address indicated in the heading of this Policy or send an e-mail to the address legal@weewoo.com with the Reference “Data Protection”, attaching a photocopy of his identity document, to: Rectify inaccurate or incomplete data."
+              },
+              {
+                "id": "s000081",
+                "text": "Request deletion of Your data when, among other reasons, the data are no necessary for the purposes they were collected for.",
+                "target": true,
+                "paragraph_id": "p000051",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000075",
+                "section_heading": "EXERCISE OF RIGHTS",
+                "list_anchor_id": "s000076",
+                "list_anchor": "The User may at any time and free of charge send a letter to the address indicated in the heading of this Policy or send an e-mail to the address legal@weewoo.com with the Reference “Data Protection”, attaching a photocopy of his identity document, to:",
+                "composed_with_anchor": "The User may at any time and free of charge send a letter to the address indicated in the heading of this Policy or send an e-mail to the address legal@weewoo.com with the Reference “Data Protection”, attaching a photocopy of his identity document, to: Request deletion of Your data when, among other reasons, the data are no necessary for the purposes they were collected for."
+              },
+              {
+                "id": "s000082",
+                "text": "Obtain from WeeWoo the limitation of data processing when any of the conditions provided in the data protection regulations is met.",
+                "target": true,
+                "paragraph_id": "p000052",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000075",
+                "section_heading": "EXERCISE OF RIGHTS",
+                "list_anchor_id": "s000076",
+                "list_anchor": "The User may at any time and free of charge send a letter to the address indicated in the heading of this Policy or send an e-mail to the address legal@weewoo.com with the Reference “Data Protection”, attaching a photocopy of his identity document, to:",
+                "composed_with_anchor": "The User may at any time and free of charge send a letter to the address indicated in the heading of this Policy or send an e-mail to the address legal@weewoo.com with the Reference “Data Protection”, attaching a photocopy of his identity document, to: Obtain from WeeWoo the limitation of data processing when any of the conditions provided in the data protection regulations is met."
+              },
+              {
+                "id": "s000083",
+                "text": "Obtain human intervention, to express your point of view and to challenge the automated decisions adopted by WeeWoo, in the cases foreseen in the regulations.",
+                "target": true,
+                "paragraph_id": "p000053",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000075",
+                "section_heading": "EXERCISE OF RIGHTS",
+                "list_anchor_id": "s000076",
+                "list_anchor": "The User may at any time and free of charge send a letter to the address indicated in the heading of this Policy or send an e-mail to the address legal@weewoo.com with the Reference “Data Protection”, attaching a photocopy of his identity document, to:",
+                "composed_with_anchor": "The User may at any time and free of charge send a letter to the address indicated in the heading of this Policy or send an e-mail to the address legal@weewoo.com with the Reference “Data Protection”, attaching a photocopy of his identity document, to: Obtain human intervention, to express your point of view and to challenge the automated decisions adopted by WeeWoo, in the cases foreseen in the regulations."
+              },
+              {
+                "id": "s000084",
+                "text": "Allows User´s to move, copy or transfer personal data easily.",
+                "target": true,
+                "paragraph_id": "p000054",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000075",
+                "section_heading": "EXERCISE OF RIGHTS",
+                "list_anchor_id": "s000076",
+                "list_anchor": "The User may at any time and free of charge send a letter to the address indicated in the heading of this Policy or send an e-mail to the address legal@weewoo.com with the Reference “Data Protection”, attaching a photocopy of his identity document, to:",
+                "composed_with_anchor": "The User may at any time and free of charge send a letter to the address indicated in the heading of this Policy or send an e-mail to the address legal@weewoo.com with the Reference “Data Protection”, attaching a photocopy of his identity document, to: Allows User´s to move, copy or transfer personal data easily.",
+                "poligraph": {
+                  "relations": "COLLECT",
+                  "actors": "user",
+                  "data_types": "personal information"
+                }
+              },
+              {
+                "id": "s000085",
+                "text": "File a complaint regarding the protection of Your personal data with the Spanish Agency for Data Protection at the address Calle de Jorge Juan, 6, 28001, Madrid,",
+                "target": true,
+                "paragraph_id": "p000054",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "2",
+                "section_heading_id": "s000075",
+                "section_heading": "EXERCISE OF RIGHTS",
+                "list_anchor_id": "s000076",
+                "list_anchor": "The User may at any time and free of charge send a letter to the address indicated in the heading of this Policy or send an e-mail to the address legal@weewoo.com with the Reference “Data Protection”, attaching a photocopy of his identity document, to:",
+                "composed_with_anchor": "The User may at any time and free of charge send a letter to the address indicated in the heading of this Policy or send an e-mail to the address legal@weewoo.com with the Reference “Data Protection”, attaching a photocopy of his identity document, to: File a complaint regarding the protection of Your personal data with the Spanish Agency for Data Protection at the address Calle de Jorge Juan, 6, 28001, Madrid,"
+              },
+              {
+                "id": "s000086",
+                "text": "Rectify inaccurate or incomplete data.",
+                "target": true,
+                "paragraph_id": "p000055",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000075",
+                "section_heading": "EXERCISE OF RIGHTS",
+                "list_anchor_id": "s000076",
+                "list_anchor": "The User may at any time and free of charge send a letter to the address indicated in the heading of this Policy or send an e-mail to the address legal@weewoo.com with the Reference “Data Protection”, attaching a photocopy of his identity document, to:",
+                "composed_with_anchor": "The User may at any time and free of charge send a letter to the address indicated in the heading of this Policy or send an e-mail to the address legal@weewoo.com with the Reference “Data Protection”, attaching a photocopy of his identity document, to: Rectify inaccurate or incomplete data."
+              },
+              {
+                "id": "s000087",
+                "text": "Rectify inaccurate or incomplete data.",
+                "target": true,
+                "paragraph_id": "p000056",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000075",
+                "section_heading": "EXERCISE OF RIGHTS",
+                "list_anchor_id": "s000076",
+                "list_anchor": "The User may at any time and free of charge send a letter to the address indicated in the heading of this Policy or send an e-mail to the address legal@weewoo.com with the Reference “Data Protection”, attaching a photocopy of his identity document, to:",
+                "composed_with_anchor": "The User may at any time and free of charge send a letter to the address indicated in the heading of this Policy or send an e-mail to the address legal@weewoo.com with the Reference “Data Protection”, attaching a photocopy of his identity document, to: Rectify inaccurate or incomplete data."
+              },
+              {
+                "id": "s000088",
+                "text": "8.",
+                "target": false,
+                "paragraph_id": "p000057",
+                "paragraph_role": "heading",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000075",
+                "section_heading": "EXERCISE OF RIGHTS",
+                "list_anchor_id": "s000076",
+                "list_anchor": "The User may at any time and free of charge send a letter to the address indicated in the heading of this Policy or send an e-mail to the address legal@weewoo.com with the Reference “Data Protection”, attaching a photocopy of his identity document, to:",
+                "composed_with_anchor": "The User may at any time and free of charge send a letter to the address indicated in the heading of this Policy or send an e-mail to the address legal@weewoo.com with the Reference “Data Protection”, attaching a photocopy of his identity document, to: 8."
+              },
+              {
+                "id": "s000089",
+                "text": "SECURITY MEASURES",
+                "target": false,
+                "paragraph_id": "p000057",
+                "paragraph_role": "heading",
+                "paragraph_sentence_order": "2",
+                "section_heading_id": "s000089",
+                "section_heading": "SECURITY MEASURES",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000090",
+                "text": "WeeWoo will at all times treat the User’s data in an absolutely confidential manner and will keep the secret thereof, in accordance with the provisions of the applicable regulations, adopting for this purpose the necessary technical-organizational measures that guarantee the security of Your data and prevent their alteration, loss, unauthorized treatment or access, taking into account the state of the technology, the nature of the data stored and the risks to which they are exposed.",
+                "target": false,
+                "paragraph_id": "p000058",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000089",
+                "section_heading": "SECURITY MEASURES",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": "",
+                "poligraph": {
+                  "relations": "STORE",
+                  "actors": "weewoo",
+                  "data_types": "secret"
+                }
+              },
+              {
+                "id": "s000091",
+                "text": "9.",
+                "target": false,
+                "paragraph_id": "p000059",
+                "paragraph_role": "heading",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000089",
+                "section_heading": "SECURITY MEASURES",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              }
+            ],
+            "target_ids": [
+              "s000048",
+              "s000049",
+              "s000050",
+              "s000051",
+              "s000052",
+              "s000053",
+              "s000054",
+              "s000055",
+              "s000056",
+              "s000057",
+              "s000058",
+              "s000059",
+              "s000060",
+              "s000061",
+              "s000062",
+              "s000063",
+              "s000064",
+              "s000065",
+              "s000066",
+              "s000067",
+              "s000068",
+              "s000069",
+              "s000070",
+              "s000071",
+              "s000072",
+              "s000073",
+              "s000074",
+              "s000075",
+              "s000076",
+              "s000077",
+              "s000078",
+              "s000079",
+              "s000080",
+              "s000081",
+              "s000082",
+              "s000083",
+              "s000084",
+              "s000085",
+              "s000086",
+              "s000087"
+            ]
+          },
+          "response": {
+            "decisions": [
+              {
+                "id": "s000048",
+                "label": "none",
+                "basis": "policy_meta_or_heading",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000048",
+                "evidence": ""
+              },
+              {
+                "id": "s000049",
+                "label": "none",
+                "basis": "policy_meta_or_heading",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000049",
+                "evidence": ""
+              },
+              {
+                "id": "s000050",
+                "label": "none",
+                "basis": "policy_meta_or_heading",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000050",
+                "evidence": ""
+              },
+              {
+                "id": "s000051",
+                "label": "none",
+                "basis": "invalid_or_nonpolicy_text",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000051",
+                "evidence": ""
+              },
+              {
+                "id": "s000052",
+                "label": "none",
+                "basis": "invalid_or_nonpolicy_text",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000052",
+                "evidence": ""
+              },
+              {
+                "id": "s000053",
+                "label": "processing",
+                "basis": "explicit_operation",
+                "practice_scope": "operator_or_partner_practice",
+                "data_operation": "use_or_analyze",
+                "operation_evidence": "Management of the Services selected by the User",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000053",
+                "evidence": "Management of the Services selected by the User"
+              },
+              {
+                "id": "s000054",
+                "label": "none",
+                "basis": "policy_meta_or_heading",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000054",
+                "evidence": ""
+              },
+              {
+                "id": "s000055",
+                "label": "none",
+                "basis": "invalid_or_nonpolicy_text",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000055",
+                "evidence": ""
+              },
+              {
+                "id": "s000056",
+                "label": "processing",
+                "basis": "explicit_operation",
+                "practice_scope": "operator_or_partner_practice",
+                "data_operation": "use_or_analyze",
+                "operation_evidence": "The management of queries, requests of information, complaints and claims.",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000056",
+                "evidence": "The management of queries, requests of information, complaints and claims."
+              },
+              {
+                "id": "s000057",
+                "label": "none",
+                "basis": "policy_meta_or_heading",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000057",
+                "evidence": ""
+              },
+              {
+                "id": "s000058",
+                "label": "none",
+                "basis": "invalid_or_nonpolicy_text",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000058",
+                "evidence": ""
+              },
+              {
+                "id": "s000059",
+                "label": "processing",
+                "basis": "explicit_operation",
+                "practice_scope": "operator_or_partner_practice",
+                "data_operation": "anonymize_or_aggregate",
+                "operation_evidence": "The creation of anonymous statistical reports.",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000059",
+                "evidence": "The creation of anonymous statistical reports."
+              },
+              {
+                "id": "s000060",
+                "label": "none",
+                "basis": "right_or_request_only",
+                "practice_scope": "data_subject_right_or_request",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000060",
+                "evidence": "You may revoke Your permission for any of the treatments"
+              },
+              {
+                "id": "s000061",
+                "label": "none",
+                "basis": "policy_meta_or_heading",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000061",
+                "evidence": ""
+              },
+              {
+                "id": "s000062",
+                "label": "none",
+                "basis": "policy_meta_or_heading",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000062",
+                "evidence": ""
+              },
+              {
+                "id": "s000063",
+                "label": "processing_and_minimization",
+                "basis": "retention_limit",
+                "practice_scope": "operator_or_partner_practice",
+                "data_operation": "store_or_retain",
+                "operation_evidence": "The data will be processed during the time interval",
+                "limit_dimension": "retention_period",
+                "limiting_evidence": "necessary to accomplish the purposes they have been collected for",
+                "evidence_source_id": "s000063",
+                "evidence": "The data will be processed during the time interval necessary to accomplish the purposes they have been collected for"
+              },
+              {
+                "id": "s000064",
+                "label": "processing_and_minimization",
+                "basis": "retention_limit",
+                "practice_scope": "operator_or_partner_practice",
+                "data_operation": "store_or_retain",
+                "operation_evidence": "The data will be processed during the time interval",
+                "limit_dimension": "retention_period",
+                "limiting_evidence": "necessary to accomplish the purposes they have been collected for",
+                "evidence_source_id": "s000064",
+                "evidence": "The data will be processed during the time interval necessary to accomplish the purposes they have been collected for"
+              },
+              {
+                "id": "s000065",
+                "label": "none",
+                "basis": "invalid_or_nonpolicy_text",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000065",
+                "evidence": ""
+              },
+              {
+                "id": "s000066",
+                "label": "none",
+                "basis": "policy_meta_or_heading",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000066",
+                "evidence": ""
+              },
+              {
+                "id": "s000067",
+                "label": "processing",
+                "basis": "inherited_list_or_table_operation",
+                "practice_scope": "operator_or_partner_practice",
+                "data_operation": "share_sell_or_transfer",
+                "operation_evidence": "User’s data may be communicated to:",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000067",
+                "evidence": "User’s data may be communicated to:"
+              },
+              {
+                "id": "s000068",
+                "label": "processing",
+                "basis": "inherited_list_or_table_operation",
+                "practice_scope": "operator_or_partner_practice",
+                "data_operation": "share_sell_or_transfer",
+                "operation_evidence": "User’s data may be communicated to: Entities in charge of managing the corresponding Services",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000068",
+                "evidence": "Entities in charge of managing the corresponding Services, as the case may be."
+              },
+              {
+                "id": "s000069",
+                "label": "processing",
+                "basis": "inherited_list_or_table_operation",
+                "practice_scope": "operator_or_partner_practice",
+                "data_operation": "share_sell_or_transfer",
+                "operation_evidence": "User’s data may be communicated to: Other group companies",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000069",
+                "evidence": "Other group companies to assist us in technical processing operations."
+              },
+              {
+                "id": "s000070",
+                "label": "processing_and_minimization",
+                "basis": "restricted_disclosure_or_transfer",
+                "practice_scope": "operator_or_partner_practice",
+                "data_operation": "share_sell_or_transfer",
+                "operation_evidence": "We may disclose Your information",
+                "limit_dimension": "occurrence_condition",
+                "limiting_evidence": "if reasonably necessary: (i) to comply with a legal process, such as a court order, subpoena or search warrant, government / law enforcement investigation or other legal requirements; (ii) in connection with efforts to investigate, prevent, or take other action regarding illegal activity, suspected fraud or other wrongdoing; or (iii) to protect and defend the rights, property or safety of Our company, Our users, Our employees, or others",
+                "evidence_source_id": "s000070",
+                "evidence": "We may disclose Your information if reasonably necessary"
+              },
+              {
+                "id": "s000071",
+                "label": "processing",
+                "basis": "necessary_or_limited_data",
+                "practice_scope": "operator_or_partner_practice",
+                "data_operation": "access_or_obtain",
+                "operation_evidence": "the data may be accessible by WeeWoo suppliers",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000071",
+                "evidence": "the data may be accessible by WeeWoo suppliers, being the said access necessary for adequate meeting of legal obligations and/or the provision of services for the aforementioned purposes."
+              },
+              {
+                "id": "s000072",
+                "label": "processing_and_minimization",
+                "basis": "exclusive_purpose_or_condition",
+                "practice_scope": "operator_or_partner_practice",
+                "data_operation": "use_or_analyze",
+                "operation_evidence": "The said suppliers will not process your data",
+                "limit_dimension": "exclusive_purpose",
+                "limiting_evidence": "for their own purposes that have not been previously informed by WeeWoo",
+                "evidence_source_id": "s000072",
+                "evidence": "The said suppliers will not process your data for their own purposes that have not been previously informed by WeeWoo."
+              },
+              {
+                "id": "s000073",
+                "label": "processing",
+                "basis": "explicit_operation",
+                "practice_scope": "operator_or_partner_practice",
+                "data_operation": "share_sell_or_transfer",
+                "operation_evidence": "International data transfers are duly legitimate",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000073",
+                "evidence": "The recipients indicated in this section may be located within or outside the European Economic Zone; in the latter case, International data transfers are duly legitimate."
+              },
+              {
+                "id": "s000074",
+                "label": "none",
+                "basis": "invalid_or_nonpolicy_text",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000074",
+                "evidence": ""
+              },
+              {
+                "id": "s000075",
+                "label": "none",
+                "basis": "policy_meta_or_heading",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000075",
+                "evidence": ""
+              },
+              {
+                "id": "s000076",
+                "label": "none",
+                "basis": "right_or_request_only",
+                "practice_scope": "data_subject_right_or_request",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000076",
+                "evidence": "The User may at any time and free of charge send a letter to the address indicated in the heading of this Policy or send an e-mail to the address legal@weewoo.com with the Reference “Data Protection”, attaching a photocopy of his identity document"
+              },
+              {
+                "id": "s000077",
+                "label": "none",
+                "basis": "right_or_request_only",
+                "practice_scope": "data_subject_right_or_request",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000077",
+                "evidence": "Revoke the granted consent"
+              },
+              {
+                "id": "s000078",
+                "label": "none",
+                "basis": "right_or_request_only",
+                "practice_scope": "data_subject_right_or_request",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000078",
+                "evidence": "Obtain confirmation of whether at WeeWoo are processed personal data concerning the User or not."
+              },
+              {
+                "id": "s000079",
+                "label": "none",
+                "basis": "right_or_request_only",
+                "practice_scope": "data_subject_right_or_request",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000079",
+                "evidence": "Access Your personal data."
+              },
+              {
+                "id": "s000080",
+                "label": "none",
+                "basis": "right_or_request_only",
+                "practice_scope": "data_subject_right_or_request",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000080",
+                "evidence": "Rectify inaccurate or incomplete data."
+              },
+              {
+                "id": "s000081",
+                "label": "none",
+                "basis": "right_or_request_only",
+                "practice_scope": "data_subject_right_or_request",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000081",
+                "evidence": "Request deletion of Your data when, among other reasons, the data are no necessary for the purposes they were collected for."
+              },
+              {
+                "id": "s000082",
+                "label": "none",
+                "basis": "right_or_request_only",
+                "practice_scope": "data_subject_right_or_request",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000082",
+                "evidence": "Obtain from WeeWoo the limitation of data processing when any of the conditions provided in the data protection regulations is met."
+              },
+              {
+                "id": "s000083",
+                "label": "none",
+                "basis": "right_or_request_only",
+                "practice_scope": "data_subject_right_or_request",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000083",
+                "evidence": "Obtain human intervention, to express your point of view and to challenge the automated decisions adopted by WeeWoo, in the cases foreseen in the regulations."
+              },
+              {
+                "id": "s000084",
+                "label": "none",
+                "basis": "right_or_request_only",
+                "practice_scope": "data_subject_right_or_request",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000084",
+                "evidence": "Allows User´s to move, copy or transfer personal data easily."
+              },
+              {
+                "id": "s000085",
+                "label": "none",
+                "basis": "right_or_request_only",
+                "practice_scope": "data_subject_right_or_request",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000085",
+                "evidence": "File a complaint regarding the protection of Your personal data with the Spanish Agency for Data Protection at the address Calle de Jorge Juan, 6, 28001, Madrid,"
+              },
+              {
+                "id": "s000086",
+                "label": "none",
+                "basis": "right_or_request_only",
+                "practice_scope": "data_subject_right_or_request",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000086",
+                "evidence": "Rectify inaccurate or incomplete data."
+              },
+              {
+                "id": "s000087",
+                "label": "none",
+                "basis": "right_or_request_only",
+                "practice_scope": "data_subject_right_or_request",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000087",
+                "evidence": "Rectify inaccurate or incomplete data."
+              }
+            ]
+          },
+          "accepted_ids": [
+            "s000048",
+            "s000049",
+            "s000050",
+            "s000051",
+            "s000052",
+            "s000053",
+            "s000054",
+            "s000055",
+            "s000056",
+            "s000057",
+            "s000058",
+            "s000059",
+            "s000060",
+            "s000061",
+            "s000062",
+            "s000063",
+            "s000064",
+            "s000065",
+            "s000066",
+            "s000067",
+            "s000068",
+            "s000069",
+            "s000070",
+            "s000071",
+            "s000072",
+            "s000073",
+            "s000074",
+            "s000075",
+            "s000076",
+            "s000077",
+            "s000078",
+            "s000079",
+            "s000080",
+            "s000081",
+            "s000082",
+            "s000083",
+            "s000084",
+            "s000085",
+            "s000086",
+            "s000087"
+          ],
+          "unresolved_ids": [],
+          "validation_errors": [],
+          "usage": {
+            "prompt_tokens": 9051,
+            "completion_tokens": 10407,
+            "total_tokens": 19458
+          }
+        }
+      ]
+    },
+    {
+      "chunk_id": 3,
+      "attempts": [
+        {
+          "attempt": 1,
+          "status": "success",
+          "input": {
+            "policy_id": "policy_04963",
+            "chunk_id": 3,
+            "document_outline": [
+              {
+                "id": "s000001",
+                "text": "Privacy Policy for Apps"
+              },
+              {
+                "id": "s000003",
+                "text": "WITH WHAT PURPOSE WILL WeeWoo PROCESS THE USER’S PERSONAL DATA AND FOR HOW LONG?"
+              },
+              {
+                "id": "s000020",
+                "text": "WHAT DATA WILL WE DEAL WITH?"
+              },
+              {
+                "id": "s000029",
+                "text": "WHAT DATA WeeWoo DOES NOT DEAL WITH?"
+              },
+              {
+                "id": "s000049",
+                "text": "WHAT IS THE LEGITIMACY OF DATA PROCESSING?"
+              },
+              {
+                "id": "s000062",
+                "text": "FOR HOW LONG WILL WE KEEP USER’S DATA?"
+              },
+              {
+                "id": "s000066",
+                "text": "WHO THE DATA WILL BE SHARED WITH?"
+              },
+              {
+                "id": "s000075",
+                "text": "EXERCISE OF RIGHTS"
+              },
+              {
+                "id": "s000089",
+                "text": "SECURITY MEASURES"
+              },
+              {
+                "id": "s000092",
+                "text": "MINORS AND INCAPABLE PERSONS"
+              },
+              {
+                "id": "s000094",
+                "text": "We help you create the Future"
+              },
+              {
+                "id": "s000095",
+                "text": "Menu"
+              },
+              {
+                "id": "s000102",
+                "text": "Legal"
+              }
+            ],
+            "anchors": [
+              {
+                "id": "s000075",
+                "text": "EXERCISE OF RIGHTS"
+              },
+              {
+                "id": "s000076",
+                "text": "The User may at any time and free of charge send a letter to the address indicated in the heading of this Policy or send an e-mail to the address legal@weewoo.com with the Reference “Data Protection”, attaching a photocopy of his identity document, to:"
+              },
+              {
+                "id": "s000089",
+                "text": "SECURITY MEASURES"
+              },
+              {
+                "id": "s000092",
+                "text": "MINORS AND INCAPABLE PERSONS"
+              },
+              {
+                "id": "s000094",
+                "text": "We help you create the Future"
+              },
+              {
+                "id": "s000095",
+                "text": "Menu"
+              },
+              {
+                "id": "s000102",
+                "text": "Legal"
+              }
+            ],
+            "sentences": [
+              {
+                "id": "s000084",
+                "text": "Allows User´s to move, copy or transfer personal data easily.",
+                "target": false,
+                "paragraph_id": "p000054",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000075",
+                "section_heading": "EXERCISE OF RIGHTS",
+                "list_anchor_id": "s000076",
+                "list_anchor": "The User may at any time and free of charge send a letter to the address indicated in the heading of this Policy or send an e-mail to the address legal@weewoo.com with the Reference “Data Protection”, attaching a photocopy of his identity document, to:",
+                "composed_with_anchor": "The User may at any time and free of charge send a letter to the address indicated in the heading of this Policy or send an e-mail to the address legal@weewoo.com with the Reference “Data Protection”, attaching a photocopy of his identity document, to: Allows User´s to move, copy or transfer personal data easily.",
+                "poligraph": {
+                  "relations": "COLLECT",
+                  "actors": "user",
+                  "data_types": "personal information"
+                }
+              },
+              {
+                "id": "s000085",
+                "text": "File a complaint regarding the protection of Your personal data with the Spanish Agency for Data Protection at the address Calle de Jorge Juan, 6, 28001, Madrid,",
+                "target": false,
+                "paragraph_id": "p000054",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "2",
+                "section_heading_id": "s000075",
+                "section_heading": "EXERCISE OF RIGHTS",
+                "list_anchor_id": "s000076",
+                "list_anchor": "The User may at any time and free of charge send a letter to the address indicated in the heading of this Policy or send an e-mail to the address legal@weewoo.com with the Reference “Data Protection”, attaching a photocopy of his identity document, to:",
+                "composed_with_anchor": "The User may at any time and free of charge send a letter to the address indicated in the heading of this Policy or send an e-mail to the address legal@weewoo.com with the Reference “Data Protection”, attaching a photocopy of his identity document, to: File a complaint regarding the protection of Your personal data with the Spanish Agency for Data Protection at the address Calle de Jorge Juan, 6, 28001, Madrid,"
+              },
+              {
+                "id": "s000086",
+                "text": "Rectify inaccurate or incomplete data.",
+                "target": false,
+                "paragraph_id": "p000055",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000075",
+                "section_heading": "EXERCISE OF RIGHTS",
+                "list_anchor_id": "s000076",
+                "list_anchor": "The User may at any time and free of charge send a letter to the address indicated in the heading of this Policy or send an e-mail to the address legal@weewoo.com with the Reference “Data Protection”, attaching a photocopy of his identity document, to:",
+                "composed_with_anchor": "The User may at any time and free of charge send a letter to the address indicated in the heading of this Policy or send an e-mail to the address legal@weewoo.com with the Reference “Data Protection”, attaching a photocopy of his identity document, to: Rectify inaccurate or incomplete data."
+              },
+              {
+                "id": "s000087",
+                "text": "Rectify inaccurate or incomplete data.",
+                "target": false,
+                "paragraph_id": "p000056",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000075",
+                "section_heading": "EXERCISE OF RIGHTS",
+                "list_anchor_id": "s000076",
+                "list_anchor": "The User may at any time and free of charge send a letter to the address indicated in the heading of this Policy or send an e-mail to the address legal@weewoo.com with the Reference “Data Protection”, attaching a photocopy of his identity document, to:",
+                "composed_with_anchor": "The User may at any time and free of charge send a letter to the address indicated in the heading of this Policy or send an e-mail to the address legal@weewoo.com with the Reference “Data Protection”, attaching a photocopy of his identity document, to: Rectify inaccurate or incomplete data."
+              },
+              {
+                "id": "s000088",
+                "text": "8.",
+                "target": true,
+                "paragraph_id": "p000057",
+                "paragraph_role": "heading",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000075",
+                "section_heading": "EXERCISE OF RIGHTS",
+                "list_anchor_id": "s000076",
+                "list_anchor": "The User may at any time and free of charge send a letter to the address indicated in the heading of this Policy or send an e-mail to the address legal@weewoo.com with the Reference “Data Protection”, attaching a photocopy of his identity document, to:",
+                "composed_with_anchor": "The User may at any time and free of charge send a letter to the address indicated in the heading of this Policy or send an e-mail to the address legal@weewoo.com with the Reference “Data Protection”, attaching a photocopy of his identity document, to: 8."
+              },
+              {
+                "id": "s000089",
+                "text": "SECURITY MEASURES",
+                "target": true,
+                "paragraph_id": "p000057",
+                "paragraph_role": "heading",
+                "paragraph_sentence_order": "2",
+                "section_heading_id": "s000089",
+                "section_heading": "SECURITY MEASURES",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000090",
+                "text": "WeeWoo will at all times treat the User’s data in an absolutely confidential manner and will keep the secret thereof, in accordance with the provisions of the applicable regulations, adopting for this purpose the necessary technical-organizational measures that guarantee the security of Your data and prevent their alteration, loss, unauthorized treatment or access, taking into account the state of the technology, the nature of the data stored and the risks to which they are exposed.",
+                "target": true,
+                "paragraph_id": "p000058",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000089",
+                "section_heading": "SECURITY MEASURES",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": "",
+                "poligraph": {
+                  "relations": "STORE",
+                  "actors": "weewoo",
+                  "data_types": "secret"
+                }
+              },
+              {
+                "id": "s000091",
+                "text": "9.",
+                "target": true,
+                "paragraph_id": "p000059",
+                "paragraph_role": "heading",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000089",
+                "section_heading": "SECURITY MEASURES",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000092",
+                "text": "MINORS AND INCAPABLE PERSONS",
+                "target": true,
+                "paragraph_id": "p000059",
+                "paragraph_role": "heading",
+                "paragraph_sentence_order": "2",
+                "section_heading_id": "s000092",
+                "section_heading": "MINORS AND INCAPABLE PERSONS",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000093",
+                "text": "In the case of persons under 14 years of age or incapable, the consent for the processing of personal data must be given by the father, mother or guardian of the minor or incapable person.",
+                "target": true,
+                "paragraph_id": "p000060",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000092",
+                "section_heading": "MINORS AND INCAPABLE PERSONS",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000094",
+                "text": "We help you create the Future",
+                "target": true,
+                "paragraph_id": "p000061",
+                "paragraph_role": "heading",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000094",
+                "section_heading": "We help you create the Future",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000095",
+                "text": "Menu",
+                "target": true,
+                "paragraph_id": "p000062",
+                "paragraph_role": "heading",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000095",
+                "section_heading": "Menu",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000096",
+                "text": "Home",
+                "target": true,
+                "paragraph_id": "p000063",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000095",
+                "section_heading": "Menu",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000097",
+                "text": "Manifesto",
+                "target": true,
+                "paragraph_id": "p000064",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000095",
+                "section_heading": "Menu",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000098",
+                "text": "Services",
+                "target": true,
+                "paragraph_id": "p000065",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000095",
+                "section_heading": "Menu",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000099",
+                "text": "Case Studies",
+                "target": true,
+                "paragraph_id": "p000066",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000095",
+                "section_heading": "Menu",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000100",
+                "text": "Careers",
+                "target": true,
+                "paragraph_id": "p000067",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000095",
+                "section_heading": "Menu",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000101",
+                "text": "Contact Us",
+                "target": true,
+                "paragraph_id": "p000068",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000095",
+                "section_heading": "Menu",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000102",
+                "text": "Legal",
+                "target": true,
+                "paragraph_id": "p000069",
+                "paragraph_role": "heading",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000102",
+                "section_heading": "Legal",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000103",
+                "text": "Privacy Policy",
+                "target": true,
+                "paragraph_id": "p000070",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000102",
+                "section_heading": "Legal",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000104",
+                "text": "Terms of use",
+                "target": true,
+                "paragraph_id": "p000071",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000102",
+                "section_heading": "Legal",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000105",
+                "text": "Follow Us",
+                "target": true,
+                "paragraph_id": "p000072",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000102",
+                "section_heading": "Legal",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000106",
+                "text": "Copyright © 2022 weewoo.",
+                "target": true,
+                "paragraph_id": "p000073",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000102",
+                "section_heading": "Legal",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000107",
+                "text": "All Rights Reserved",
+                "target": true,
+                "paragraph_id": "p000073",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "2",
+                "section_heading_id": "s000102",
+                "section_heading": "Legal",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              }
+            ],
+            "target_ids": [
+              "s000088",
+              "s000089",
+              "s000090",
+              "s000091",
+              "s000092",
+              "s000093",
+              "s000094",
+              "s000095",
+              "s000096",
+              "s000097",
+              "s000098",
+              "s000099",
+              "s000100",
+              "s000101",
+              "s000102",
+              "s000103",
+              "s000104",
+              "s000105",
+              "s000106",
+              "s000107"
+            ]
+          },
+          "response": {
+            "decisions": [
+              {
+                "id": "s000088",
+                "label": "none",
+                "basis": "policy_meta_or_heading",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000088",
+                "evidence": ""
+              },
+              {
+                "id": "s000089",
+                "label": "none",
+                "basis": "policy_meta_or_heading",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000089",
+                "evidence": ""
+              },
+              {
+                "id": "s000090",
+                "label": "none",
+                "basis": "generic_assurance",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000090",
+                "evidence": ""
+              },
+              {
+                "id": "s000091",
+                "label": "none",
+                "basis": "policy_meta_or_heading",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000091",
+                "evidence": ""
+              },
+              {
+                "id": "s000092",
+                "label": "none",
+                "basis": "policy_meta_or_heading",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000092",
+                "evidence": ""
+              },
+              {
+                "id": "s000093",
+                "label": "none",
+                "basis": "definition_or_feature_only",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000093",
+                "evidence": ""
+              },
+              {
+                "id": "s000094",
+                "label": "none",
+                "basis": "policy_meta_or_heading",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000094",
+                "evidence": ""
+              },
+              {
+                "id": "s000095",
+                "label": "none",
+                "basis": "policy_meta_or_heading",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000095",
+                "evidence": ""
+              },
+              {
+                "id": "s000096",
+                "label": "none",
+                "basis": "invalid_or_nonpolicy_text",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000096",
+                "evidence": ""
+              },
+              {
+                "id": "s000097",
+                "label": "none",
+                "basis": "invalid_or_nonpolicy_text",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000097",
+                "evidence": ""
+              },
+              {
+                "id": "s000098",
+                "label": "none",
+                "basis": "invalid_or_nonpolicy_text",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000098",
+                "evidence": ""
+              },
+              {
+                "id": "s000099",
+                "label": "none",
+                "basis": "invalid_or_nonpolicy_text",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000099",
+                "evidence": ""
+              },
+              {
+                "id": "s000100",
+                "label": "none",
+                "basis": "invalid_or_nonpolicy_text",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000100",
+                "evidence": ""
+              },
+              {
+                "id": "s000101",
+                "label": "none",
+                "basis": "invalid_or_nonpolicy_text",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000101",
+                "evidence": ""
+              },
+              {
+                "id": "s000102",
+                "label": "none",
+                "basis": "policy_meta_or_heading",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000102",
+                "evidence": ""
+              },
+              {
+                "id": "s000103",
+                "label": "none",
+                "basis": "definition_or_feature_only",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000103",
+                "evidence": ""
+              },
+              {
+                "id": "s000104",
+                "label": "none",
+                "basis": "definition_or_feature_only",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000104",
+                "evidence": ""
+              },
+              {
+                "id": "s000105",
+                "label": "none",
+                "basis": "invalid_or_nonpolicy_text",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000105",
+                "evidence": ""
+              },
+              {
+                "id": "s000106",
+                "label": "none",
+                "basis": "invalid_or_nonpolicy_text",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000106",
+                "evidence": ""
+              },
+              {
+                "id": "s000107",
+                "label": "none",
+                "basis": "invalid_or_nonpolicy_text",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000107",
+                "evidence": ""
+              }
+            ]
+          },
+          "accepted_ids": [
+            "s000088",
+            "s000089",
+            "s000090",
+            "s000091",
+            "s000092",
+            "s000093",
+            "s000094",
+            "s000095",
+            "s000096",
+            "s000097",
+            "s000098",
+            "s000099",
+            "s000100",
+            "s000101",
+            "s000102",
+            "s000103",
+            "s000104",
+            "s000105",
+            "s000106",
+            "s000107"
+          ],
+          "unresolved_ids": [],
+          "validation_errors": [],
+          "usage": {
+            "prompt_tokens": 4614,
+            "completion_tokens": 1998,
+            "total_tokens": 6612
+          }
+        }
+      ]
+    }
+  ]
+}

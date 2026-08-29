@@ -1,0 +1,3425 @@
+{
+  "sample_id": "policy_06285",
+  "model": "gpt-5.4-mini",
+  "system_prompt": "You label sentence-level units from a privacy policy using this exact three-class ontology:\n\n- none = (data_processing=0, dm_claim=0)\n- processing = (data_processing=1, dm_claim=0)\n- processing_and_minimization = (data_processing=1, dm_claim=1)\n\nThe combination (data_processing=0, dm_claim=1) is impossible. Decide data processing first, then data minimization.\n\nDATA PROCESSING\nA unit is processing only when it asserts a concrete operation on data: collect, receive, access, obtain, use, analyze, infer, store, retain, share, disclose, sell, transfer, delete, erase, anonymize, aggregate, encrypt, hash, mask, pseudonymize, modify, or another concrete transformation. A negative practice such as \"we do not collect location\" still describes processing. A short list or table item may inherit an operation from an explicit anchor such as \"We collect the following:\".\n\nUse none for headings, definitions, policy-update history, contact details, descriptions of what the policy explains, product features without a data operation, generic security/privacy assurances, and bare rights or request mechanisms. \"You may request deletion\" is none. \"We delete data after verifying a request\" is processing_and_minimization. \"We provide a copy after verifying a request\" is processing.\n\nDATA MINIMIZATION\nBefore deciding DM, reconstruct the complete proposition. If composed_with_anchor is present, read it as one grammatical statement: the anchor supplies the operation or limitation and the target supplies its list item. Apply an explicit limiting anchor to every governed item, even when the item has no verb. Do not import a limitation across a new heading or into an unrelated sentence.\n\nUse processing_and_minimization only when that complete proposition states a concrete boundary that reduces, avoids, conditions, or terminates processing. Valid boundaries include:\n- only necessary/minimum/limited data;\n- processing only for an exclusive purpose, feature, time, or condition;\n- not collecting, using, selling, sharing, retaining, or transferring data;\n- disclosure or transfer limited to minimum/necessary information or explicitly prohibited outside a narrow scope;\n- local/on-device processing or data not leaving the device;\n- a fixed or necessity-bounded retention period;\n- actual deletion/anonymization after an event or when no longer needed;\n- an opt-out, setting, or uninstall explicitly stated to stop or reduce processing;\n- permission explicitly required before a specified collection or access.\n\nHard negatives for minimization:\n- An ordinary purpose is processing, not minimization: \"We use data to improve services.\"\n- A legal basis is not a scope limit: \"We process data as required by law.\"\n- A bare right/request is none: \"You may request deletion\" or \"You may withdraw consent.\"\n- A right, control, button, setting, or opt-out is not DM unless the text explicitly states which collection, use, sharing, sale, or retention actually stops or decreases when exercised.\n- A deletion request or right is not DM unless the operator commits to delete/anonymize data after the request or another event.\n- Consent, authorization, a named recipient, or an enumerated legal disclosure exception states who may process or why processing is allowed; none is DM by itself. Require an additional explicit reduction in data type, amount, purpose, time, or occurrence.\n- \"Necessary\" is not DM when it merely describes a legal basis, service dependency, cookie category, password, purchase, or ordinary purpose. It must grammatically limit the data or operation.\n- UI labels and fragments such as \"Do not sell my information\", \"Necessary\", and \"Always Enabled\" are none unless surrounding policy prose turns them into an operator commitment.\n- Encryption, hashing, access control, Keystore, and generic security alone are processing but not minimization.\n- A bare data-type list item inherits its processing operation, but does not inherit a nearby minimization label unless an explicit limiting anchor grammatically governs that item.\n- Consent alone is not minimization unless it concretely controls whether/when a specified operation occurs.\n- A terms-of-use command prohibiting the user from collecting another person's data is a user_conduct_rule, not the operator's privacy practice, and is none.\n\nMANDATORY HARD-NEGATIVE GATE\nBefore returning processing_and_minimization, explicitly reject all five cases below\nunless the quoted limiting evidence states the required reduction:\n1. Ordinary purpose: naming why data is used is not an exclusive-purpose limit.\n2. Named recipient: naming who receives data is not a disclosure-scope limit.\n3. Consent/legal basis: permission or legal authorization is not minimization unless\n    it concretely controls whether or when the specified operation occurs.\n4. Deletion right: a request/right is not an operator commitment to delete.\n5. Opt-out/control: a choice or setting is not DM unless processing explicitly stops,\n    decreases, or is prevented when exercised.\n\nMANDATORY SEMANTIC DECOMPOSITION\nFor every target, first identify practice_scope. Use operator_or_partner_practice only for an actual practice of the policy operator or a service provider/partner processing on its behalf. Use data_subject_right_or_request for bare rights and request instructions, user_conduct_rule for commands governing what a user must not do, and no_data_practice otherwise.\n\nIdentify data_operation and quote operation_evidence from the target's own text or composed_with_anchor proposition. A neighboring sentence may clarify meaning but cannot supply the entire data operation. \"These services do not address children\" has no data operation; \"We do not collect children's data\" has collect_or_receive.\n\nThen identify limit_dimension. Use a non-none dimension only when the complete target proposition contains a concrete boundary on the operator_or_partner_practice. Quote that boundary verbatim in limiting_evidence. A DM decision is invalid unless practice_scope is operator_or_partner_practice, data_operation is non-none, limit_dimension is non-none, and limiting_evidence states how processing is reduced, avoided, conditioned, or terminated. For processing or none, limit_dimension must be none and limiting_evidence empty.\n\nExamples:\n\"We collect your email address.\" -> processing\n\"We collect only the email required to create an account.\" -> processing_and_minimization\n\"We use information to provide and improve services.\" -> processing\n\"We use location solely to provide navigation.\" -> processing_and_minimization\n\"We may share information with advertising partners.\" -> processing\n\"We do not sell personal information.\" -> processing_and_minimization\n\"We encrypt information in transit.\" -> processing\n\"We take reasonable security measures.\" -> none\n\"You have the right to request deletion.\" -> none\n\"We delete server logs after seven days.\" -> processing_and_minimization\n\nSTRUCTURE AND EVIDENCE\nEach target contains structural context. PoliGraph is auxiliary and can be wrong; never label a sentence solely because PoliGraph selected it. Return every target ID exactly once. For a positive class, provide a short verbatim evidence span and the ID containing that span. Evidence may come from the target or its supplied anchor/context. For none, return empty evidence fields. The basis must match the decisive reason.",
+  "configuration": {
+    "api_mode": "responses",
+    "max_targets": 40,
+    "context_sentences": 4
+  },
+  "chunks": [
+    {
+      "chunk_id": 1,
+      "attempts": [
+        {
+          "attempt": 1,
+          "status": "success",
+          "input": {
+            "policy_id": "policy_06285",
+            "chunk_id": 1,
+            "document_outline": [
+              {
+                "id": "s000006",
+                "text": "Privacy Policy"
+              },
+              {
+                "id": "s000007",
+                "text": "Privacy Policy"
+              },
+              {
+                "id": "s000019",
+                "text": "Information Collection And Use"
+              },
+              {
+                "id": "s000021",
+                "text": "Types of Data Collected"
+              },
+              {
+                "id": "s000028",
+                "text": "Use of Data"
+              },
+              {
+                "id": "s000046",
+                "text": "Disclosure Of Data"
+              },
+              {
+                "id": "s000047",
+                "text": "Legal Requirements"
+              },
+              {
+                "id": "s000054",
+                "text": "Security Of Data"
+              },
+              {
+                "id": "s000057",
+                "text": "Accessibility Service API Permission Disclosure Statement"
+              },
+              {
+                "id": "s000060",
+                "text": "Log Data"
+              },
+              {
+                "id": "s000063",
+                "text": "Service Providers"
+              },
+              {
+                "id": "s000066",
+                "text": "Analytics"
+              },
+              {
+                "id": "s000079",
+                "text": "Links To Other Sites"
+              },
+              {
+                "id": "s000084",
+                "text": "Children's Privacy"
+              },
+              {
+                "id": "s000089",
+                "text": "Changes To This Privacy Policy"
+              },
+              {
+                "id": "s000095",
+                "text": "Contact Us"
+              }
+            ],
+            "anchors": [
+              {
+                "id": "s000006",
+                "text": "Privacy Policy"
+              },
+              {
+                "id": "s000007",
+                "text": "Privacy Policy"
+              },
+              {
+                "id": "s000019",
+                "text": "Information Collection And Use"
+              },
+              {
+                "id": "s000021",
+                "text": "Types of Data Collected"
+              },
+              {
+                "id": "s000024",
+                "text": "Personally identifiable information may include, but is not limited to:"
+              },
+              {
+                "id": "s000028",
+                "text": "Use of Data"
+              },
+              {
+                "id": "s000029",
+                "text": "Hi Translate -Translation App, Language Translator uses the collected data for various purposes:"
+              },
+              {
+                "id": "s000046",
+                "text": "Disclosure Of Data"
+              },
+              {
+                "id": "s000047",
+                "text": "Legal Requirements"
+              },
+              {
+                "id": "s000048",
+                "text": "Hi Translate -Translation App, Language Translator may disclose your Personal Data in the good faith belief that such action is necessary to:"
+              }
+            ],
+            "sentences": [
+              {
+                "id": "s000001",
+                "text": "Search this site",
+                "target": true,
+                "paragraph_id": "p000001",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "",
+                "section_heading": "",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000002",
+                "text": "Embedded Files",
+                "target": true,
+                "paragraph_id": "p000002",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "",
+                "section_heading": "",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000003",
+                "text": "Skip to main content",
+                "target": true,
+                "paragraph_id": "p000003",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "",
+                "section_heading": "",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000004",
+                "text": "Skip to navigation",
+                "target": true,
+                "paragraph_id": "p000004",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "",
+                "section_heading": "",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000005",
+                "text": "Privacy Policy",
+                "target": true,
+                "paragraph_id": "p000005",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "",
+                "section_heading": "",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000006",
+                "text": "Privacy Policy",
+                "target": true,
+                "paragraph_id": "p000006",
+                "paragraph_role": "heading",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000006",
+                "section_heading": "Privacy Policy",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000007",
+                "text": "Privacy Policy",
+                "target": true,
+                "paragraph_id": "p000007",
+                "paragraph_role": "heading",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000007",
+                "section_heading": "Privacy Policy",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000008",
+                "text": "Last Updated: March 2023",
+                "target": true,
+                "paragraph_id": "p000008",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000007",
+                "section_heading": "Privacy Policy",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000009",
+                "text": "Hi Translate -Translation App, Language Translator (\"us\", \"we\", or \"our\") operates the Hi Translate -Translation App, Language Translator mobile application (the \"Service\").",
+                "target": true,
+                "paragraph_id": "p000009",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000007",
+                "section_heading": "Privacy Policy",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000010",
+                "text": "Your privacy is important to us.",
+                "target": true,
+                "paragraph_id": "p000010",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000007",
+                "section_heading": "Privacy Policy",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000011",
+                "text": "This page informs you of our policies regarding the collection, use, and disclosure of personal data when you use our Service and the choices you have associated with that data.",
+                "target": true,
+                "paragraph_id": "p000010",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "2",
+                "section_heading_id": "s000007",
+                "section_heading": "Privacy Policy",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000012",
+                "text": "Our Privacy Policy for Hi Translate -Translation App, Language Translator is managed through Free Privacy Policy .",
+                "target": true,
+                "paragraph_id": "p000010",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "3",
+                "section_heading_id": "s000007",
+                "section_heading": "Privacy Policy",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000013",
+                "text": "We use your data to provide and improve the Service.",
+                "target": true,
+                "paragraph_id": "p000011",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000007",
+                "section_heading": "Privacy Policy",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": "",
+                "poligraph": {
+                  "relations": "USE",
+                  "actors": "we",
+                  "data_types": "UNSPECIFIED_DATA",
+                  "purposes": "services"
+                }
+              },
+              {
+                "id": "s000014",
+                "text": "By using the Service, you agree to the collection and use of information in accordance with this policy.",
+                "target": true,
+                "paragraph_id": "p000011",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "2",
+                "section_heading_id": "s000007",
+                "section_heading": "Privacy Policy",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000015",
+                "text": "Unless otherwise defined in this Privacy Policy, terms used in this Privacy Policy have the same meanings as in our Terms and Conditions.",
+                "target": true,
+                "paragraph_id": "p000011",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "3",
+                "section_heading_id": "s000007",
+                "section_heading": "Privacy Policy",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000016",
+                "text": "We encourage you to read this Privacy Policy carefully.",
+                "target": true,
+                "paragraph_id": "p000012",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000007",
+                "section_heading": "Privacy Policy",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000017",
+                "text": "If you do not wish your personal data to be used by us as set out in this Privacy Policy, please do not provide us with your personal data.",
+                "target": true,
+                "paragraph_id": "p000012",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "2",
+                "section_heading_id": "s000007",
+                "section_heading": "Privacy Policy",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": "",
+                "poligraph": {
+                  "relations": "NOT_BE_SHARED",
+                  "actors": "we",
+                  "data_types": "personal information"
+                }
+              },
+              {
+                "id": "s000018",
+                "text": "Please note that in such a case, we may not be able to provide you with our services, you may not have access to and/or be able to use some features of the Website, and your customer experience may be impacted.",
+                "target": true,
+                "paragraph_id": "p000012",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "3",
+                "section_heading_id": "s000007",
+                "section_heading": "Privacy Policy",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000019",
+                "text": "Information Collection And Use",
+                "target": true,
+                "paragraph_id": "p000013",
+                "paragraph_role": "heading",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000019",
+                "section_heading": "Information Collection And Use",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000020",
+                "text": "We collect several different types of information for various purposes to provide and improve our Service to you.",
+                "target": true,
+                "paragraph_id": "p000014",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000019",
+                "section_heading": "Information Collection And Use",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": "",
+                "poligraph": {
+                  "relations": "COLLECT",
+                  "actors": "we",
+                  "data_types": "several different type"
+                }
+              },
+              {
+                "id": "s000021",
+                "text": "Types of Data Collected",
+                "target": true,
+                "paragraph_id": "p000015",
+                "paragraph_role": "heading",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000021",
+                "section_heading": "Types of Data Collected",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000022",
+                "text": "Personal Data",
+                "target": true,
+                "paragraph_id": "p000016",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000021",
+                "section_heading": "Types of Data Collected",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000023",
+                "text": "While using our Service, we may ask you to provide us with certain personally identifiable information that can be used to contact or identify you (\"Personal Data\").",
+                "target": true,
+                "paragraph_id": "p000017",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000021",
+                "section_heading": "Types of Data Collected",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": "",
+                "poligraph": {
+                  "relations": "BE_SHARED",
+                  "actors": "we",
+                  "data_types": "contact information; personal identifier; personal information",
+                  "purposes": "services"
+                }
+              },
+              {
+                "id": "s000024",
+                "text": "Personally identifiable information may include, but is not limited to:",
+                "target": true,
+                "paragraph_id": "p000017",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "2",
+                "section_heading_id": "s000021",
+                "section_heading": "Types of Data Collected",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000025",
+                "text": "Usage Data",
+                "target": true,
+                "paragraph_id": "p000018",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000021",
+                "section_heading": "Types of Data Collected",
+                "list_anchor_id": "s000024",
+                "list_anchor": "Personally identifiable information may include, but is not limited to:",
+                "composed_with_anchor": "Personally identifiable information may include, but is not limited to: Usage Data"
+              },
+              {
+                "id": "s000026",
+                "text": "Usage Data",
+                "target": true,
+                "paragraph_id": "p000019",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000021",
+                "section_heading": "Types of Data Collected",
+                "list_anchor_id": "s000024",
+                "list_anchor": "Personally identifiable information may include, but is not limited to:",
+                "composed_with_anchor": "Personally identifiable information may include, but is not limited to: Usage Data"
+              },
+              {
+                "id": "s000027",
+                "text": "When you access the Service by or through a mobile device, we may collect certain information automatically, including, but not limited to, the type of mobile device you use, the IP address of your mobile device, your mobile operating system, the type of mobile Internet browser you use, unique device identifiers and other diagnostic data (\"Usage Data\").",
+                "target": true,
+                "paragraph_id": "p000020",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000021",
+                "section_heading": "Types of Data Collected",
+                "list_anchor_id": "s000024",
+                "list_anchor": "Personally identifiable information may include, but is not limited to:",
+                "composed_with_anchor": "Personally identifiable information may include, but is not limited to: When you access the Service by or through a mobile device, we may collect certain information automatically, including, but not limited to, the type of mobile device you use, the IP address of your mobile device, your mobile operating system, the type of mobile Internet browser you use, unique device identifiers and other diagnostic data (\"Usage Data\").",
+                "poligraph": {
+                  "relations": "COLLECT",
+                  "actors": "we",
+                  "data_types": "UNSPECIFIED_DATA"
+                }
+              },
+              {
+                "id": "s000028",
+                "text": "Use of Data",
+                "target": true,
+                "paragraph_id": "p000021",
+                "paragraph_role": "heading",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000028",
+                "section_heading": "Use of Data",
+                "list_anchor_id": "s000024",
+                "list_anchor": "Personally identifiable information may include, but is not limited to:",
+                "composed_with_anchor": "Personally identifiable information may include, but is not limited to: Use of Data",
+                "poligraph": {
+                  "relations": "USE",
+                  "actors": "hi translate -translation app; language translator",
+                  "data_types": "collect datum",
+                  "purposes": "analytics; security; services"
+                }
+              },
+              {
+                "id": "s000029",
+                "text": "Hi Translate -Translation App, Language Translator uses the collected data for various purposes:",
+                "target": true,
+                "paragraph_id": "p000022",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000028",
+                "section_heading": "Use of Data",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": "",
+                "poligraph": {
+                  "relations": "USE",
+                  "actors": "hi translate -translation app; language translator",
+                  "data_types": "collect datum",
+                  "purposes": "analytics; security; services"
+                }
+              },
+              {
+                "id": "s000030",
+                "text": "To provide and maintain the Service",
+                "target": true,
+                "paragraph_id": "p000023",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000028",
+                "section_heading": "Use of Data",
+                "list_anchor_id": "s000029",
+                "list_anchor": "Hi Translate -Translation App, Language Translator uses the collected data for various purposes:",
+                "composed_with_anchor": "Hi Translate -Translation App, Language Translator uses the collected data for various purposes: To provide and maintain the Service"
+              },
+              {
+                "id": "s000031",
+                "text": "To notify you about changes to our Service",
+                "target": true,
+                "paragraph_id": "p000024",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000028",
+                "section_heading": "Use of Data",
+                "list_anchor_id": "s000029",
+                "list_anchor": "Hi Translate -Translation App, Language Translator uses the collected data for various purposes:",
+                "composed_with_anchor": "Hi Translate -Translation App, Language Translator uses the collected data for various purposes: To notify you about changes to our Service"
+              },
+              {
+                "id": "s000032",
+                "text": "To allow you to participate in interactive features of our Service when you choose to do so",
+                "target": true,
+                "paragraph_id": "p000025",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000028",
+                "section_heading": "Use of Data",
+                "list_anchor_id": "s000029",
+                "list_anchor": "Hi Translate -Translation App, Language Translator uses the collected data for various purposes:",
+                "composed_with_anchor": "Hi Translate -Translation App, Language Translator uses the collected data for various purposes: To allow you to participate in interactive features of our Service when you choose to do so"
+              },
+              {
+                "id": "s000033",
+                "text": "To provide customer care and support",
+                "target": true,
+                "paragraph_id": "p000026",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000028",
+                "section_heading": "Use of Data",
+                "list_anchor_id": "s000029",
+                "list_anchor": "Hi Translate -Translation App, Language Translator uses the collected data for various purposes:",
+                "composed_with_anchor": "Hi Translate -Translation App, Language Translator uses the collected data for various purposes: To provide customer care and support"
+              },
+              {
+                "id": "s000034",
+                "text": "To provide analysis or valuable information so that we can improve the Service",
+                "target": true,
+                "paragraph_id": "p000027",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000028",
+                "section_heading": "Use of Data",
+                "list_anchor_id": "s000029",
+                "list_anchor": "Hi Translate -Translation App, Language Translator uses the collected data for various purposes:",
+                "composed_with_anchor": "Hi Translate -Translation App, Language Translator uses the collected data for various purposes: To provide analysis or valuable information so that we can improve the Service"
+              },
+              {
+                "id": "s000035",
+                "text": "To monitor the usage of the Service",
+                "target": true,
+                "paragraph_id": "p000028",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000028",
+                "section_heading": "Use of Data",
+                "list_anchor_id": "s000029",
+                "list_anchor": "Hi Translate -Translation App, Language Translator uses the collected data for various purposes:",
+                "composed_with_anchor": "Hi Translate -Translation App, Language Translator uses the collected data for various purposes: To monitor the usage of the Service"
+              },
+              {
+                "id": "s000036",
+                "text": "To detect, prevent and address technical issues",
+                "target": true,
+                "paragraph_id": "p000029",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000028",
+                "section_heading": "Use of Data",
+                "list_anchor_id": "s000029",
+                "list_anchor": "Hi Translate -Translation App, Language Translator uses the collected data for various purposes:",
+                "composed_with_anchor": "Hi Translate -Translation App, Language Translator uses the collected data for various purposes: To detect, prevent and address technical issues"
+              },
+              {
+                "id": "s000037",
+                "text": "We promise that Hi Translate will not collect or violate any of your personal information, and will respect your personal information and privacy in any case.",
+                "target": true,
+                "paragraph_id": "p000030",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000028",
+                "section_heading": "Use of Data",
+                "list_anchor_id": "s000029",
+                "list_anchor": "Hi Translate -Translation App, Language Translator uses the collected data for various purposes:",
+                "composed_with_anchor": "Hi Translate -Translation App, Language Translator uses the collected data for various purposes: We promise that Hi Translate will not collect or violate any of your personal information, and will respect your personal information and privacy in any case."
+              },
+              {
+                "id": "s000038",
+                "text": "To improve your experience when using our service, I may ask you to provide certain personally identifiable information, such as your email, name, age, and photo.",
+                "target": true,
+                "paragraph_id": "p000031",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000028",
+                "section_heading": "Use of Data",
+                "list_anchor_id": "s000029",
+                "list_anchor": "Hi Translate -Translation App, Language Translator uses the collected data for various purposes:",
+                "composed_with_anchor": "Hi Translate -Translation App, Language Translator uses the collected data for various purposes: To improve your experience when using our service, I may ask you to provide certain personally identifiable information, such as your email, name, age, and photo.",
+                "poligraph": {
+                  "relations": "BE_SHARED",
+                  "actors": "we",
+                  "data_types": "personal identifier",
+                  "purposes": "services"
+                }
+              },
+              {
+                "id": "s000039",
+                "text": "Please note that the information you provide will be stored on your device and will not be collected by me in any way.",
+                "target": true,
+                "paragraph_id": "p000031",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "2",
+                "section_heading_id": "s000028",
+                "section_heading": "Use of Data",
+                "list_anchor_id": "s000029",
+                "list_anchor": "Hi Translate -Translation App, Language Translator uses the collected data for various purposes:",
+                "composed_with_anchor": "Hi Translate -Translation App, Language Translator uses the collected data for various purposes: Please note that the information you provide will be stored on your device and will not be collected by me in any way.",
+                "poligraph": {
+                  "relations": "NOT_COLLECT; STORE",
+                  "actors": "we",
+                  "data_types": "information you provide"
+                }
+              },
+              {
+                "id": "s000040",
+                "text": "Please be aware that the app does incorporate third-party services that may collect information used to identify you.",
+                "target": true,
+                "paragraph_id": "p000032",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000028",
+                "section_heading": "Use of Data",
+                "list_anchor_id": "s000029",
+                "list_anchor": "Hi Translate -Translation App, Language Translator uses the collected data for various purposes:",
+                "composed_with_anchor": "Hi Translate -Translation App, Language Translator uses the collected data for various purposes: Please be aware that the app does incorporate third-party services that may collect information used to identify you."
+              },
+              {
+                "id": "s000041",
+                "text": "To review the privacy policies of the third-party service providers used by the app, please follow the provided link.",
+                "target": true,
+                "paragraph_id": "p000033",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000028",
+                "section_heading": "Use of Data",
+                "list_anchor_id": "s000029",
+                "list_anchor": "Hi Translate -Translation App, Language Translator uses the collected data for various purposes:",
+                "composed_with_anchor": "Hi Translate -Translation App, Language Translator uses the collected data for various purposes: To review the privacy policies of the third-party service providers used by the app, please follow the provided link."
+              },
+              {
+                "id": "s000042",
+                "text": "Google Play Services",
+                "target": true,
+                "paragraph_id": "p000034",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000028",
+                "section_heading": "Use of Data",
+                "list_anchor_id": "s000029",
+                "list_anchor": "Hi Translate -Translation App, Language Translator uses the collected data for various purposes:",
+                "composed_with_anchor": "Hi Translate -Translation App, Language Translator uses the collected data for various purposes: Google Play Services"
+              },
+              {
+                "id": "s000043",
+                "text": "Google Analytics for Firebase",
+                "target": true,
+                "paragraph_id": "p000035",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000028",
+                "section_heading": "Use of Data",
+                "list_anchor_id": "s000029",
+                "list_anchor": "Hi Translate -Translation App, Language Translator uses the collected data for various purposes:",
+                "composed_with_anchor": "Hi Translate -Translation App, Language Translator uses the collected data for various purposes: Google Analytics for Firebase"
+              },
+              {
+                "id": "s000044",
+                "text": "Firebase Crashlytics",
+                "target": true,
+                "paragraph_id": "p000036",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000028",
+                "section_heading": "Use of Data",
+                "list_anchor_id": "s000029",
+                "list_anchor": "Hi Translate -Translation App, Language Translator uses the collected data for various purposes:",
+                "composed_with_anchor": "Hi Translate -Translation App, Language Translator uses the collected data for various purposes: Firebase Crashlytics"
+              },
+              {
+                "id": "s000045",
+                "text": "Facebook",
+                "target": true,
+                "paragraph_id": "p000037",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000028",
+                "section_heading": "Use of Data",
+                "list_anchor_id": "s000029",
+                "list_anchor": "Hi Translate -Translation App, Language Translator uses the collected data for various purposes:",
+                "composed_with_anchor": "Hi Translate -Translation App, Language Translator uses the collected data for various purposes: Facebook"
+              },
+              {
+                "id": "s000046",
+                "text": "Disclosure Of Data",
+                "target": false,
+                "paragraph_id": "p000038",
+                "paragraph_role": "heading",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000046",
+                "section_heading": "Disclosure Of Data",
+                "list_anchor_id": "s000029",
+                "list_anchor": "Hi Translate -Translation App, Language Translator uses the collected data for various purposes:",
+                "composed_with_anchor": "Hi Translate -Translation App, Language Translator uses the collected data for various purposes: Disclosure Of Data"
+              },
+              {
+                "id": "s000047",
+                "text": "Legal Requirements",
+                "target": false,
+                "paragraph_id": "p000039",
+                "paragraph_role": "heading",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000047",
+                "section_heading": "Legal Requirements",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000048",
+                "text": "Hi Translate -Translation App, Language Translator may disclose your Personal Data in the good faith belief that such action is necessary to:",
+                "target": false,
+                "paragraph_id": "p000040",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000047",
+                "section_heading": "Legal Requirements",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": "",
+                "poligraph": {
+                  "relations": "COLLECT",
+                  "actors": "language translator",
+                  "data_types": "personal information"
+                }
+              },
+              {
+                "id": "s000049",
+                "text": "To comply with a legal obligation",
+                "target": false,
+                "paragraph_id": "p000041",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000047",
+                "section_heading": "Legal Requirements",
+                "list_anchor_id": "s000048",
+                "list_anchor": "Hi Translate -Translation App, Language Translator may disclose your Personal Data in the good faith belief that such action is necessary to:",
+                "composed_with_anchor": "Hi Translate -Translation App, Language Translator may disclose your Personal Data in the good faith belief that such action is necessary to: To comply with a legal obligation"
+              }
+            ],
+            "target_ids": [
+              "s000001",
+              "s000002",
+              "s000003",
+              "s000004",
+              "s000005",
+              "s000006",
+              "s000007",
+              "s000008",
+              "s000009",
+              "s000010",
+              "s000011",
+              "s000012",
+              "s000013",
+              "s000014",
+              "s000015",
+              "s000016",
+              "s000017",
+              "s000018",
+              "s000019",
+              "s000020",
+              "s000021",
+              "s000022",
+              "s000023",
+              "s000024",
+              "s000025",
+              "s000026",
+              "s000027",
+              "s000028",
+              "s000029",
+              "s000030",
+              "s000031",
+              "s000032",
+              "s000033",
+              "s000034",
+              "s000035",
+              "s000036",
+              "s000037",
+              "s000038",
+              "s000039",
+              "s000040",
+              "s000041",
+              "s000042",
+              "s000043",
+              "s000044",
+              "s000045"
+            ]
+          },
+          "response": {
+            "decisions": [
+              {
+                "id": "s000001",
+                "label": "none",
+                "basis": "invalid_or_nonpolicy_text",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "",
+                "evidence": ""
+              },
+              {
+                "id": "s000002",
+                "label": "none",
+                "basis": "invalid_or_nonpolicy_text",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "",
+                "evidence": ""
+              },
+              {
+                "id": "s000003",
+                "label": "none",
+                "basis": "invalid_or_nonpolicy_text",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "",
+                "evidence": ""
+              },
+              {
+                "id": "s000004",
+                "label": "none",
+                "basis": "invalid_or_nonpolicy_text",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "",
+                "evidence": ""
+              },
+              {
+                "id": "s000005",
+                "label": "none",
+                "basis": "policy_meta_or_heading",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "",
+                "evidence": ""
+              },
+              {
+                "id": "s000006",
+                "label": "none",
+                "basis": "policy_meta_or_heading",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "",
+                "evidence": ""
+              },
+              {
+                "id": "s000007",
+                "label": "none",
+                "basis": "policy_meta_or_heading",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "",
+                "evidence": ""
+              },
+              {
+                "id": "s000008",
+                "label": "none",
+                "basis": "policy_meta_or_heading",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "",
+                "evidence": ""
+              },
+              {
+                "id": "s000009",
+                "label": "none",
+                "basis": "no_data_operation",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "",
+                "evidence": ""
+              },
+              {
+                "id": "s000010",
+                "label": "none",
+                "basis": "generic_assurance",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "",
+                "evidence": ""
+              },
+              {
+                "id": "s000011",
+                "label": "none",
+                "basis": "policy_meta_or_heading",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "",
+                "evidence": ""
+              },
+              {
+                "id": "s000012",
+                "label": "none",
+                "basis": "policy_meta_or_heading",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "",
+                "evidence": ""
+              },
+              {
+                "id": "s000013",
+                "label": "processing",
+                "basis": "explicit_operation",
+                "practice_scope": "operator_or_partner_practice",
+                "data_operation": "use_or_analyze",
+                "operation_evidence": "We use your data",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000013",
+                "evidence": "We use your data to provide and improve the Service."
+              },
+              {
+                "id": "s000014",
+                "label": "processing",
+                "basis": "explicit_operation",
+                "practice_scope": "operator_or_partner_practice",
+                "data_operation": "collect_or_receive",
+                "operation_evidence": "the collection and use of information",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000014",
+                "evidence": "the collection and use of information in accordance with this policy"
+              },
+              {
+                "id": "s000015",
+                "label": "none",
+                "basis": "policy_meta_or_heading",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "",
+                "evidence": ""
+              },
+              {
+                "id": "s000016",
+                "label": "none",
+                "basis": "invalid_or_nonpolicy_text",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "",
+                "evidence": ""
+              },
+              {
+                "id": "s000017",
+                "label": "none",
+                "basis": "invalid_or_nonpolicy_text",
+                "practice_scope": "user_conduct_rule",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "",
+                "evidence": ""
+              },
+              {
+                "id": "s000018",
+                "label": "none",
+                "basis": "no_data_operation",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "",
+                "evidence": ""
+              },
+              {
+                "id": "s000019",
+                "label": "none",
+                "basis": "policy_meta_or_heading",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "",
+                "evidence": ""
+              },
+              {
+                "id": "s000020",
+                "label": "processing",
+                "basis": "explicit_operation",
+                "practice_scope": "operator_or_partner_practice",
+                "data_operation": "collect_or_receive",
+                "operation_evidence": "We collect several different types of information",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000020",
+                "evidence": "We collect several different types of information for various purposes to provide and improve our Service to you."
+              },
+              {
+                "id": "s000021",
+                "label": "none",
+                "basis": "policy_meta_or_heading",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "",
+                "evidence": ""
+              },
+              {
+                "id": "s000022",
+                "label": "none",
+                "basis": "policy_meta_or_heading",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "",
+                "evidence": ""
+              },
+              {
+                "id": "s000023",
+                "label": "processing",
+                "basis": "explicit_operation",
+                "practice_scope": "operator_or_partner_practice",
+                "data_operation": "collect_or_receive",
+                "operation_evidence": "we may ask you to provide us with certain personally identifiable information",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000023",
+                "evidence": "we may ask you to provide us with certain personally identifiable information"
+              },
+              {
+                "id": "s000024",
+                "label": "none",
+                "basis": "definition_or_feature_only",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "",
+                "evidence": ""
+              },
+              {
+                "id": "s000025",
+                "label": "none",
+                "basis": "definition_or_feature_only",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "",
+                "evidence": ""
+              },
+              {
+                "id": "s000026",
+                "label": "none",
+                "basis": "definition_or_feature_only",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "",
+                "evidence": ""
+              },
+              {
+                "id": "s000027",
+                "label": "processing",
+                "basis": "explicit_operation",
+                "practice_scope": "operator_or_partner_practice",
+                "data_operation": "collect_or_receive",
+                "operation_evidence": "we may collect certain information automatically",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000027",
+                "evidence": "we may collect certain information automatically, including, but not limited to, the type of mobile device you use, the IP address of your mobile device, your mobile operating system, the type of mobile Internet browser you use, unique device identifiers and other diagnostic data"
+              },
+              {
+                "id": "s000028",
+                "label": "none",
+                "basis": "policy_meta_or_heading",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "",
+                "evidence": ""
+              },
+              {
+                "id": "s000029",
+                "label": "processing",
+                "basis": "explicit_operation",
+                "practice_scope": "operator_or_partner_practice",
+                "data_operation": "use_or_analyze",
+                "operation_evidence": "uses the collected data",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000029",
+                "evidence": "uses the collected data for various purposes"
+              },
+              {
+                "id": "s000030",
+                "label": "processing",
+                "basis": "explicit_operation",
+                "practice_scope": "operator_or_partner_practice",
+                "data_operation": "use_or_analyze",
+                "operation_evidence": "To provide and maintain the Service",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000030",
+                "evidence": "To provide and maintain the Service"
+              },
+              {
+                "id": "s000031",
+                "label": "processing",
+                "basis": "explicit_operation",
+                "practice_scope": "operator_or_partner_practice",
+                "data_operation": "use_or_analyze",
+                "operation_evidence": "To notify you about changes to our Service",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000031",
+                "evidence": "To notify you about changes to our Service"
+              },
+              {
+                "id": "s000032",
+                "label": "processing",
+                "basis": "explicit_operation",
+                "practice_scope": "operator_or_partner_practice",
+                "data_operation": "use_or_analyze",
+                "operation_evidence": "To allow you to participate in interactive features of our Service",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000032",
+                "evidence": "To allow you to participate in interactive features of our Service when you choose to do so"
+              },
+              {
+                "id": "s000033",
+                "label": "processing",
+                "basis": "explicit_operation",
+                "practice_scope": "operator_or_partner_practice",
+                "data_operation": "use_or_analyze",
+                "operation_evidence": "To provide customer care and support",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000033",
+                "evidence": "To provide customer care and support"
+              },
+              {
+                "id": "s000034",
+                "label": "processing",
+                "basis": "explicit_operation",
+                "practice_scope": "operator_or_partner_practice",
+                "data_operation": "use_or_analyze",
+                "operation_evidence": "To provide analysis or valuable information",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000034",
+                "evidence": "To provide analysis or valuable information so that we can improve the Service"
+              },
+              {
+                "id": "s000035",
+                "label": "processing",
+                "basis": "explicit_operation",
+                "practice_scope": "operator_or_partner_practice",
+                "data_operation": "use_or_analyze",
+                "operation_evidence": "To monitor the usage of the Service",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000035",
+                "evidence": "To monitor the usage of the Service"
+              },
+              {
+                "id": "s000036",
+                "label": "processing",
+                "basis": "explicit_operation",
+                "practice_scope": "operator_or_partner_practice",
+                "data_operation": "use_or_analyze",
+                "operation_evidence": "To detect, prevent and address technical issues",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000036",
+                "evidence": "To detect, prevent and address technical issues"
+              },
+              {
+                "id": "s000037",
+                "label": "processing_and_minimization",
+                "basis": "negative_operation",
+                "practice_scope": "operator_or_partner_practice",
+                "data_operation": "collect_or_receive",
+                "operation_evidence": "will not collect",
+                "limit_dimension": "data_scope",
+                "limiting_evidence": "will not collect",
+                "evidence_source_id": "s000037",
+                "evidence": "We promise that Hi Translate will not collect or violate any of your personal information, and will respect your personal information and privacy in any case."
+              },
+              {
+                "id": "s000038",
+                "label": "processing",
+                "basis": "explicit_operation",
+                "practice_scope": "operator_or_partner_practice",
+                "data_operation": "collect_or_receive",
+                "operation_evidence": "I may ask you to provide certain personally identifiable information",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000038",
+                "evidence": "I may ask you to provide certain personally identifiable information, such as your email, name, age, and photo."
+              },
+              {
+                "id": "s000039",
+                "label": "processing_and_minimization",
+                "basis": "local_or_on_device",
+                "practice_scope": "operator_or_partner_practice",
+                "data_operation": "store_or_retain",
+                "operation_evidence": "will be stored on your device",
+                "limit_dimension": "storage_location",
+                "limiting_evidence": "will not be collected by me in any way",
+                "evidence_source_id": "s000039",
+                "evidence": "Please note that the information you provide will be stored on your device and will not be collected by me in any way."
+              },
+              {
+                "id": "s000040",
+                "label": "processing",
+                "basis": "explicit_operation",
+                "practice_scope": "operator_or_partner_practice",
+                "data_operation": "collect_or_receive",
+                "operation_evidence": "may collect information used to identify you",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000040",
+                "evidence": "the app does incorporate third-party services that may collect information used to identify you"
+              },
+              {
+                "id": "s000041",
+                "label": "none",
+                "basis": "no_data_operation",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "",
+                "evidence": ""
+              },
+              {
+                "id": "s000042",
+                "label": "none",
+                "basis": "definition_or_feature_only",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "",
+                "evidence": ""
+              },
+              {
+                "id": "s000043",
+                "label": "none",
+                "basis": "definition_or_feature_only",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "",
+                "evidence": ""
+              },
+              {
+                "id": "s000044",
+                "label": "none",
+                "basis": "definition_or_feature_only",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "",
+                "evidence": ""
+              },
+              {
+                "id": "s000045",
+                "label": "none",
+                "basis": "definition_or_feature_only",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "",
+                "evidence": ""
+              }
+            ]
+          },
+          "accepted_ids": [
+            "s000001",
+            "s000002",
+            "s000003",
+            "s000004",
+            "s000005",
+            "s000006",
+            "s000007",
+            "s000008",
+            "s000009",
+            "s000010",
+            "s000011",
+            "s000012",
+            "s000013",
+            "s000014",
+            "s000015",
+            "s000016",
+            "s000017",
+            "s000018",
+            "s000019",
+            "s000020",
+            "s000021",
+            "s000022",
+            "s000023",
+            "s000024",
+            "s000025",
+            "s000026",
+            "s000027",
+            "s000028",
+            "s000029",
+            "s000030",
+            "s000031",
+            "s000032",
+            "s000033",
+            "s000034",
+            "s000035",
+            "s000036",
+            "s000037",
+            "s000038",
+            "s000039",
+            "s000040",
+            "s000041",
+            "s000042",
+            "s000043",
+            "s000044",
+            "s000045"
+          ],
+          "unresolved_ids": [],
+          "validation_errors": [],
+          "usage": {
+            "prompt_tokens": 7222,
+            "completion_tokens": 7402,
+            "total_tokens": 14624
+          }
+        }
+      ]
+    },
+    {
+      "chunk_id": 2,
+      "attempts": [
+        {
+          "attempt": 1,
+          "status": "success",
+          "input": {
+            "policy_id": "policy_06285",
+            "chunk_id": 2,
+            "document_outline": [
+              {
+                "id": "s000006",
+                "text": "Privacy Policy"
+              },
+              {
+                "id": "s000007",
+                "text": "Privacy Policy"
+              },
+              {
+                "id": "s000019",
+                "text": "Information Collection And Use"
+              },
+              {
+                "id": "s000021",
+                "text": "Types of Data Collected"
+              },
+              {
+                "id": "s000028",
+                "text": "Use of Data"
+              },
+              {
+                "id": "s000046",
+                "text": "Disclosure Of Data"
+              },
+              {
+                "id": "s000047",
+                "text": "Legal Requirements"
+              },
+              {
+                "id": "s000054",
+                "text": "Security Of Data"
+              },
+              {
+                "id": "s000057",
+                "text": "Accessibility Service API Permission Disclosure Statement"
+              },
+              {
+                "id": "s000060",
+                "text": "Log Data"
+              },
+              {
+                "id": "s000063",
+                "text": "Service Providers"
+              },
+              {
+                "id": "s000066",
+                "text": "Analytics"
+              },
+              {
+                "id": "s000079",
+                "text": "Links To Other Sites"
+              },
+              {
+                "id": "s000084",
+                "text": "Children's Privacy"
+              },
+              {
+                "id": "s000089",
+                "text": "Changes To This Privacy Policy"
+              },
+              {
+                "id": "s000095",
+                "text": "Contact Us"
+              }
+            ],
+            "anchors": [
+              {
+                "id": "s000028",
+                "text": "Use of Data"
+              },
+              {
+                "id": "s000029",
+                "text": "Hi Translate -Translation App, Language Translator uses the collected data for various purposes:"
+              },
+              {
+                "id": "s000046",
+                "text": "Disclosure Of Data"
+              },
+              {
+                "id": "s000047",
+                "text": "Legal Requirements"
+              },
+              {
+                "id": "s000048",
+                "text": "Hi Translate -Translation App, Language Translator may disclose your Personal Data in the good faith belief that such action is necessary to:"
+              },
+              {
+                "id": "s000054",
+                "text": "Security Of Data"
+              },
+              {
+                "id": "s000057",
+                "text": "Accessibility Service API Permission Disclosure Statement"
+              },
+              {
+                "id": "s000060",
+                "text": "Log Data"
+              },
+              {
+                "id": "s000063",
+                "text": "Service Providers"
+              },
+              {
+                "id": "s000066",
+                "text": "Analytics"
+              },
+              {
+                "id": "s000079",
+                "text": "Links To Other Sites"
+              },
+              {
+                "id": "s000084",
+                "text": "Children's Privacy"
+              }
+            ],
+            "sentences": [
+              {
+                "id": "s000042",
+                "text": "Google Play Services",
+                "target": false,
+                "paragraph_id": "p000034",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000028",
+                "section_heading": "Use of Data",
+                "list_anchor_id": "s000029",
+                "list_anchor": "Hi Translate -Translation App, Language Translator uses the collected data for various purposes:",
+                "composed_with_anchor": "Hi Translate -Translation App, Language Translator uses the collected data for various purposes: Google Play Services"
+              },
+              {
+                "id": "s000043",
+                "text": "Google Analytics for Firebase",
+                "target": false,
+                "paragraph_id": "p000035",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000028",
+                "section_heading": "Use of Data",
+                "list_anchor_id": "s000029",
+                "list_anchor": "Hi Translate -Translation App, Language Translator uses the collected data for various purposes:",
+                "composed_with_anchor": "Hi Translate -Translation App, Language Translator uses the collected data for various purposes: Google Analytics for Firebase"
+              },
+              {
+                "id": "s000044",
+                "text": "Firebase Crashlytics",
+                "target": false,
+                "paragraph_id": "p000036",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000028",
+                "section_heading": "Use of Data",
+                "list_anchor_id": "s000029",
+                "list_anchor": "Hi Translate -Translation App, Language Translator uses the collected data for various purposes:",
+                "composed_with_anchor": "Hi Translate -Translation App, Language Translator uses the collected data for various purposes: Firebase Crashlytics"
+              },
+              {
+                "id": "s000045",
+                "text": "Facebook",
+                "target": false,
+                "paragraph_id": "p000037",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000028",
+                "section_heading": "Use of Data",
+                "list_anchor_id": "s000029",
+                "list_anchor": "Hi Translate -Translation App, Language Translator uses the collected data for various purposes:",
+                "composed_with_anchor": "Hi Translate -Translation App, Language Translator uses the collected data for various purposes: Facebook"
+              },
+              {
+                "id": "s000046",
+                "text": "Disclosure Of Data",
+                "target": true,
+                "paragraph_id": "p000038",
+                "paragraph_role": "heading",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000046",
+                "section_heading": "Disclosure Of Data",
+                "list_anchor_id": "s000029",
+                "list_anchor": "Hi Translate -Translation App, Language Translator uses the collected data for various purposes:",
+                "composed_with_anchor": "Hi Translate -Translation App, Language Translator uses the collected data for various purposes: Disclosure Of Data"
+              },
+              {
+                "id": "s000047",
+                "text": "Legal Requirements",
+                "target": true,
+                "paragraph_id": "p000039",
+                "paragraph_role": "heading",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000047",
+                "section_heading": "Legal Requirements",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000048",
+                "text": "Hi Translate -Translation App, Language Translator may disclose your Personal Data in the good faith belief that such action is necessary to:",
+                "target": true,
+                "paragraph_id": "p000040",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000047",
+                "section_heading": "Legal Requirements",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": "",
+                "poligraph": {
+                  "relations": "COLLECT",
+                  "actors": "language translator",
+                  "data_types": "personal information"
+                }
+              },
+              {
+                "id": "s000049",
+                "text": "To comply with a legal obligation",
+                "target": true,
+                "paragraph_id": "p000041",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000047",
+                "section_heading": "Legal Requirements",
+                "list_anchor_id": "s000048",
+                "list_anchor": "Hi Translate -Translation App, Language Translator may disclose your Personal Data in the good faith belief that such action is necessary to:",
+                "composed_with_anchor": "Hi Translate -Translation App, Language Translator may disclose your Personal Data in the good faith belief that such action is necessary to: To comply with a legal obligation"
+              },
+              {
+                "id": "s000050",
+                "text": "To protect and defend the rights or property of Hi Translate -Translation App, Language Translator",
+                "target": true,
+                "paragraph_id": "p000042",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000047",
+                "section_heading": "Legal Requirements",
+                "list_anchor_id": "s000048",
+                "list_anchor": "Hi Translate -Translation App, Language Translator may disclose your Personal Data in the good faith belief that such action is necessary to:",
+                "composed_with_anchor": "Hi Translate -Translation App, Language Translator may disclose your Personal Data in the good faith belief that such action is necessary to: To protect and defend the rights or property of Hi Translate -Translation App, Language Translator"
+              },
+              {
+                "id": "s000051",
+                "text": "To prevent or investigate possible wrongdoing in connection with the Service",
+                "target": true,
+                "paragraph_id": "p000043",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000047",
+                "section_heading": "Legal Requirements",
+                "list_anchor_id": "s000048",
+                "list_anchor": "Hi Translate -Translation App, Language Translator may disclose your Personal Data in the good faith belief that such action is necessary to:",
+                "composed_with_anchor": "Hi Translate -Translation App, Language Translator may disclose your Personal Data in the good faith belief that such action is necessary to: To prevent or investigate possible wrongdoing in connection with the Service"
+              },
+              {
+                "id": "s000052",
+                "text": "To protect the personal safety of users of the Service or the public",
+                "target": true,
+                "paragraph_id": "p000044",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000047",
+                "section_heading": "Legal Requirements",
+                "list_anchor_id": "s000048",
+                "list_anchor": "Hi Translate -Translation App, Language Translator may disclose your Personal Data in the good faith belief that such action is necessary to:",
+                "composed_with_anchor": "Hi Translate -Translation App, Language Translator may disclose your Personal Data in the good faith belief that such action is necessary to: To protect the personal safety of users of the Service or the public"
+              },
+              {
+                "id": "s000053",
+                "text": "To protect against legal liability",
+                "target": true,
+                "paragraph_id": "p000045",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000047",
+                "section_heading": "Legal Requirements",
+                "list_anchor_id": "s000048",
+                "list_anchor": "Hi Translate -Translation App, Language Translator may disclose your Personal Data in the good faith belief that such action is necessary to:",
+                "composed_with_anchor": "Hi Translate -Translation App, Language Translator may disclose your Personal Data in the good faith belief that such action is necessary to: To protect against legal liability"
+              },
+              {
+                "id": "s000054",
+                "text": "Security Of Data",
+                "target": true,
+                "paragraph_id": "p000046",
+                "paragraph_role": "heading",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000054",
+                "section_heading": "Security Of Data",
+                "list_anchor_id": "s000048",
+                "list_anchor": "Hi Translate -Translation App, Language Translator may disclose your Personal Data in the good faith belief that such action is necessary to:",
+                "composed_with_anchor": "Hi Translate -Translation App, Language Translator may disclose your Personal Data in the good faith belief that such action is necessary to: Security Of Data"
+              },
+              {
+                "id": "s000055",
+                "text": "The security of your data is important to us, but remember that no method of transmission over the Internet, or method of electronic storage is 100% secure.",
+                "target": true,
+                "paragraph_id": "p000047",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000054",
+                "section_heading": "Security Of Data",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000056",
+                "text": "While we strive to use commercially acceptable means to protect your Personal Data, we cannot guarantee its absolute security.",
+                "target": true,
+                "paragraph_id": "p000047",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "2",
+                "section_heading_id": "s000054",
+                "section_heading": "Security Of Data",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000057",
+                "text": "Accessibility Service API Permission Disclosure Statement",
+                "target": true,
+                "paragraph_id": "p000048",
+                "paragraph_role": "heading",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000057",
+                "section_heading": "Accessibility Service API Permission Disclosure Statement",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000058",
+                "text": "Hi Translate may use the Accessibility Service API service to help you quickly translate non-native text across apps for multilingual accessibility.",
+                "target": true,
+                "paragraph_id": "p000049",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000057",
+                "section_heading": "Accessibility Service API Permission Disclosure Statement",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000059",
+                "text": "If you do not grant this permission, it will not affect the normal use of other features.",
+                "target": true,
+                "paragraph_id": "p000049",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "2",
+                "section_heading_id": "s000057",
+                "section_heading": "Accessibility Service API Permission Disclosure Statement",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000060",
+                "text": "Log Data",
+                "target": true,
+                "paragraph_id": "p000050",
+                "paragraph_role": "heading",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000060",
+                "section_heading": "Log Data",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000061",
+                "text": "I would like to inform you that whenever you use my Services, if there is an error in the application, I will collect data and information on your mobile device, called log data, through third-party products.",
+                "target": true,
+                "paragraph_id": "p000051",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000060",
+                "section_heading": "Log Data",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000062",
+                "text": "This log data may include your device's internet protocol (\"IP\") address, device name, operating system version, application configuration when using my services, the time and date of your use of the service, and other statistical information.",
+                "target": true,
+                "paragraph_id": "p000051",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "2",
+                "section_heading_id": "s000060",
+                "section_heading": "Log Data",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000063",
+                "text": "Service Providers",
+                "target": true,
+                "paragraph_id": "p000052",
+                "paragraph_role": "heading",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000063",
+                "section_heading": "Service Providers",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000064",
+                "text": "We may employ third party companies and individuals to facilitate our Service (\"Service Providers\"), to provide the Service on our behalf, to perform Service-related services or to assist us in analyzing how our Service is used.",
+                "target": true,
+                "paragraph_id": "p000053",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000063",
+                "section_heading": "Service Providers",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000065",
+                "text": "These third parties have access to your Personal Data only to perform these tasks on our behalf and are obligated not to disclose or use it for any other purpose.",
+                "target": true,
+                "paragraph_id": "p000054",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000063",
+                "section_heading": "Service Providers",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": "",
+                "poligraph": {
+                  "relations": "USE",
+                  "actors": "UNSPECIFIED_ACTOR",
+                  "data_types": "personal information",
+                  "purposes": "services"
+                }
+              },
+              {
+                "id": "s000066",
+                "text": "Analytics",
+                "target": true,
+                "paragraph_id": "p000055",
+                "paragraph_role": "heading",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000066",
+                "section_heading": "Analytics",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000067",
+                "text": "We may use third-party Service Providers to monitor and analyze the use of our Service.",
+                "target": true,
+                "paragraph_id": "p000056",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000066",
+                "section_heading": "Analytics",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000068",
+                "text": "Firebase",
+                "target": true,
+                "paragraph_id": "p000057",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000066",
+                "section_heading": "Analytics",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000069",
+                "text": "Firebase is analytics service provided by Google Inc.",
+                "target": true,
+                "paragraph_id": "p000058",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000066",
+                "section_heading": "Analytics",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000070",
+                "text": "You may opt-out of certain Firebase features through your mobile device settings, such as your device advertising settings or by following the instructions provided by Google in their Privacy Policy: https://policies.google.com/privacy?hl=en",
+                "target": true,
+                "paragraph_id": "p000059",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000066",
+                "section_heading": "Analytics",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000071",
+                "text": "We also encourage you to review the Google's policy for safeguarding your data: https://support.google.com/analytics/answer/6004245 .",
+                "target": true,
+                "paragraph_id": "p000060",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000066",
+                "section_heading": "Analytics",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000072",
+                "text": "For more information on what type of information Firebase collects, please visit please visit the Google Privacy & Terms web page: https://policies.google.com/privacy?hl=en",
+                "target": true,
+                "paragraph_id": "p000060",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "2",
+                "section_heading_id": "s000066",
+                "section_heading": "Analytics",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000073",
+                "text": "Flurry Analytics",
+                "target": true,
+                "paragraph_id": "p000061",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000066",
+                "section_heading": "Analytics",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000074",
+                "text": "Flurry Analytics service is provided by Yahoo!",
+                "target": true,
+                "paragraph_id": "p000062",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000066",
+                "section_heading": "Analytics",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000075",
+                "text": "Inc.",
+                "target": true,
+                "paragraph_id": "p000062",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "2",
+                "section_heading_id": "s000066",
+                "section_heading": "Analytics",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000076",
+                "text": "You can opt-out from Flurry Analytics service to prevent Flurry Analytics from using and sharing your information by visiting the Flurry's Opt-out page: https://dev.flurry.com/secure/optOut.do",
+                "target": true,
+                "paragraph_id": "p000063",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000066",
+                "section_heading": "Analytics",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000077",
+                "text": "For more information on the privacy practices and policies of Yahoo!,",
+                "target": true,
+                "paragraph_id": "p000064",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000066",
+                "section_heading": "Analytics",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000078",
+                "text": "please visit their Privacy Policy page: https://policies.yahoo.com/us/en/yahoo/privacy/policy/index.htm",
+                "target": true,
+                "paragraph_id": "p000064",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "2",
+                "section_heading_id": "s000066",
+                "section_heading": "Analytics",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000079",
+                "text": "Links To Other Sites",
+                "target": true,
+                "paragraph_id": "p000065",
+                "paragraph_role": "heading",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000079",
+                "section_heading": "Links To Other Sites",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000080",
+                "text": "Our Service may contain links to other sites that are not operated by us.",
+                "target": true,
+                "paragraph_id": "p000066",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000079",
+                "section_heading": "Links To Other Sites",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000081",
+                "text": "If you click on a third party link, you will be directed to that third party's site.",
+                "target": true,
+                "paragraph_id": "p000066",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "2",
+                "section_heading_id": "s000079",
+                "section_heading": "Links To Other Sites",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000082",
+                "text": "We strongly advise you to review the Privacy Policy of every site you visit.",
+                "target": true,
+                "paragraph_id": "p000066",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "3",
+                "section_heading_id": "s000079",
+                "section_heading": "Links To Other Sites",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000083",
+                "text": "We have no control over and assume no responsibility for the content, privacy policies or practices of any third party sites or services.",
+                "target": true,
+                "paragraph_id": "p000067",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000079",
+                "section_heading": "Links To Other Sites",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000084",
+                "text": "Children's Privacy",
+                "target": false,
+                "paragraph_id": "p000068",
+                "paragraph_role": "heading",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000084",
+                "section_heading": "Children's Privacy",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000085",
+                "text": "Our Service does not address anyone under the age of 18 (\"Children\").",
+                "target": false,
+                "paragraph_id": "p000069",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000084",
+                "section_heading": "Children's Privacy",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000086",
+                "text": "We do not knowingly collect personally identifiable information from anyone under the age of 18.",
+                "target": false,
+                "paragraph_id": "p000070",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000084",
+                "section_heading": "Children's Privacy",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": "",
+                "poligraph": {
+                  "relations": "NOT_COLLECT",
+                  "actors": "we",
+                  "data_types": "personal identifier @children"
+                }
+              },
+              {
+                "id": "s000087",
+                "text": "If you are a parent or guardian and you are aware that your Children has provided us with Personal Data, please contact us.",
+                "target": false,
+                "paragraph_id": "p000070",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "2",
+                "section_heading_id": "s000084",
+                "section_heading": "Children's Privacy",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              }
+            ],
+            "target_ids": [
+              "s000046",
+              "s000047",
+              "s000048",
+              "s000049",
+              "s000050",
+              "s000051",
+              "s000052",
+              "s000053",
+              "s000054",
+              "s000055",
+              "s000056",
+              "s000057",
+              "s000058",
+              "s000059",
+              "s000060",
+              "s000061",
+              "s000062",
+              "s000063",
+              "s000064",
+              "s000065",
+              "s000066",
+              "s000067",
+              "s000068",
+              "s000069",
+              "s000070",
+              "s000071",
+              "s000072",
+              "s000073",
+              "s000074",
+              "s000075",
+              "s000076",
+              "s000077",
+              "s000078",
+              "s000079",
+              "s000080",
+              "s000081",
+              "s000082",
+              "s000083"
+            ]
+          },
+          "response": {
+            "decisions": [
+              {
+                "id": "s000046",
+                "label": "none",
+                "basis": "policy_meta_or_heading",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "",
+                "evidence": ""
+              },
+              {
+                "id": "s000047",
+                "label": "none",
+                "basis": "policy_meta_or_heading",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "",
+                "evidence": ""
+              },
+              {
+                "id": "s000048",
+                "label": "processing",
+                "basis": "explicit_operation",
+                "practice_scope": "operator_or_partner_practice",
+                "data_operation": "share_sell_or_transfer",
+                "operation_evidence": "may disclose your Personal Data",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000048",
+                "evidence": "may disclose your Personal Data in the good faith belief that such action is necessary to:"
+              },
+              {
+                "id": "s000049",
+                "label": "processing",
+                "basis": "inherited_list_or_table_operation",
+                "practice_scope": "operator_or_partner_practice",
+                "data_operation": "share_sell_or_transfer",
+                "operation_evidence": "may disclose your Personal Data",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000049",
+                "evidence": "may disclose your Personal Data in the good faith belief that such action is necessary to: To comply with a legal obligation"
+              },
+              {
+                "id": "s000050",
+                "label": "processing",
+                "basis": "inherited_list_or_table_operation",
+                "practice_scope": "operator_or_partner_practice",
+                "data_operation": "share_sell_or_transfer",
+                "operation_evidence": "may disclose your Personal Data",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000050",
+                "evidence": "may disclose your Personal Data in the good faith belief that such action is necessary to: To protect and defend the rights or property of Hi Translate -Translation App, Language Translator"
+              },
+              {
+                "id": "s000051",
+                "label": "processing",
+                "basis": "inherited_list_or_table_operation",
+                "practice_scope": "operator_or_partner_practice",
+                "data_operation": "share_sell_or_transfer",
+                "operation_evidence": "may disclose your Personal Data",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000051",
+                "evidence": "may disclose your Personal Data in the good faith belief that such action is necessary to: To prevent or investigate possible wrongdoing in connection with the Service"
+              },
+              {
+                "id": "s000052",
+                "label": "processing",
+                "basis": "inherited_list_or_table_operation",
+                "practice_scope": "operator_or_partner_practice",
+                "data_operation": "share_sell_or_transfer",
+                "operation_evidence": "may disclose your Personal Data",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000052",
+                "evidence": "may disclose your Personal Data in the good faith belief that such action is necessary to: To protect the personal safety of users of the Service or the public"
+              },
+              {
+                "id": "s000053",
+                "label": "processing",
+                "basis": "inherited_list_or_table_operation",
+                "practice_scope": "operator_or_partner_practice",
+                "data_operation": "share_sell_or_transfer",
+                "operation_evidence": "may disclose your Personal Data",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000053",
+                "evidence": "may disclose your Personal Data in the good faith belief that such action is necessary to: To protect against legal liability"
+              },
+              {
+                "id": "s000054",
+                "label": "none",
+                "basis": "policy_meta_or_heading",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "",
+                "evidence": ""
+              },
+              {
+                "id": "s000055",
+                "label": "none",
+                "basis": "generic_assurance",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "",
+                "evidence": ""
+              },
+              {
+                "id": "s000056",
+                "label": "none",
+                "basis": "generic_assurance",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "",
+                "evidence": ""
+              },
+              {
+                "id": "s000057",
+                "label": "none",
+                "basis": "policy_meta_or_heading",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "",
+                "evidence": ""
+              },
+              {
+                "id": "s000058",
+                "label": "processing",
+                "basis": "explicit_operation",
+                "practice_scope": "operator_or_partner_practice",
+                "data_operation": "use_or_analyze",
+                "operation_evidence": "may use the Accessibility Service API service",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000058",
+                "evidence": "Hi Translate may use the Accessibility Service API service to help you quickly translate non-native text across apps for multilingual accessibility."
+              },
+              {
+                "id": "s000059",
+                "label": "none",
+                "basis": "right_or_request_only",
+                "practice_scope": "data_subject_right_or_request",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "",
+                "evidence": ""
+              },
+              {
+                "id": "s000060",
+                "label": "none",
+                "basis": "policy_meta_or_heading",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "",
+                "evidence": ""
+              },
+              {
+                "id": "s000061",
+                "label": "processing_and_minimization",
+                "basis": "exclusive_purpose_or_condition",
+                "practice_scope": "operator_or_partner_practice",
+                "data_operation": "collect_or_receive",
+                "operation_evidence": "I will collect data and information on your mobile device",
+                "limit_dimension": "occurrence_condition",
+                "limiting_evidence": "if there is an error in the application",
+                "evidence_source_id": "s000061",
+                "evidence": "whenever you use my Services, if there is an error in the application, I will collect data and information on your mobile device, called log data, through third-party products."
+              },
+              {
+                "id": "s000062",
+                "label": "processing",
+                "basis": "inherited_list_or_table_operation",
+                "practice_scope": "operator_or_partner_practice",
+                "data_operation": "collect_or_receive",
+                "operation_evidence": "This log data may include",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000062",
+                "evidence": "This log data may include your device's internet protocol (\"IP\") address, device name, operating system version, application configuration when using my services, the time and date of your use of the service, and other statistical information."
+              },
+              {
+                "id": "s000063",
+                "label": "none",
+                "basis": "policy_meta_or_heading",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "",
+                "evidence": ""
+              },
+              {
+                "id": "s000064",
+                "label": "processing",
+                "basis": "explicit_operation",
+                "practice_scope": "operator_or_partner_practice",
+                "data_operation": "use_or_analyze",
+                "operation_evidence": "to assist us in analyzing how our Service is used",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000064",
+                "evidence": "We may employ third party companies and individuals to facilitate our Service (\"Service Providers\"), to provide the Service on our behalf, to perform Service-related services or to assist us in analyzing how our Service is used."
+              },
+              {
+                "id": "s000065",
+                "label": "processing_and_minimization",
+                "basis": "exclusive_purpose_or_condition",
+                "practice_scope": "operator_or_partner_practice",
+                "data_operation": "access_or_obtain",
+                "operation_evidence": "have access to your Personal Data",
+                "limit_dimension": "exclusive_purpose",
+                "limiting_evidence": "only to perform these tasks on our behalf and are obligated not to disclose or use it for any other purpose",
+                "evidence_source_id": "s000065",
+                "evidence": "These third parties have access to your Personal Data only to perform these tasks on our behalf and are obligated not to disclose or use it for any other purpose."
+              },
+              {
+                "id": "s000066",
+                "label": "none",
+                "basis": "policy_meta_or_heading",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "",
+                "evidence": ""
+              },
+              {
+                "id": "s000067",
+                "label": "processing",
+                "basis": "explicit_operation",
+                "practice_scope": "operator_or_partner_practice",
+                "data_operation": "use_or_analyze",
+                "operation_evidence": "monitor and analyze the use of our Service",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000067",
+                "evidence": "We may use third-party Service Providers to monitor and analyze the use of our Service."
+              },
+              {
+                "id": "s000068",
+                "label": "none",
+                "basis": "policy_meta_or_heading",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "",
+                "evidence": ""
+              },
+              {
+                "id": "s000069",
+                "label": "none",
+                "basis": "definition_or_feature_only",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "",
+                "evidence": ""
+              },
+              {
+                "id": "s000070",
+                "label": "none",
+                "basis": "right_or_request_only",
+                "practice_scope": "data_subject_right_or_request",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "",
+                "evidence": ""
+              },
+              {
+                "id": "s000071",
+                "label": "none",
+                "basis": "invalid_or_nonpolicy_text",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "",
+                "evidence": ""
+              },
+              {
+                "id": "s000072",
+                "label": "none",
+                "basis": "invalid_or_nonpolicy_text",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "",
+                "evidence": ""
+              },
+              {
+                "id": "s000073",
+                "label": "none",
+                "basis": "policy_meta_or_heading",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "",
+                "evidence": ""
+              },
+              {
+                "id": "s000074",
+                "label": "none",
+                "basis": "definition_or_feature_only",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "",
+                "evidence": ""
+              },
+              {
+                "id": "s000075",
+                "label": "none",
+                "basis": "invalid_or_nonpolicy_text",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "",
+                "evidence": ""
+              },
+              {
+                "id": "s000076",
+                "label": "processing_and_minimization",
+                "basis": "optout_stops_processing",
+                "practice_scope": "operator_or_partner_practice",
+                "data_operation": "use_or_analyze",
+                "operation_evidence": "prevent Flurry Analytics from using and sharing your information",
+                "limit_dimension": "occurrence_condition",
+                "limiting_evidence": "You can opt-out from Flurry Analytics service",
+                "evidence_source_id": "s000076",
+                "evidence": "You can opt-out from Flurry Analytics service to prevent Flurry Analytics from using and sharing your information by visiting the Flurry's Opt-out page: https://dev.flurry.com/secure/optOut.do"
+              },
+              {
+                "id": "s000077",
+                "label": "none",
+                "basis": "invalid_or_nonpolicy_text",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "",
+                "evidence": ""
+              },
+              {
+                "id": "s000078",
+                "label": "none",
+                "basis": "invalid_or_nonpolicy_text",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "",
+                "evidence": ""
+              },
+              {
+                "id": "s000079",
+                "label": "none",
+                "basis": "policy_meta_or_heading",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "",
+                "evidence": ""
+              },
+              {
+                "id": "s000080",
+                "label": "none",
+                "basis": "invalid_or_nonpolicy_text",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "",
+                "evidence": ""
+              },
+              {
+                "id": "s000081",
+                "label": "none",
+                "basis": "invalid_or_nonpolicy_text",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "",
+                "evidence": ""
+              },
+              {
+                "id": "s000082",
+                "label": "none",
+                "basis": "invalid_or_nonpolicy_text",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "",
+                "evidence": ""
+              },
+              {
+                "id": "s000083",
+                "label": "none",
+                "basis": "generic_assurance",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "",
+                "evidence": ""
+              }
+            ]
+          },
+          "accepted_ids": [
+            "s000046",
+            "s000047",
+            "s000048",
+            "s000049",
+            "s000050",
+            "s000051",
+            "s000052",
+            "s000053",
+            "s000054",
+            "s000055",
+            "s000056",
+            "s000057",
+            "s000058",
+            "s000059",
+            "s000060",
+            "s000061",
+            "s000062",
+            "s000063",
+            "s000064",
+            "s000065",
+            "s000066",
+            "s000067",
+            "s000068",
+            "s000069",
+            "s000070",
+            "s000071",
+            "s000072",
+            "s000073",
+            "s000074",
+            "s000075",
+            "s000076",
+            "s000077",
+            "s000078",
+            "s000079",
+            "s000080",
+            "s000081",
+            "s000082",
+            "s000083"
+          ],
+          "unresolved_ids": [],
+          "validation_errors": [],
+          "usage": {
+            "prompt_tokens": 6431,
+            "completion_tokens": 8216,
+            "total_tokens": 14647
+          }
+        }
+      ]
+    },
+    {
+      "chunk_id": 3,
+      "attempts": [
+        {
+          "attempt": 1,
+          "status": "success",
+          "input": {
+            "policy_id": "policy_06285",
+            "chunk_id": 3,
+            "document_outline": [
+              {
+                "id": "s000006",
+                "text": "Privacy Policy"
+              },
+              {
+                "id": "s000007",
+                "text": "Privacy Policy"
+              },
+              {
+                "id": "s000019",
+                "text": "Information Collection And Use"
+              },
+              {
+                "id": "s000021",
+                "text": "Types of Data Collected"
+              },
+              {
+                "id": "s000028",
+                "text": "Use of Data"
+              },
+              {
+                "id": "s000046",
+                "text": "Disclosure Of Data"
+              },
+              {
+                "id": "s000047",
+                "text": "Legal Requirements"
+              },
+              {
+                "id": "s000054",
+                "text": "Security Of Data"
+              },
+              {
+                "id": "s000057",
+                "text": "Accessibility Service API Permission Disclosure Statement"
+              },
+              {
+                "id": "s000060",
+                "text": "Log Data"
+              },
+              {
+                "id": "s000063",
+                "text": "Service Providers"
+              },
+              {
+                "id": "s000066",
+                "text": "Analytics"
+              },
+              {
+                "id": "s000079",
+                "text": "Links To Other Sites"
+              },
+              {
+                "id": "s000084",
+                "text": "Children's Privacy"
+              },
+              {
+                "id": "s000089",
+                "text": "Changes To This Privacy Policy"
+              },
+              {
+                "id": "s000095",
+                "text": "Contact Us"
+              }
+            ],
+            "anchors": [
+              {
+                "id": "s000079",
+                "text": "Links To Other Sites"
+              },
+              {
+                "id": "s000084",
+                "text": "Children's Privacy"
+              },
+              {
+                "id": "s000089",
+                "text": "Changes To This Privacy Policy"
+              },
+              {
+                "id": "s000095",
+                "text": "Contact Us"
+              },
+              {
+                "id": "s000096",
+                "text": "If you have any questions about this Privacy Policy, please contact us:"
+              }
+            ],
+            "sentences": [
+              {
+                "id": "s000080",
+                "text": "Our Service may contain links to other sites that are not operated by us.",
+                "target": false,
+                "paragraph_id": "p000066",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000079",
+                "section_heading": "Links To Other Sites",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000081",
+                "text": "If you click on a third party link, you will be directed to that third party's site.",
+                "target": false,
+                "paragraph_id": "p000066",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "2",
+                "section_heading_id": "s000079",
+                "section_heading": "Links To Other Sites",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000082",
+                "text": "We strongly advise you to review the Privacy Policy of every site you visit.",
+                "target": false,
+                "paragraph_id": "p000066",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "3",
+                "section_heading_id": "s000079",
+                "section_heading": "Links To Other Sites",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000083",
+                "text": "We have no control over and assume no responsibility for the content, privacy policies or practices of any third party sites or services.",
+                "target": false,
+                "paragraph_id": "p000067",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000079",
+                "section_heading": "Links To Other Sites",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000084",
+                "text": "Children's Privacy",
+                "target": true,
+                "paragraph_id": "p000068",
+                "paragraph_role": "heading",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000084",
+                "section_heading": "Children's Privacy",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000085",
+                "text": "Our Service does not address anyone under the age of 18 (\"Children\").",
+                "target": true,
+                "paragraph_id": "p000069",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000084",
+                "section_heading": "Children's Privacy",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000086",
+                "text": "We do not knowingly collect personally identifiable information from anyone under the age of 18.",
+                "target": true,
+                "paragraph_id": "p000070",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000084",
+                "section_heading": "Children's Privacy",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": "",
+                "poligraph": {
+                  "relations": "NOT_COLLECT",
+                  "actors": "we",
+                  "data_types": "personal identifier @children"
+                }
+              },
+              {
+                "id": "s000087",
+                "text": "If you are a parent or guardian and you are aware that your Children has provided us with Personal Data, please contact us.",
+                "target": true,
+                "paragraph_id": "p000070",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "2",
+                "section_heading_id": "s000084",
+                "section_heading": "Children's Privacy",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000088",
+                "text": "If we become aware that we have collected Personal Data from children without verification of parental consent, we take steps to remove that information from our servers.",
+                "target": true,
+                "paragraph_id": "p000070",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "3",
+                "section_heading_id": "s000084",
+                "section_heading": "Children's Privacy",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000089",
+                "text": "Changes To This Privacy Policy",
+                "target": true,
+                "paragraph_id": "p000071",
+                "paragraph_role": "heading",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000089",
+                "section_heading": "Changes To This Privacy Policy",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000090",
+                "text": "We may update our Privacy Policy from time to time.",
+                "target": true,
+                "paragraph_id": "p000072",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000089",
+                "section_heading": "Changes To This Privacy Policy",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000091",
+                "text": "We will notify you of any changes by posting the new Privacy Policy on this page.",
+                "target": true,
+                "paragraph_id": "p000072",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "2",
+                "section_heading_id": "s000089",
+                "section_heading": "Changes To This Privacy Policy",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000092",
+                "text": "We will let you know via email and/or a prominent notice on our Service, prior to the change becoming effective and update the \"effective date\" at the top of this Privacy Policy.",
+                "target": true,
+                "paragraph_id": "p000073",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000089",
+                "section_heading": "Changes To This Privacy Policy",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000093",
+                "text": "You are advised to review this Privacy Policy periodically for any changes.",
+                "target": true,
+                "paragraph_id": "p000074",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000089",
+                "section_heading": "Changes To This Privacy Policy",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000094",
+                "text": "Changes to this Privacy Policy are effective when they are posted on this page.",
+                "target": true,
+                "paragraph_id": "p000074",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "2",
+                "section_heading_id": "s000089",
+                "section_heading": "Changes To This Privacy Policy",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000095",
+                "text": "Contact Us",
+                "target": true,
+                "paragraph_id": "p000075",
+                "paragraph_role": "heading",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000095",
+                "section_heading": "Contact Us",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000096",
+                "text": "If you have any questions about this Privacy Policy, please contact us:",
+                "target": true,
+                "paragraph_id": "p000076",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000095",
+                "section_heading": "Contact Us",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000097",
+                "text": "By email: collo2019cn@gmail.com",
+                "target": true,
+                "paragraph_id": "p000077",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000095",
+                "section_heading": "Contact Us",
+                "list_anchor_id": "s000096",
+                "list_anchor": "If you have any questions about this Privacy Policy, please contact us:",
+                "composed_with_anchor": "If you have any questions about this Privacy Policy, please contact us: By email: collo2019cn@gmail.com"
+              },
+              {
+                "id": "s000098",
+                "text": "Google Sites",
+                "target": true,
+                "paragraph_id": "p000078",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000095",
+                "section_heading": "Contact Us",
+                "list_anchor_id": "s000096",
+                "list_anchor": "If you have any questions about this Privacy Policy, please contact us:",
+                "composed_with_anchor": "If you have any questions about this Privacy Policy, please contact us: Google Sites"
+              },
+              {
+                "id": "s000099",
+                "text": "Report abuse",
+                "target": true,
+                "paragraph_id": "p000079",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000095",
+                "section_heading": "Contact Us",
+                "list_anchor_id": "s000096",
+                "list_anchor": "If you have any questions about this Privacy Policy, please contact us:",
+                "composed_with_anchor": "If you have any questions about this Privacy Policy, please contact us: Report abuse"
+              },
+              {
+                "id": "s000100",
+                "text": "Google Sites",
+                "target": true,
+                "paragraph_id": "p000080",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000095",
+                "section_heading": "Contact Us",
+                "list_anchor_id": "s000096",
+                "list_anchor": "If you have any questions about this Privacy Policy, please contact us:",
+                "composed_with_anchor": "If you have any questions about this Privacy Policy, please contact us: Google Sites"
+              },
+              {
+                "id": "s000101",
+                "text": "Report abuse",
+                "target": true,
+                "paragraph_id": "p000081",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000095",
+                "section_heading": "Contact Us",
+                "list_anchor_id": "s000096",
+                "list_anchor": "If you have any questions about this Privacy Policy, please contact us:",
+                "composed_with_anchor": "If you have any questions about this Privacy Policy, please contact us: Report abuse"
+              }
+            ],
+            "target_ids": [
+              "s000084",
+              "s000085",
+              "s000086",
+              "s000087",
+              "s000088",
+              "s000089",
+              "s000090",
+              "s000091",
+              "s000092",
+              "s000093",
+              "s000094",
+              "s000095",
+              "s000096",
+              "s000097",
+              "s000098",
+              "s000099",
+              "s000100",
+              "s000101"
+            ]
+          },
+          "response": {
+            "decisions": [
+              {
+                "id": "s000084",
+                "label": "none",
+                "basis": "policy_meta_or_heading",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "",
+                "evidence": ""
+              },
+              {
+                "id": "s000085",
+                "label": "none",
+                "basis": "no_data_operation",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "",
+                "evidence": ""
+              },
+              {
+                "id": "s000086",
+                "label": "processing_and_minimization",
+                "basis": "negative_operation",
+                "practice_scope": "operator_or_partner_practice",
+                "data_operation": "collect_or_receive",
+                "operation_evidence": "do not knowingly collect personally identifiable information",
+                "limit_dimension": "data_scope",
+                "limiting_evidence": "from anyone under the age of 18",
+                "evidence_source_id": "s000086",
+                "evidence": "We do not knowingly collect personally identifiable information from anyone under the age of 18."
+              },
+              {
+                "id": "s000087",
+                "label": "none",
+                "basis": "right_or_request_only",
+                "practice_scope": "data_subject_right_or_request",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "",
+                "evidence": ""
+              },
+              {
+                "id": "s000088",
+                "label": "processing_and_minimization",
+                "basis": "conditional_deletion_or_anonymization",
+                "practice_scope": "operator_or_partner_practice",
+                "data_operation": "delete_or_erase",
+                "operation_evidence": "take steps to remove that information from our servers",
+                "limit_dimension": "occurrence_condition",
+                "limiting_evidence": "If we become aware that we have collected Personal Data from children without verification of parental consent",
+                "evidence_source_id": "s000088",
+                "evidence": "If we become aware that we have collected Personal Data from children without verification of parental consent, we take steps to remove that information from our servers."
+              },
+              {
+                "id": "s000089",
+                "label": "none",
+                "basis": "policy_meta_or_heading",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "",
+                "evidence": ""
+              },
+              {
+                "id": "s000090",
+                "label": "none",
+                "basis": "no_data_operation",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "",
+                "evidence": ""
+              },
+              {
+                "id": "s000091",
+                "label": "none",
+                "basis": "policy_meta_or_heading",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "",
+                "evidence": ""
+              },
+              {
+                "id": "s000092",
+                "label": "none",
+                "basis": "policy_meta_or_heading",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "",
+                "evidence": ""
+              },
+              {
+                "id": "s000093",
+                "label": "none",
+                "basis": "no_data_operation",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "",
+                "evidence": ""
+              },
+              {
+                "id": "s000094",
+                "label": "none",
+                "basis": "policy_meta_or_heading",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "",
+                "evidence": ""
+              },
+              {
+                "id": "s000095",
+                "label": "none",
+                "basis": "policy_meta_or_heading",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "",
+                "evidence": ""
+              },
+              {
+                "id": "s000096",
+                "label": "none",
+                "basis": "no_data_operation",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "",
+                "evidence": ""
+              },
+              {
+                "id": "s000097",
+                "label": "none",
+                "basis": "invalid_or_nonpolicy_text",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "",
+                "evidence": ""
+              },
+              {
+                "id": "s000098",
+                "label": "none",
+                "basis": "invalid_or_nonpolicy_text",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "",
+                "evidence": ""
+              },
+              {
+                "id": "s000099",
+                "label": "none",
+                "basis": "invalid_or_nonpolicy_text",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "",
+                "evidence": ""
+              },
+              {
+                "id": "s000100",
+                "label": "none",
+                "basis": "invalid_or_nonpolicy_text",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "",
+                "evidence": ""
+              },
+              {
+                "id": "s000101",
+                "label": "none",
+                "basis": "invalid_or_nonpolicy_text",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "",
+                "evidence": ""
+              }
+            ]
+          },
+          "accepted_ids": [
+            "s000084",
+            "s000085",
+            "s000086",
+            "s000087",
+            "s000088",
+            "s000089",
+            "s000090",
+            "s000091",
+            "s000092",
+            "s000093",
+            "s000094",
+            "s000095",
+            "s000096",
+            "s000097",
+            "s000098",
+            "s000099",
+            "s000100",
+            "s000101"
+          ],
+          "unresolved_ids": [],
+          "validation_errors": [],
+          "usage": {
+            "prompt_tokens": 3975,
+            "completion_tokens": 2984,
+            "total_tokens": 6959
+          }
+        }
+      ]
+    }
+  ]
+}

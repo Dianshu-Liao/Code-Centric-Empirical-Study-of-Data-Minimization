@@ -1,0 +1,401 @@
+=== FILE: AndroidManifest.xml ===
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    package="com.example.apitokenapp">
+
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+
+    <application
+        android:allowBackup="true"
+        android:icon="@mipmap/ic_launcher"
+        android:label="@string/app_name"
+        android:roundIcon="@mipmap/ic_launcher_round"
+        android:supportsRtl="true"
+        android:theme="@style/Theme.AppCompat.Light.DarkActionBar"
+        android:usesCleartextTraffic="true">
+        <activity
+            android:name=".MainActivity"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+    </application>
+
+</manifest>
+
+=== FILE: res/layout/activity_main.xml ===
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:padding="16dp">
+
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="API Token Manager"
+        android:textSize="24sp"
+        android:textStyle="bold"
+        android:gravity="center"
+        android:layout_marginBottom="24dp" />
+
+    <EditText
+        android:id="@+id/etApiToken"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:hint="Enter API Token"
+        android:inputType="text"
+        android:layout_marginBottom="16dp" />
+
+    <Button
+        android:id="@+id/btnSaveToken"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="Save Token"
+        android:layout_marginBottom="16dp" />
+
+    <EditText
+        android:id="@+id/etApiUrl"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:hint="Enter API URL"
+        android:inputType="textUri"
+        android:text="https://jsonplaceholder.typicode.com/posts/1"
+        android:layout_marginBottom="16dp" />
+
+    <Button
+        android:id="@+id/btnCallApi"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="Call API"
+        android:layout_marginBottom="16dp" />
+
+    <Button
+        android:id="@+id/btnClearToken"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="Clear Token"
+        android:layout_marginBottom="16dp" />
+
+    <ScrollView
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1">
+
+        <TextView
+            android:id="@+id/tvResponse"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Response will appear here..."
+            android:textSize="14sp"
+            android:padding="8dp"
+            android:background="#F0F0F0" />
+    </ScrollView>
+
+</LinearLayout>
+
+=== FILE: res/values/strings.xml ===
+<resources>
+    <string name="app_name">API Token App</string>
+</resources>
+
+=== FILE: MainActivity.java ===
+package com.example.apitokenapp;
+
+import android.os.Bundle;
+import android.view.View;
+import android.widget.Button;
+import android.widget.EditText;
+import android.widget.TextView;
+import android.widget.Toast;
+
+import androidx.appcompat.app.AppCompatActivity;
+
+public class MainActivity extends AppCompatActivity {
+
+    private EditText etApiToken;
+    private EditText etApiUrl;
+    private Button btnSaveToken;
+    private Button btnCallApi;
+    private Button btnClearToken;
+    private TextView tvResponse;
+
+    private TokenManager tokenManager;
+    private ApiService apiService;
+
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        setContentView(R.layout.activity_main);
+
+        initializeViews();
+        tokenManager = new TokenManager(this);
+        apiService = new ApiService();
+
+        loadSavedToken();
+        setupListeners();
+    }
+
+    private void initializeViews() {
+        etApiToken = findViewById(R.id.etApiToken);
+        etApiUrl = findViewById(R.id.etApiUrl);
+        btnSaveToken = findViewById(R.id.btnSaveToken);
+        btnCallApi = findViewById(R.id.btnCallApi);
+        btnClearToken = findViewById(R.id.btnClearToken);
+        tvResponse = findViewById(R.id.tvResponse);
+    }
+
+    private void loadSavedToken() {
+        String savedToken = tokenManager.getToken();
+        if (savedToken != null && !savedToken.isEmpty()) {
+            etApiToken.setText(savedToken);
+            tvResponse.setText("Saved token loaded: " + savedToken);
+        }
+    }
+
+    private void setupListeners() {
+        btnSaveToken.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                saveToken();
+            }
+        });
+
+        btnCallApi.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                callApi();
+            }
+        });
+
+        btnClearToken.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                clearToken();
+            }
+        });
+    }
+
+    private void saveToken() {
+        String token = etApiToken.getText().toString().trim();
+        if (token.isEmpty()) {
+            Toast.makeText(this, "Please enter a token", Toast.LENGTH_SHORT).show();
+            return;
+        }
+
+        tokenManager.saveToken(token);
+        Toast.makeText(this, "Token saved successfully", Toast.LENGTH_SHORT).show();
+        tvResponse.setText("Token saved: " + token);
+    }
+
+    private void callApi() {
+        String token = tokenManager.getToken();
+        if (token == null || token.isEmpty()) {
+            Toast.makeText(this, "Please save a token first", Toast.LENGTH_SHORT).show();
+            return;
+        }
+
+        String url = etApiUrl.getText().toString().trim();
+        if (url.isEmpty()) {
+            Toast.makeText(this, "Please enter an API URL", Toast.LENGTH_SHORT).show();
+            return;
+        }
+
+        tvResponse.setText("Calling API...");
+
+        apiService.callApi(url, token, new ApiService.ApiCallback() {
+            @Override
+            public void onSuccess(String response) {
+                runOnUiThread(new Runnable() {
+                    @Override
+                    public void run() {
+                        tvResponse.setText("Response:\n\n" + response);
+                    }
+                });
+            }
+
+            @Override
+            public void onError(String error) {
+                runOnUiThread(new Runnable() {
+                    @Override
+                    public void run() {
+                        tvResponse.setText("Error:\n\n" + error);
+                        Toast.makeText(MainActivity.this, "API call failed", Toast.LENGTH_SHORT).show();
+                    }
+                });
+            }
+        });
+    }
+
+    private void clearToken() {
+        tokenManager.clearToken();
+        etApiToken.setText("");
+        tvResponse.setText("Token cleared");
+        Toast.makeText(this, "Token cleared", Toast.LENGTH_SHORT).show();
+    }
+}
+
+=== FILE: TokenManager.java ===
+package com.example.apitokenapp;
+
+import android.content.Context;
+import android.content.SharedPreferences;
+
+public class TokenManager {
+
+    private static final String PREF_NAME = "ApiTokenPrefs";
+    private static final String KEY_API_TOKEN = "api_token";
+
+    private SharedPreferences sharedPreferences;
+
+    public TokenManager(Context context) {
+        sharedPreferences = context.getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE);
+    }
+
+    public void saveToken(String token) {
+        SharedPreferences.Editor editor = sharedPreferences.edit();
+        editor.putString(KEY_API_TOKEN, token);
+        editor.apply();
+    }
+
+    public String getToken() {
+        return sharedPreferences.getString(KEY_API_TOKEN, null);
+    }
+
+    public void clearToken() {
+        SharedPreferences.Editor editor = sharedPreferences.edit();
+        editor.remove(KEY_API_TOKEN);
+        editor.apply();
+    }
+
+    public boolean hasToken() {
+        String token = getToken();
+        return token != null && !token.isEmpty();
+    }
+}
+
+=== FILE: ApiService.java ===
+package com.example.apitokenapp;
+
+import java.io.BufferedReader;
+import java.io.InputStreamReader;
+import java.net.HttpURLConnection;
+import java.net.URL;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+
+public class ApiService {
+
+    private ExecutorService executorService;
+
+    public ApiService() {
+        executorService = Executors.newSingleThreadExecutor();
+    }
+
+    public interface ApiCallback {
+        void onSuccess(String response);
+        void onError(String error);
+    }
+
+    public void callApi(String urlString, String token, ApiCallback callback) {
+        executorService.execute(new Runnable() {
+            @Override
+            public void run() {
+                HttpURLConnection connection = null;
+                BufferedReader reader = null;
+
+                try {
+                    URL url = new URL(urlString);
+                    connection = (HttpURLConnection) url.openConnection();
+                    connection.setRequestMethod("GET");
+                    connection.setRequestProperty("Authorization", "Bearer " + token);
+                    connection.setRequestProperty("Content-Type", "application/json");
+                    connection.setConnectTimeout(10000);
+                    connection.setReadTimeout(10000);
+
+                    int responseCode = connection.getResponseCode();
+
+                    if (responseCode == HttpURLConnection.HTTP_OK) {
+                        reader = new BufferedReader(new InputStreamReader(connection.getInputStream()));
+                        StringBuilder response = new StringBuilder();
+                        String line;
+
+                        while ((line = reader.readLine()) != null) {
+                            response.append(line).append("\n");
+                        }
+
+                        callback.onSuccess(response.toString());
+                    } else {
+                        reader = new BufferedReader(new InputStreamReader(connection.getErrorStream()));
+                        StringBuilder errorResponse = new StringBuilder();
+                        String line;
+
+                        while ((line = reader.readLine()) != null) {
+                            errorResponse.append(line).append("\n");
+                        }
+
+                        callback.onError("HTTP " + responseCode + ": " + errorResponse.toString());
+                    }
+
+                } catch (Exception e) {
+                    callback.onError("Exception: " + e.getMessage());
+                } finally {
+                    if (reader != null) {
+                        try {
+                            reader.close();
+                        } catch (Exception e) {
+                            e.printStackTrace();
+                        }
+                    }
+                    if (connection != null) {
+                        connection.disconnect();
+                    }
+                }
+            }
+        });
+    }
+
+    public void shutdown() {
+        if (executorService != null && !executorService.isShutdown()) {
+            executorService.shutdown();
+        }
+    }
+}
+
+=== FILE: build.gradle ===
+plugins {
+    id 'com.android.application'
+}
+
+android {
+    compileSdk 33
+
+    defaultConfig {
+        applicationId "com.example.apitokenapp"
+        minSdk 21
+        targetSdk 33
+        versionCode 1
+        versionName "1.0"
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_1_8
+        targetCompatibility JavaVersion.VERSION_1_8
+    }
+}
+
+dependencies {
+    implementation 'androidx.appcompat:appcompat:1.6.1'
+    implementation 'com.google.android.material:material:1.9.0'
+}

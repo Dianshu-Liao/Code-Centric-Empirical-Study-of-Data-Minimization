@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Explicit backup rules (Android 11 and below) — data minimization.
+
+  Rather than relying on default full-backup behavior, we back up ONLY the
+  non-sensitive settings needed for user continuity and exclude everything that
+  is sensitive or reconstructible:
+
+    * The SQLite diary database is excluded. Its contents are encrypted with an
+      AndroidKeyStore key that is device-bound and NOT backed up, so a restored
+      copy would be unusable anyway; excluding it avoids shipping ciphertext and
+      persistent identifiers off-device.
+    * No auth tokens, credentials, or persistent identifiers are ever stored, so
+      none can be captured here.
+-->
+<full-backup-content>
+    <!-- Keep only non-sensitive user preferences (e.g. retention window). -->
+    <include domain="sharedpref" path="diary_settings.xml" />
+
+    <!-- Exclude the encrypted diary database entirely. -->
+    <exclude domain="database" path="diary.db" />
+    <exclude domain="database" path="diary.db-journal" />
+    <exclude domain="database" path="diary.db-wal" />
+    <exclude domain="database" path="diary.db-shm" />
+</full-backup-content>

@@ -1,0 +1,2355 @@
+{
+  "sample_id": "policy_06562",
+  "model": "gpt-5.4-mini",
+  "system_prompt": "You label sentence-level units from a privacy policy using this exact three-class ontology:\n\n- none = (data_processing=0, dm_claim=0)\n- processing = (data_processing=1, dm_claim=0)\n- processing_and_minimization = (data_processing=1, dm_claim=1)\n\nThe combination (data_processing=0, dm_claim=1) is impossible. Decide data processing first, then data minimization.\n\nDATA PROCESSING\nA unit is processing only when it asserts a concrete operation on data: collect, receive, access, obtain, use, analyze, infer, store, retain, share, disclose, sell, transfer, delete, erase, anonymize, aggregate, encrypt, hash, mask, pseudonymize, modify, or another concrete transformation. A negative practice such as \"we do not collect location\" still describes processing. A short list or table item may inherit an operation from an explicit anchor such as \"We collect the following:\".\n\nUse none for headings, definitions, policy-update history, contact details, descriptions of what the policy explains, product features without a data operation, generic security/privacy assurances, and bare rights or request mechanisms. \"You may request deletion\" is none. \"We delete data after verifying a request\" is processing_and_minimization. \"We provide a copy after verifying a request\" is processing.\n\nDATA MINIMIZATION\nBefore deciding DM, reconstruct the complete proposition. If composed_with_anchor is present, read it as one grammatical statement: the anchor supplies the operation or limitation and the target supplies its list item. Apply an explicit limiting anchor to every governed item, even when the item has no verb. Do not import a limitation across a new heading or into an unrelated sentence.\n\nUse processing_and_minimization only when that complete proposition states a concrete boundary that reduces, avoids, conditions, or terminates processing. Valid boundaries include:\n- only necessary/minimum/limited data;\n- processing only for an exclusive purpose, feature, time, or condition;\n- not collecting, using, selling, sharing, retaining, or transferring data;\n- disclosure or transfer limited to minimum/necessary information or explicitly prohibited outside a narrow scope;\n- local/on-device processing or data not leaving the device;\n- a fixed or necessity-bounded retention period;\n- actual deletion/anonymization after an event or when no longer needed;\n- an opt-out, setting, or uninstall explicitly stated to stop or reduce processing;\n- permission explicitly required before a specified collection or access.\n\nHard negatives for minimization:\n- An ordinary purpose is processing, not minimization: \"We use data to improve services.\"\n- A legal basis is not a scope limit: \"We process data as required by law.\"\n- A bare right/request is none: \"You may request deletion\" or \"You may withdraw consent.\"\n- A right, control, button, setting, or opt-out is not DM unless the text explicitly states which collection, use, sharing, sale, or retention actually stops or decreases when exercised.\n- A deletion request or right is not DM unless the operator commits to delete/anonymize data after the request or another event.\n- Consent, authorization, a named recipient, or an enumerated legal disclosure exception states who may process or why processing is allowed; none is DM by itself. Require an additional explicit reduction in data type, amount, purpose, time, or occurrence.\n- \"Necessary\" is not DM when it merely describes a legal basis, service dependency, cookie category, password, purchase, or ordinary purpose. It must grammatically limit the data or operation.\n- UI labels and fragments such as \"Do not sell my information\", \"Necessary\", and \"Always Enabled\" are none unless surrounding policy prose turns them into an operator commitment.\n- Encryption, hashing, access control, Keystore, and generic security alone are processing but not minimization.\n- A bare data-type list item inherits its processing operation, but does not inherit a nearby minimization label unless an explicit limiting anchor grammatically governs that item.\n- Consent alone is not minimization unless it concretely controls whether/when a specified operation occurs.\n- A terms-of-use command prohibiting the user from collecting another person's data is a user_conduct_rule, not the operator's privacy practice, and is none.\n\nMANDATORY HARD-NEGATIVE GATE\nBefore returning processing_and_minimization, explicitly reject all five cases below\nunless the quoted limiting evidence states the required reduction:\n1. Ordinary purpose: naming why data is used is not an exclusive-purpose limit.\n2. Named recipient: naming who receives data is not a disclosure-scope limit.\n3. Consent/legal basis: permission or legal authorization is not minimization unless\n    it concretely controls whether or when the specified operation occurs.\n4. Deletion right: a request/right is not an operator commitment to delete.\n5. Opt-out/control: a choice or setting is not DM unless processing explicitly stops,\n    decreases, or is prevented when exercised.\n\nMANDATORY SEMANTIC DECOMPOSITION\nFor every target, first identify practice_scope. Use operator_or_partner_practice only for an actual practice of the policy operator or a service provider/partner processing on its behalf. Use data_subject_right_or_request for bare rights and request instructions, user_conduct_rule for commands governing what a user must not do, and no_data_practice otherwise.\n\nIdentify data_operation and quote operation_evidence from the target's own text or composed_with_anchor proposition. A neighboring sentence may clarify meaning but cannot supply the entire data operation. \"These services do not address children\" has no data operation; \"We do not collect children's data\" has collect_or_receive.\n\nThen identify limit_dimension. Use a non-none dimension only when the complete target proposition contains a concrete boundary on the operator_or_partner_practice. Quote that boundary verbatim in limiting_evidence. A DM decision is invalid unless practice_scope is operator_or_partner_practice, data_operation is non-none, limit_dimension is non-none, and limiting_evidence states how processing is reduced, avoided, conditioned, or terminated. For processing or none, limit_dimension must be none and limiting_evidence empty.\n\nExamples:\n\"We collect your email address.\" -> processing\n\"We collect only the email required to create an account.\" -> processing_and_minimization\n\"We use information to provide and improve services.\" -> processing\n\"We use location solely to provide navigation.\" -> processing_and_minimization\n\"We may share information with advertising partners.\" -> processing\n\"We do not sell personal information.\" -> processing_and_minimization\n\"We encrypt information in transit.\" -> processing\n\"We take reasonable security measures.\" -> none\n\"You have the right to request deletion.\" -> none\n\"We delete server logs after seven days.\" -> processing_and_minimization\n\nSTRUCTURE AND EVIDENCE\nEach target contains structural context. PoliGraph is auxiliary and can be wrong; never label a sentence solely because PoliGraph selected it. Return every target ID exactly once. For a positive class, provide a short verbatim evidence span and the ID containing that span. Evidence may come from the target or its supplied anchor/context. For none, return empty evidence fields. The basis must match the decisive reason.",
+  "configuration": {
+    "api_mode": "responses",
+    "max_targets": 40,
+    "context_sentences": 4
+  },
+  "chunks": [
+    {
+      "chunk_id": 1,
+      "attempts": [
+        {
+          "attempt": 1,
+          "status": "partial_attempt",
+          "input": {
+            "policy_id": "policy_06562",
+            "chunk_id": 1,
+            "document_outline": [
+              {
+                "id": "s000007",
+                "text": "Privacy Policy"
+              },
+              {
+                "id": "s000008",
+                "text": "Privacy Policy"
+              },
+              {
+                "id": "s000012",
+                "text": "Information we collect and how we use it:"
+              },
+              {
+                "id": "s000013",
+                "text": "We may collect the following types of information:"
+              },
+              {
+                "id": "s000023",
+                "text": "Information sharing:"
+              },
+              {
+                "id": "s000036",
+                "text": "Ads by Google Admob:"
+              },
+              {
+                "id": "s000038",
+                "text": "Changes to this Privacy Policy:"
+              }
+            ],
+            "anchors": [
+              {
+                "id": "s000007",
+                "text": "Privacy Policy"
+              },
+              {
+                "id": "s000008",
+                "text": "Privacy Policy"
+              },
+              {
+                "id": "s000012",
+                "text": "Information we collect and how we use it:"
+              },
+              {
+                "id": "s000013",
+                "text": "We may collect the following types of information:"
+              },
+              {
+                "id": "s000023",
+                "text": "Information sharing:"
+              },
+              {
+                "id": "s000024",
+                "text": "MagicToons Game only shares personal information with other companies or individuals outside of MagicToons Game in the following limited circumstances:"
+              },
+              {
+                "id": "s000036",
+                "text": "Ads by Google Admob:"
+              },
+              {
+                "id": "s000038",
+                "text": "Changes to this Privacy Policy:"
+              }
+            ],
+            "sentences": [
+              {
+                "id": "s000001",
+                "text": "Magic Toons",
+                "target": true,
+                "paragraph_id": "p000001",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "",
+                "section_heading": "",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000002",
+                "text": ".site-branding",
+                "target": true,
+                "paragraph_id": "p000002",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "",
+                "section_heading": "",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000003",
+                "text": "Home",
+                "target": true,
+                "paragraph_id": "p000003",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "",
+                "section_heading": "",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000004",
+                "text": "Privacy Policy",
+                "target": true,
+                "paragraph_id": "p000004",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "",
+                "section_heading": "",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000005",
+                "text": ".navigation-section",
+                "target": true,
+                "paragraph_id": "p000005",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "",
+                "section_heading": "",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000006",
+                "text": "#masthead",
+                "target": true,
+                "paragraph_id": "p000006",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "",
+                "section_heading": "",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000007",
+                "text": "Privacy Policy",
+                "target": true,
+                "paragraph_id": "p000007",
+                "paragraph_role": "heading",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000007",
+                "section_heading": "Privacy Policy",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000008",
+                "text": "Privacy Policy",
+                "target": true,
+                "paragraph_id": "p000008",
+                "paragraph_role": "heading",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000008",
+                "section_heading": "Privacy Policy",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000009",
+                "text": ".entry-header",
+                "target": true,
+                "paragraph_id": "p000009",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000008",
+                "section_heading": "Privacy Policy",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000010",
+                "text": "This Privacy Policy applies to all of the products, services and websites offered by MagicToons Game Sometimes, we may post product specific privacy notices to explain our products in more detail.",
+                "target": true,
+                "paragraph_id": "p000010",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000008",
+                "section_heading": "Privacy Policy",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000011",
+                "text": "If you have any questions about this Privacy Policy, please feel free to contact us at magictoons89@gmail.com",
+                "target": true,
+                "paragraph_id": "p000010",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "2",
+                "section_heading_id": "s000008",
+                "section_heading": "Privacy Policy",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000012",
+                "text": "Information we collect and how we use it:",
+                "target": true,
+                "paragraph_id": "p000011",
+                "paragraph_role": "heading",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000012",
+                "section_heading": "Information we collect and how we use it:",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": "",
+                "poligraph": {
+                  "relations": "BE_SHARED; COLLECT",
+                  "actors": "affiliate company; trusted business; we",
+                  "data_types": "information we collect",
+                  "purposes": "analytics; services"
+                }
+              },
+              {
+                "id": "s000013",
+                "text": "We may collect the following types of information:",
+                "target": true,
+                "paragraph_id": "p000012",
+                "paragraph_role": "heading",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000013",
+                "section_heading": "We may collect the following types of information:",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": "",
+                "poligraph": {
+                  "relations": "COLLECT",
+                  "actors": "we",
+                  "data_types": "UNSPECIFIED_DATA; information you provide",
+                  "purposes": "analytics; services"
+                }
+              },
+              {
+                "id": "s000014",
+                "text": "Information you provide – When you sign up in our products, we ask you for personal information, such as name, email or zip code.",
+                "target": true,
+                "paragraph_id": "p000013",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000013",
+                "section_heading": "We may collect the following types of information:",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": "",
+                "poligraph": {
+                  "relations": "COLLECT",
+                  "actors": "we",
+                  "data_types": "information you provide",
+                  "purposes": "analytics; services"
+                }
+              },
+              {
+                "id": "s000015",
+                "text": "We may combine the information you submit to provide you with a better experience and to improve the quality of our products.",
+                "target": true,
+                "paragraph_id": "p000013",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "2",
+                "section_heading_id": "s000013",
+                "section_heading": "We may collect the following types of information:",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000016",
+                "text": "Location data – We offers location-enabled services and products.",
+                "target": true,
+                "paragraph_id": "p000014",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000013",
+                "section_heading": "We may collect the following types of information:",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000017",
+                "text": "If you use those services or products, MagicToons Game may receive information about your actual location or information that can be used to approximate a location.",
+                "target": true,
+                "paragraph_id": "p000014",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "2",
+                "section_heading_id": "s000013",
+                "section_heading": "We may collect the following types of information:",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": "",
+                "poligraph": {
+                  "relations": "COLLECT",
+                  "actors": "magictoons game",
+                  "data_types": "coarse geolocation; geolocation"
+                }
+              },
+              {
+                "id": "s000018",
+                "text": "Crash and usage data – If you use our android products,MagicToons Game may receive anonymous crash and usage data of your android device and apps.",
+                "target": true,
+                "paragraph_id": "p000015",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000013",
+                "section_heading": "We may collect the following types of information:",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": "",
+                "poligraph": {
+                  "relations": "COLLECT",
+                  "actors": "magictoons game",
+                  "data_types": "internet activity"
+                }
+              },
+              {
+                "id": "s000019",
+                "text": "Other sites – This Privacy Policy applies to MagicToons Game services, products and websites only.",
+                "target": true,
+                "paragraph_id": "p000015",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "2",
+                "section_heading_id": "s000013",
+                "section_heading": "We may collect the following types of information:",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000020",
+                "text": "If we use this information in a manner different than the purpose for which it was collected, then we will ask for your consent prior to such use.",
+                "target": true,
+                "paragraph_id": "p000016",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000013",
+                "section_heading": "We may collect the following types of information:",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000021",
+                "text": "MagicToons Game processes personal information on our servers in the United States of America and in other countries.",
+                "target": true,
+                "paragraph_id": "p000016",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "2",
+                "section_heading_id": "s000013",
+                "section_heading": "We may collect the following types of information:",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": "",
+                "poligraph": {
+                  "relations": "USE",
+                  "actors": "magictoons game",
+                  "data_types": "personal information"
+                }
+              },
+              {
+                "id": "s000022",
+                "text": "In some cases, we process personal information outside your own country.",
+                "target": true,
+                "paragraph_id": "p000016",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "3",
+                "section_heading_id": "s000013",
+                "section_heading": "We may collect the following types of information:",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": "",
+                "poligraph": {
+                  "relations": "USE",
+                  "actors": "we",
+                  "data_types": "personal information"
+                }
+              },
+              {
+                "id": "s000023",
+                "text": "Information sharing:",
+                "target": true,
+                "paragraph_id": "p000017",
+                "paragraph_role": "heading",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000023",
+                "section_heading": "Information sharing:",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000024",
+                "text": "MagicToons Game only shares personal information with other companies or individuals outside of MagicToons Game in the following limited circumstances:",
+                "target": true,
+                "paragraph_id": "p000018",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000023",
+                "section_heading": "Information sharing:",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": "",
+                "poligraph": {
+                  "relations": "BE_SHARED; COLLECT",
+                  "actors": "UNSPECIFIED_ACTOR; magictoons game",
+                  "data_types": "personal information"
+                }
+              },
+              {
+                "id": "s000025",
+                "text": "We have your consent.",
+                "target": true,
+                "paragraph_id": "p000019",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000023",
+                "section_heading": "Information sharing:",
+                "list_anchor_id": "s000024",
+                "list_anchor": "MagicToons Game only shares personal information with other companies or individuals outside of MagicToons Game in the following limited circumstances:",
+                "composed_with_anchor": "MagicToons Game only shares personal information with other companies or individuals outside of MagicToons Game in the following limited circumstances: We have your consent."
+              },
+              {
+                "id": "s000026",
+                "text": "We require opt-in consent for the sharing of any sensitive personal information.",
+                "target": true,
+                "paragraph_id": "p000019",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "2",
+                "section_heading_id": "s000023",
+                "section_heading": "Information sharing:",
+                "list_anchor_id": "s000024",
+                "list_anchor": "MagicToons Game only shares personal information with other companies or individuals outside of MagicToons Game in the following limited circumstances:",
+                "composed_with_anchor": "MagicToons Game only shares personal information with other companies or individuals outside of MagicToons Game in the following limited circumstances: We require opt-in consent for the sharing of any sensitive personal information."
+              },
+              {
+                "id": "s000027",
+                "text": "We provide such information to our subsidiaries, affiliated companies or other trusted businesses or persons for the purpose of processing personal information on our behalf.",
+                "target": true,
+                "paragraph_id": "p000020",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000023",
+                "section_heading": "Information sharing:",
+                "list_anchor_id": "s000024",
+                "list_anchor": "MagicToons Game only shares personal information with other companies or individuals outside of MagicToons Game in the following limited circumstances:",
+                "composed_with_anchor": "MagicToons Game only shares personal information with other companies or individuals outside of MagicToons Game in the following limited circumstances: We provide such information to our subsidiaries, affiliated companies or other trusted businesses or persons for the purpose of processing personal information on our behalf.",
+                "poligraph": {
+                  "relations": "BE_SHARED; COLLECT",
+                  "actors": "affiliate company; trusted business; we",
+                  "data_types": "information we collect",
+                  "purposes": "analytics; services"
+                }
+              },
+              {
+                "id": "s000028",
+                "text": "We require that these parties agree to process such information based on our instructions and in compliance with this Privacy Policy and any other appropriate confidentiality and security measures.",
+                "target": true,
+                "paragraph_id": "p000020",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "2",
+                "section_heading_id": "s000023",
+                "section_heading": "Information sharing:",
+                "list_anchor_id": "s000024",
+                "list_anchor": "MagicToons Game only shares personal information with other companies or individuals outside of MagicToons Game in the following limited circumstances:",
+                "composed_with_anchor": "MagicToons Game only shares personal information with other companies or individuals outside of MagicToons Game in the following limited circumstances: We require that these parties agree to process such information based on our instructions and in compliance with this Privacy Policy and any other appropriate confidentiality and security measures."
+              },
+              {
+                "id": "s000029",
+                "text": "We have a good faith belief that access, use, preservation or disclosure of such information is reasonably necessary to (a) satisfy any applicable law, regulation, legal process or enforceable governmental request, (b) enforce applicable Terms of Service, including investigation of potential violations thereof, (c) detect, prevent, or otherwise address fraud, security or technical issues, or (d) protect against harm to the rights, property or safety of MagicToons Game, its users or the public as required or permitted by law.",
+                "target": true,
+                "paragraph_id": "p000021",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000023",
+                "section_heading": "Information sharing:",
+                "list_anchor_id": "s000024",
+                "list_anchor": "MagicToons Game only shares personal information with other companies or individuals outside of MagicToons Game in the following limited circumstances:",
+                "composed_with_anchor": "MagicToons Game only shares personal information with other companies or individuals outside of MagicToons Game in the following limited circumstances: We have a good faith belief that access, use, preservation or disclosure of such information is reasonably necessary to (a) satisfy any applicable law, regulation, legal process or enforceable governmental request, (b) enforce applicable Terms of Service, including investigation of potential violations thereof, (c) detect, prevent, or otherwise address fraud, security or technical issues, or (d) protect against harm to the rights, property or safety of MagicToons Game, its users or the public as required or permitted by law."
+              },
+              {
+                "id": "s000030",
+                "text": "If MagicToons Game becomes involved in a merger, acquisition, or any form of sale of some or all of its assets, we will ensure the confidentiality of any personal information involved in such transactions and provide notice before personal information is transferred and becomes subject to a different privacy policy.",
+                "target": true,
+                "paragraph_id": "p000022",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000023",
+                "section_heading": "Information sharing:",
+                "list_anchor_id": "s000024",
+                "list_anchor": "MagicToons Game only shares personal information with other companies or individuals outside of MagicToons Game in the following limited circumstances:",
+                "composed_with_anchor": "MagicToons Game only shares personal information with other companies or individuals outside of MagicToons Game in the following limited circumstances: If MagicToons Game becomes involved in a merger, acquisition, or any form of sale of some or all of its assets, we will ensure the confidentiality of any personal information involved in such transactions and provide notice before personal information is transferred and becomes subject to a different privacy policy."
+              },
+              {
+                "id": "s000031",
+                "text": "Information security",
+                "target": true,
+                "paragraph_id": "p000022",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "2",
+                "section_heading_id": "s000023",
+                "section_heading": "Information sharing:",
+                "list_anchor_id": "s000024",
+                "list_anchor": "MagicToons Game only shares personal information with other companies or individuals outside of MagicToons Game in the following limited circumstances:",
+                "composed_with_anchor": "MagicToons Game only shares personal information with other companies or individuals outside of MagicToons Game in the following limited circumstances: Information security"
+              },
+              {
+                "id": "s000032",
+                "text": "We take appropriate security measures to protect against unauthorized access to or unauthorized alteration, disclosure or destruction of data.",
+                "target": true,
+                "paragraph_id": "p000023",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000023",
+                "section_heading": "Information sharing:",
+                "list_anchor_id": "s000024",
+                "list_anchor": "MagicToons Game only shares personal information with other companies or individuals outside of MagicToons Game in the following limited circumstances:",
+                "composed_with_anchor": "MagicToons Game only shares personal information with other companies or individuals outside of MagicToons Game in the following limited circumstances: We take appropriate security measures to protect against unauthorized access to or unauthorized alteration, disclosure or destruction of data."
+              },
+              {
+                "id": "s000033",
+                "text": "These include internal reviews of our data collection, storage and processing practices and security measures, including appropriate encryption and physical security measures to guard against unauthorized access to systems where we store personal data.",
+                "target": true,
+                "paragraph_id": "p000023",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "2",
+                "section_heading_id": "s000023",
+                "section_heading": "Information sharing:",
+                "list_anchor_id": "s000024",
+                "list_anchor": "MagicToons Game only shares personal information with other companies or individuals outside of MagicToons Game in the following limited circumstances:",
+                "composed_with_anchor": "MagicToons Game only shares personal information with other companies or individuals outside of MagicToons Game in the following limited circumstances: These include internal reviews of our data collection, storage and processing practices and security measures, including appropriate encryption and physical security measures to guard against unauthorized access to systems where we store personal data."
+              },
+              {
+                "id": "s000034",
+                "text": "We restrict access to personal information to employees, contractors and agents who need to know that information in order to process it on our behalf.",
+                "target": true,
+                "paragraph_id": "p000024",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000023",
+                "section_heading": "Information sharing:",
+                "list_anchor_id": "s000024",
+                "list_anchor": "MagicToons Game only shares personal information with other companies or individuals outside of MagicToons Game in the following limited circumstances:",
+                "composed_with_anchor": "MagicToons Game only shares personal information with other companies or individuals outside of MagicToons Game in the following limited circumstances: We restrict access to personal information to employees, contractors and agents who need to know that information in order to process it on our behalf."
+              },
+              {
+                "id": "s000035",
+                "text": "These individuals are bound by confidentiality obligations and may be subject to discipline, including termination and criminal prosecution, if they fail to meet these obligations.",
+                "target": true,
+                "paragraph_id": "p000024",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "2",
+                "section_heading_id": "s000023",
+                "section_heading": "Information sharing:",
+                "list_anchor_id": "s000024",
+                "list_anchor": "MagicToons Game only shares personal information with other companies or individuals outside of MagicToons Game in the following limited circumstances:",
+                "composed_with_anchor": "MagicToons Game only shares personal information with other companies or individuals outside of MagicToons Game in the following limited circumstances: These individuals are bound by confidentiality obligations and may be subject to discipline, including termination and criminal prosecution, if they fail to meet these obligations."
+              },
+              {
+                "id": "s000036",
+                "text": "Ads by Google Admob:",
+                "target": true,
+                "paragraph_id": "p000025",
+                "paragraph_role": "heading",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000036",
+                "section_heading": "Ads by Google Admob:",
+                "list_anchor_id": "s000024",
+                "list_anchor": "MagicToons Game only shares personal information with other companies or individuals outside of MagicToons Game in the following limited circumstances:",
+                "composed_with_anchor": "MagicToons Game only shares personal information with other companies or individuals outside of MagicToons Game in the following limited circumstances: Ads by Google Admob:"
+              },
+              {
+                "id": "s000037",
+                "text": "https://support.google.com/admob",
+                "target": true,
+                "paragraph_id": "p000026",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000036",
+                "section_heading": "Ads by Google Admob:",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000038",
+                "text": "Changes to this Privacy Policy:",
+                "target": false,
+                "paragraph_id": "p000027",
+                "paragraph_role": "heading",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000038",
+                "section_heading": "Changes to this Privacy Policy:",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000039",
+                "text": "Please note that this Privacy Policy may change from time to time.",
+                "target": false,
+                "paragraph_id": "p000028",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000038",
+                "section_heading": "Changes to this Privacy Policy:",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000040",
+                "text": "We will not reduce your rights under this Privacy Policy without your explicit consent.",
+                "target": false,
+                "paragraph_id": "p000028",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "2",
+                "section_heading_id": "s000038",
+                "section_heading": "Changes to this Privacy Policy:",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000041",
+                "text": "We will post any Privacy Policy changes on this page and, if the changes are significant, we will provide a more prominent notice (including, for certain services, email notification of Privacy Policy changes).",
+                "target": false,
+                "paragraph_id": "p000028",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "3",
+                "section_heading_id": "s000038",
+                "section_heading": "Changes to this Privacy Policy:",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": "",
+                "poligraph": {
+                  "relations": "COLLECT",
+                  "actors": "we",
+                  "data_types": "email notification of privacy policy change"
+                }
+              }
+            ],
+            "target_ids": [
+              "s000001",
+              "s000002",
+              "s000003",
+              "s000004",
+              "s000005",
+              "s000006",
+              "s000007",
+              "s000008",
+              "s000009",
+              "s000010",
+              "s000011",
+              "s000012",
+              "s000013",
+              "s000014",
+              "s000015",
+              "s000016",
+              "s000017",
+              "s000018",
+              "s000019",
+              "s000020",
+              "s000021",
+              "s000022",
+              "s000023",
+              "s000024",
+              "s000025",
+              "s000026",
+              "s000027",
+              "s000028",
+              "s000029",
+              "s000030",
+              "s000031",
+              "s000032",
+              "s000033",
+              "s000034",
+              "s000035",
+              "s000036",
+              "s000037"
+            ]
+          },
+          "response": {
+            "decisions": [
+              {
+                "id": "s000001",
+                "label": "none",
+                "basis": "invalid_or_nonpolicy_text",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "",
+                "evidence": ""
+              },
+              {
+                "id": "s000002",
+                "label": "none",
+                "basis": "invalid_or_nonpolicy_text",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "",
+                "evidence": ""
+              },
+              {
+                "id": "s000003",
+                "label": "none",
+                "basis": "invalid_or_nonpolicy_text",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "",
+                "evidence": ""
+              },
+              {
+                "id": "s000004",
+                "label": "none",
+                "basis": "policy_meta_or_heading",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "",
+                "evidence": ""
+              },
+              {
+                "id": "s000005",
+                "label": "none",
+                "basis": "invalid_or_nonpolicy_text",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "",
+                "evidence": ""
+              },
+              {
+                "id": "s000006",
+                "label": "none",
+                "basis": "invalid_or_nonpolicy_text",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "",
+                "evidence": ""
+              },
+              {
+                "id": "s000007",
+                "label": "none",
+                "basis": "policy_meta_or_heading",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "",
+                "evidence": ""
+              },
+              {
+                "id": "s000008",
+                "label": "none",
+                "basis": "policy_meta_or_heading",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "",
+                "evidence": ""
+              },
+              {
+                "id": "s000009",
+                "label": "none",
+                "basis": "invalid_or_nonpolicy_text",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "",
+                "evidence": ""
+              },
+              {
+                "id": "s000010",
+                "label": "none",
+                "basis": "no_data_operation",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "",
+                "evidence": ""
+              },
+              {
+                "id": "s000011",
+                "label": "none",
+                "basis": "no_data_operation",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "",
+                "evidence": ""
+              },
+              {
+                "id": "s000012",
+                "label": "none",
+                "basis": "policy_meta_or_heading",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "",
+                "evidence": ""
+              },
+              {
+                "id": "s000013",
+                "label": "none",
+                "basis": "policy_meta_or_heading",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "",
+                "evidence": ""
+              },
+              {
+                "id": "s000014",
+                "label": "processing",
+                "basis": "explicit_operation",
+                "practice_scope": "operator_or_partner_practice",
+                "data_operation": "collect_or_receive",
+                "operation_evidence": "we ask you for personal information",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000014",
+                "evidence": "we ask you for personal information"
+              },
+              {
+                "id": "s000015",
+                "label": "processing",
+                "basis": "explicit_operation",
+                "practice_scope": "operator_or_partner_practice",
+                "data_operation": "use_or_analyze",
+                "operation_evidence": "We may combine the information you submit",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000015",
+                "evidence": "We may combine the information you submit"
+              },
+              {
+                "id": "s000016",
+                "label": "none",
+                "basis": "no_data_operation",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "",
+                "evidence": ""
+              },
+              {
+                "id": "s000017",
+                "label": "processing",
+                "basis": "explicit_operation",
+                "practice_scope": "operator_or_partner_practice",
+                "data_operation": "collect_or_receive",
+                "operation_evidence": "may receive information about your actual location",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000017",
+                "evidence": "may receive information about your actual location"
+              },
+              {
+                "id": "s000018",
+                "label": "processing",
+                "basis": "explicit_operation",
+                "practice_scope": "operator_or_partner_practice",
+                "data_operation": "collect_or_receive",
+                "operation_evidence": "may receive anonymous crash and usage data",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000018",
+                "evidence": "may receive anonymous crash and usage data"
+              },
+              {
+                "id": "s000019",
+                "label": "none",
+                "basis": "no_data_operation",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "",
+                "evidence": ""
+              },
+              {
+                "id": "s000020",
+                "label": "processing_and_minimization",
+                "basis": "permission_before_processing",
+                "practice_scope": "operator_or_partner_practice",
+                "data_operation": "use_or_analyze",
+                "operation_evidence": "we will ask for your consent prior to such use",
+                "limit_dimension": "exclusive_purpose",
+                "limiting_evidence": "different than the purpose for which it was collected",
+                "evidence_source_id": "s000020",
+                "evidence": "different than the purpose for which it was collected; ask for your consent prior to such use"
+              },
+              {
+                "id": "s000021",
+                "label": "processing",
+                "basis": "explicit_operation",
+                "practice_scope": "operator_or_partner_practice",
+                "data_operation": "store_or_retain",
+                "operation_evidence": "process personal information on our servers in the United States of America and in other countries",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000021",
+                "evidence": "process personal information on our servers in the United States of America and in other countries"
+              },
+              {
+                "id": "s000022",
+                "label": "processing",
+                "basis": "explicit_operation",
+                "practice_scope": "operator_or_partner_practice",
+                "data_operation": "use_or_analyze",
+                "operation_evidence": "we process personal information outside your own country",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000022",
+                "evidence": "we process personal information outside your own country"
+              },
+              {
+                "id": "s000023",
+                "label": "none",
+                "basis": "policy_meta_or_heading",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "",
+                "evidence": ""
+              },
+              {
+                "id": "s000024",
+                "label": "processing_and_minimization",
+                "basis": "exclusive_purpose_or_condition",
+                "practice_scope": "operator_or_partner_practice",
+                "data_operation": "share_sell_or_transfer",
+                "operation_evidence": "only shares personal information",
+                "limit_dimension": "occurrence_condition",
+                "limiting_evidence": "in the following limited circumstances",
+                "evidence_source_id": "s000024",
+                "evidence": "only shares personal information ... in the following limited circumstances"
+              },
+              {
+                "id": "s000025",
+                "label": "processing_and_minimization",
+                "basis": "permission_before_processing",
+                "practice_scope": "operator_or_partner_practice",
+                "data_operation": "share_sell_or_transfer",
+                "operation_evidence": "We have your consent",
+                "limit_dimension": "occurrence_condition",
+                "limiting_evidence": "We have your consent",
+                "evidence_source_id": "s000025",
+                "evidence": "We have your consent"
+              },
+              {
+                "id": "s000026",
+                "label": "processing_and_minimization",
+                "basis": "permission_before_processing",
+                "practice_scope": "operator_or_partner_practice",
+                "data_operation": "share_sell_or_transfer",
+                "operation_evidence": "We require opt-in consent for the sharing of any sensitive personal information",
+                "limit_dimension": "occurrence_condition",
+                "limiting_evidence": "require opt-in consent",
+                "evidence_source_id": "s000026",
+                "evidence": "require opt-in consent for the sharing of any sensitive personal information"
+              },
+              {
+                "id": "s000027",
+                "label": "processing_and_minimization",
+                "basis": "restricted_disclosure_or_transfer",
+                "practice_scope": "operator_or_partner_practice",
+                "data_operation": "share_sell_or_transfer",
+                "operation_evidence": "We provide such information to our subsidiaries, affiliated companies or other trusted businesses or persons",
+                "limit_dimension": "recipient_or_transfer_scope",
+                "limiting_evidence": "for the purpose of processing personal information on our behalf",
+                "evidence_source_id": "s000027",
+                "evidence": "to our subsidiaries, affiliated companies or other trusted businesses or persons for the purpose of processing personal information on our behalf"
+              },
+              {
+                "id": "s000028",
+                "label": "processing_and_minimization",
+                "basis": "restricted_disclosure_or_transfer",
+                "practice_scope": "operator_or_partner_practice",
+                "data_operation": "use_or_analyze",
+                "operation_evidence": "We require that these parties agree to process such information",
+                "limit_dimension": "exclusive_purpose",
+                "limiting_evidence": "based on our instructions and in compliance with this Privacy Policy",
+                "evidence_source_id": "s000028",
+                "evidence": "agree to process such information based on our instructions and in compliance with this Privacy Policy"
+              },
+              {
+                "id": "s000029",
+                "label": "processing",
+                "basis": "explicit_operation",
+                "practice_scope": "operator_or_partner_practice",
+                "data_operation": "access_or_obtain",
+                "operation_evidence": "access, use, preservation or disclosure of such information is reasonably necessary",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000029",
+                "evidence": "access, use, preservation or disclosure of such information is reasonably necessary"
+              },
+              {
+                "id": "s000030",
+                "label": "processing_and_minimization",
+                "basis": "exclusive_purpose_or_condition",
+                "practice_scope": "operator_or_partner_practice",
+                "data_operation": "share_sell_or_transfer",
+                "operation_evidence": "personal information is transferred",
+                "limit_dimension": "occurrence_condition",
+                "limiting_evidence": "If MagicToons Game becomes involved in a merger, acquisition, or any form of sale of some or all of its assets",
+                "evidence_source_id": "s000030",
+                "evidence": "If MagicToons Game becomes involved in a merger, acquisition, or any form of sale of some or all of its assets"
+              },
+              {
+                "id": "s000031",
+                "label": "none",
+                "basis": "policy_meta_or_heading",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "",
+                "evidence": ""
+              },
+              {
+                "id": "s000032",
+                "label": "processing",
+                "basis": "generic_assurance",
+                "practice_scope": "operator_or_partner_practice",
+                "data_operation": "protect_or_transform",
+                "operation_evidence": "We take appropriate security measures to protect against unauthorized access to or unauthorized alteration, disclosure or destruction of data",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000032",
+                "evidence": "We take appropriate security measures to protect against unauthorized access to or unauthorized alteration, disclosure or destruction of data"
+              },
+              {
+                "id": "s000033",
+                "label": "processing",
+                "basis": "security_transformation_only",
+                "practice_scope": "operator_or_partner_practice",
+                "data_operation": "protect_or_transform",
+                "operation_evidence": "including appropriate encryption and physical security measures",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000033",
+                "evidence": "including appropriate encryption and physical security measures"
+              },
+              {
+                "id": "s000034",
+                "label": "processing_and_minimization",
+                "basis": "necessary_or_limited_data",
+                "practice_scope": "operator_or_partner_practice",
+                "data_operation": "access_or_obtain",
+                "operation_evidence": "We restrict access to personal information",
+                "limit_dimension": "recipient_or_transfer_scope",
+                "limiting_evidence": "need to know that information",
+                "evidence_source_id": "s000034",
+                "evidence": "need to know that information"
+              },
+              {
+                "id": "s000035",
+                "label": "none",
+                "basis": "no_data_operation",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "",
+                "evidence": ""
+              },
+              {
+                "id": "s000036",
+                "label": "none",
+                "basis": "policy_meta_or_heading",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "",
+                "evidence": ""
+              },
+              {
+                "id": "s000037",
+                "label": "none",
+                "basis": "invalid_or_nonpolicy_text",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "",
+                "evidence": ""
+              }
+            ]
+          },
+          "accepted_ids": [
+            "s000001",
+            "s000002",
+            "s000003",
+            "s000004",
+            "s000005",
+            "s000006",
+            "s000007",
+            "s000008",
+            "s000009",
+            "s000010",
+            "s000011",
+            "s000012",
+            "s000013",
+            "s000014",
+            "s000015",
+            "s000016",
+            "s000017",
+            "s000018",
+            "s000019",
+            "s000022",
+            "s000023",
+            "s000024",
+            "s000025",
+            "s000026",
+            "s000027",
+            "s000028",
+            "s000029",
+            "s000030",
+            "s000031",
+            "s000032",
+            "s000033",
+            "s000034",
+            "s000035",
+            "s000036",
+            "s000037"
+          ],
+          "unresolved_ids": [
+            "s000020",
+            "s000021"
+          ],
+          "validation_errors": [
+            "ValueError: s000020: evidence is not verbatim in s000020",
+            "ValueError: s000021: operation evidence must be in the target proposition"
+          ],
+          "usage": {
+            "prompt_tokens": 6705,
+            "completion_tokens": 8724,
+            "total_tokens": 15429
+          }
+        },
+        {
+          "attempt": 2,
+          "status": "success",
+          "input": {
+            "policy_id": "policy_06562",
+            "chunk_id": 1,
+            "document_outline": [
+              {
+                "id": "s000007",
+                "text": "Privacy Policy"
+              },
+              {
+                "id": "s000008",
+                "text": "Privacy Policy"
+              },
+              {
+                "id": "s000012",
+                "text": "Information we collect and how we use it:"
+              },
+              {
+                "id": "s000013",
+                "text": "We may collect the following types of information:"
+              },
+              {
+                "id": "s000023",
+                "text": "Information sharing:"
+              },
+              {
+                "id": "s000036",
+                "text": "Ads by Google Admob:"
+              },
+              {
+                "id": "s000038",
+                "text": "Changes to this Privacy Policy:"
+              }
+            ],
+            "anchors": [
+              {
+                "id": "s000007",
+                "text": "Privacy Policy"
+              },
+              {
+                "id": "s000008",
+                "text": "Privacy Policy"
+              },
+              {
+                "id": "s000012",
+                "text": "Information we collect and how we use it:"
+              },
+              {
+                "id": "s000013",
+                "text": "We may collect the following types of information:"
+              },
+              {
+                "id": "s000023",
+                "text": "Information sharing:"
+              },
+              {
+                "id": "s000024",
+                "text": "MagicToons Game only shares personal information with other companies or individuals outside of MagicToons Game in the following limited circumstances:"
+              },
+              {
+                "id": "s000036",
+                "text": "Ads by Google Admob:"
+              },
+              {
+                "id": "s000038",
+                "text": "Changes to this Privacy Policy:"
+              }
+            ],
+            "sentences": [
+              {
+                "id": "s000001",
+                "text": "Magic Toons",
+                "target": false,
+                "paragraph_id": "p000001",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "",
+                "section_heading": "",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000002",
+                "text": ".site-branding",
+                "target": false,
+                "paragraph_id": "p000002",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "",
+                "section_heading": "",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000003",
+                "text": "Home",
+                "target": false,
+                "paragraph_id": "p000003",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "",
+                "section_heading": "",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000004",
+                "text": "Privacy Policy",
+                "target": false,
+                "paragraph_id": "p000004",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "",
+                "section_heading": "",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000005",
+                "text": ".navigation-section",
+                "target": false,
+                "paragraph_id": "p000005",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "",
+                "section_heading": "",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000006",
+                "text": "#masthead",
+                "target": false,
+                "paragraph_id": "p000006",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "",
+                "section_heading": "",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000007",
+                "text": "Privacy Policy",
+                "target": false,
+                "paragraph_id": "p000007",
+                "paragraph_role": "heading",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000007",
+                "section_heading": "Privacy Policy",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000008",
+                "text": "Privacy Policy",
+                "target": false,
+                "paragraph_id": "p000008",
+                "paragraph_role": "heading",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000008",
+                "section_heading": "Privacy Policy",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000009",
+                "text": ".entry-header",
+                "target": false,
+                "paragraph_id": "p000009",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000008",
+                "section_heading": "Privacy Policy",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000010",
+                "text": "This Privacy Policy applies to all of the products, services and websites offered by MagicToons Game Sometimes, we may post product specific privacy notices to explain our products in more detail.",
+                "target": false,
+                "paragraph_id": "p000010",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000008",
+                "section_heading": "Privacy Policy",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000011",
+                "text": "If you have any questions about this Privacy Policy, please feel free to contact us at magictoons89@gmail.com",
+                "target": false,
+                "paragraph_id": "p000010",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "2",
+                "section_heading_id": "s000008",
+                "section_heading": "Privacy Policy",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000012",
+                "text": "Information we collect and how we use it:",
+                "target": false,
+                "paragraph_id": "p000011",
+                "paragraph_role": "heading",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000012",
+                "section_heading": "Information we collect and how we use it:",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": "",
+                "poligraph": {
+                  "relations": "BE_SHARED; COLLECT",
+                  "actors": "affiliate company; trusted business; we",
+                  "data_types": "information we collect",
+                  "purposes": "analytics; services"
+                }
+              },
+              {
+                "id": "s000013",
+                "text": "We may collect the following types of information:",
+                "target": false,
+                "paragraph_id": "p000012",
+                "paragraph_role": "heading",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000013",
+                "section_heading": "We may collect the following types of information:",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": "",
+                "poligraph": {
+                  "relations": "COLLECT",
+                  "actors": "we",
+                  "data_types": "UNSPECIFIED_DATA; information you provide",
+                  "purposes": "analytics; services"
+                }
+              },
+              {
+                "id": "s000014",
+                "text": "Information you provide – When you sign up in our products, we ask you for personal information, such as name, email or zip code.",
+                "target": false,
+                "paragraph_id": "p000013",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000013",
+                "section_heading": "We may collect the following types of information:",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": "",
+                "poligraph": {
+                  "relations": "COLLECT",
+                  "actors": "we",
+                  "data_types": "information you provide",
+                  "purposes": "analytics; services"
+                }
+              },
+              {
+                "id": "s000015",
+                "text": "We may combine the information you submit to provide you with a better experience and to improve the quality of our products.",
+                "target": false,
+                "paragraph_id": "p000013",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "2",
+                "section_heading_id": "s000013",
+                "section_heading": "We may collect the following types of information:",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000016",
+                "text": "Location data – We offers location-enabled services and products.",
+                "target": false,
+                "paragraph_id": "p000014",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000013",
+                "section_heading": "We may collect the following types of information:",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000017",
+                "text": "If you use those services or products, MagicToons Game may receive information about your actual location or information that can be used to approximate a location.",
+                "target": false,
+                "paragraph_id": "p000014",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "2",
+                "section_heading_id": "s000013",
+                "section_heading": "We may collect the following types of information:",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": "",
+                "poligraph": {
+                  "relations": "COLLECT",
+                  "actors": "magictoons game",
+                  "data_types": "coarse geolocation; geolocation"
+                }
+              },
+              {
+                "id": "s000018",
+                "text": "Crash and usage data – If you use our android products,MagicToons Game may receive anonymous crash and usage data of your android device and apps.",
+                "target": false,
+                "paragraph_id": "p000015",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000013",
+                "section_heading": "We may collect the following types of information:",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": "",
+                "poligraph": {
+                  "relations": "COLLECT",
+                  "actors": "magictoons game",
+                  "data_types": "internet activity"
+                }
+              },
+              {
+                "id": "s000019",
+                "text": "Other sites – This Privacy Policy applies to MagicToons Game services, products and websites only.",
+                "target": false,
+                "paragraph_id": "p000015",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "2",
+                "section_heading_id": "s000013",
+                "section_heading": "We may collect the following types of information:",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000020",
+                "text": "If we use this information in a manner different than the purpose for which it was collected, then we will ask for your consent prior to such use.",
+                "target": true,
+                "paragraph_id": "p000016",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000013",
+                "section_heading": "We may collect the following types of information:",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000021",
+                "text": "MagicToons Game processes personal information on our servers in the United States of America and in other countries.",
+                "target": true,
+                "paragraph_id": "p000016",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "2",
+                "section_heading_id": "s000013",
+                "section_heading": "We may collect the following types of information:",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": "",
+                "poligraph": {
+                  "relations": "USE",
+                  "actors": "magictoons game",
+                  "data_types": "personal information"
+                }
+              },
+              {
+                "id": "s000022",
+                "text": "In some cases, we process personal information outside your own country.",
+                "target": false,
+                "paragraph_id": "p000016",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "3",
+                "section_heading_id": "s000013",
+                "section_heading": "We may collect the following types of information:",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": "",
+                "poligraph": {
+                  "relations": "USE",
+                  "actors": "we",
+                  "data_types": "personal information"
+                }
+              },
+              {
+                "id": "s000023",
+                "text": "Information sharing:",
+                "target": false,
+                "paragraph_id": "p000017",
+                "paragraph_role": "heading",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000023",
+                "section_heading": "Information sharing:",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000024",
+                "text": "MagicToons Game only shares personal information with other companies or individuals outside of MagicToons Game in the following limited circumstances:",
+                "target": false,
+                "paragraph_id": "p000018",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000023",
+                "section_heading": "Information sharing:",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": "",
+                "poligraph": {
+                  "relations": "BE_SHARED; COLLECT",
+                  "actors": "UNSPECIFIED_ACTOR; magictoons game",
+                  "data_types": "personal information"
+                }
+              },
+              {
+                "id": "s000025",
+                "text": "We have your consent.",
+                "target": false,
+                "paragraph_id": "p000019",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000023",
+                "section_heading": "Information sharing:",
+                "list_anchor_id": "s000024",
+                "list_anchor": "MagicToons Game only shares personal information with other companies or individuals outside of MagicToons Game in the following limited circumstances:",
+                "composed_with_anchor": "MagicToons Game only shares personal information with other companies or individuals outside of MagicToons Game in the following limited circumstances: We have your consent."
+              },
+              {
+                "id": "s000026",
+                "text": "We require opt-in consent for the sharing of any sensitive personal information.",
+                "target": false,
+                "paragraph_id": "p000019",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "2",
+                "section_heading_id": "s000023",
+                "section_heading": "Information sharing:",
+                "list_anchor_id": "s000024",
+                "list_anchor": "MagicToons Game only shares personal information with other companies or individuals outside of MagicToons Game in the following limited circumstances:",
+                "composed_with_anchor": "MagicToons Game only shares personal information with other companies or individuals outside of MagicToons Game in the following limited circumstances: We require opt-in consent for the sharing of any sensitive personal information."
+              },
+              {
+                "id": "s000027",
+                "text": "We provide such information to our subsidiaries, affiliated companies or other trusted businesses or persons for the purpose of processing personal information on our behalf.",
+                "target": false,
+                "paragraph_id": "p000020",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000023",
+                "section_heading": "Information sharing:",
+                "list_anchor_id": "s000024",
+                "list_anchor": "MagicToons Game only shares personal information with other companies or individuals outside of MagicToons Game in the following limited circumstances:",
+                "composed_with_anchor": "MagicToons Game only shares personal information with other companies or individuals outside of MagicToons Game in the following limited circumstances: We provide such information to our subsidiaries, affiliated companies or other trusted businesses or persons for the purpose of processing personal information on our behalf.",
+                "poligraph": {
+                  "relations": "BE_SHARED; COLLECT",
+                  "actors": "affiliate company; trusted business; we",
+                  "data_types": "information we collect",
+                  "purposes": "analytics; services"
+                }
+              },
+              {
+                "id": "s000028",
+                "text": "We require that these parties agree to process such information based on our instructions and in compliance with this Privacy Policy and any other appropriate confidentiality and security measures.",
+                "target": false,
+                "paragraph_id": "p000020",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "2",
+                "section_heading_id": "s000023",
+                "section_heading": "Information sharing:",
+                "list_anchor_id": "s000024",
+                "list_anchor": "MagicToons Game only shares personal information with other companies or individuals outside of MagicToons Game in the following limited circumstances:",
+                "composed_with_anchor": "MagicToons Game only shares personal information with other companies or individuals outside of MagicToons Game in the following limited circumstances: We require that these parties agree to process such information based on our instructions and in compliance with this Privacy Policy and any other appropriate confidentiality and security measures."
+              },
+              {
+                "id": "s000029",
+                "text": "We have a good faith belief that access, use, preservation or disclosure of such information is reasonably necessary to (a) satisfy any applicable law, regulation, legal process or enforceable governmental request, (b) enforce applicable Terms of Service, including investigation of potential violations thereof, (c) detect, prevent, or otherwise address fraud, security or technical issues, or (d) protect against harm to the rights, property or safety of MagicToons Game, its users or the public as required or permitted by law.",
+                "target": false,
+                "paragraph_id": "p000021",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000023",
+                "section_heading": "Information sharing:",
+                "list_anchor_id": "s000024",
+                "list_anchor": "MagicToons Game only shares personal information with other companies or individuals outside of MagicToons Game in the following limited circumstances:",
+                "composed_with_anchor": "MagicToons Game only shares personal information with other companies or individuals outside of MagicToons Game in the following limited circumstances: We have a good faith belief that access, use, preservation or disclosure of such information is reasonably necessary to (a) satisfy any applicable law, regulation, legal process or enforceable governmental request, (b) enforce applicable Terms of Service, including investigation of potential violations thereof, (c) detect, prevent, or otherwise address fraud, security or technical issues, or (d) protect against harm to the rights, property or safety of MagicToons Game, its users or the public as required or permitted by law."
+              },
+              {
+                "id": "s000030",
+                "text": "If MagicToons Game becomes involved in a merger, acquisition, or any form of sale of some or all of its assets, we will ensure the confidentiality of any personal information involved in such transactions and provide notice before personal information is transferred and becomes subject to a different privacy policy.",
+                "target": false,
+                "paragraph_id": "p000022",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000023",
+                "section_heading": "Information sharing:",
+                "list_anchor_id": "s000024",
+                "list_anchor": "MagicToons Game only shares personal information with other companies or individuals outside of MagicToons Game in the following limited circumstances:",
+                "composed_with_anchor": "MagicToons Game only shares personal information with other companies or individuals outside of MagicToons Game in the following limited circumstances: If MagicToons Game becomes involved in a merger, acquisition, or any form of sale of some or all of its assets, we will ensure the confidentiality of any personal information involved in such transactions and provide notice before personal information is transferred and becomes subject to a different privacy policy."
+              },
+              {
+                "id": "s000031",
+                "text": "Information security",
+                "target": false,
+                "paragraph_id": "p000022",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "2",
+                "section_heading_id": "s000023",
+                "section_heading": "Information sharing:",
+                "list_anchor_id": "s000024",
+                "list_anchor": "MagicToons Game only shares personal information with other companies or individuals outside of MagicToons Game in the following limited circumstances:",
+                "composed_with_anchor": "MagicToons Game only shares personal information with other companies or individuals outside of MagicToons Game in the following limited circumstances: Information security"
+              },
+              {
+                "id": "s000032",
+                "text": "We take appropriate security measures to protect against unauthorized access to or unauthorized alteration, disclosure or destruction of data.",
+                "target": false,
+                "paragraph_id": "p000023",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000023",
+                "section_heading": "Information sharing:",
+                "list_anchor_id": "s000024",
+                "list_anchor": "MagicToons Game only shares personal information with other companies or individuals outside of MagicToons Game in the following limited circumstances:",
+                "composed_with_anchor": "MagicToons Game only shares personal information with other companies or individuals outside of MagicToons Game in the following limited circumstances: We take appropriate security measures to protect against unauthorized access to or unauthorized alteration, disclosure or destruction of data."
+              },
+              {
+                "id": "s000033",
+                "text": "These include internal reviews of our data collection, storage and processing practices and security measures, including appropriate encryption and physical security measures to guard against unauthorized access to systems where we store personal data.",
+                "target": false,
+                "paragraph_id": "p000023",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "2",
+                "section_heading_id": "s000023",
+                "section_heading": "Information sharing:",
+                "list_anchor_id": "s000024",
+                "list_anchor": "MagicToons Game only shares personal information with other companies or individuals outside of MagicToons Game in the following limited circumstances:",
+                "composed_with_anchor": "MagicToons Game only shares personal information with other companies or individuals outside of MagicToons Game in the following limited circumstances: These include internal reviews of our data collection, storage and processing practices and security measures, including appropriate encryption and physical security measures to guard against unauthorized access to systems where we store personal data."
+              },
+              {
+                "id": "s000034",
+                "text": "We restrict access to personal information to employees, contractors and agents who need to know that information in order to process it on our behalf.",
+                "target": false,
+                "paragraph_id": "p000024",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000023",
+                "section_heading": "Information sharing:",
+                "list_anchor_id": "s000024",
+                "list_anchor": "MagicToons Game only shares personal information with other companies or individuals outside of MagicToons Game in the following limited circumstances:",
+                "composed_with_anchor": "MagicToons Game only shares personal information with other companies or individuals outside of MagicToons Game in the following limited circumstances: We restrict access to personal information to employees, contractors and agents who need to know that information in order to process it on our behalf."
+              },
+              {
+                "id": "s000035",
+                "text": "These individuals are bound by confidentiality obligations and may be subject to discipline, including termination and criminal prosecution, if they fail to meet these obligations.",
+                "target": false,
+                "paragraph_id": "p000024",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "2",
+                "section_heading_id": "s000023",
+                "section_heading": "Information sharing:",
+                "list_anchor_id": "s000024",
+                "list_anchor": "MagicToons Game only shares personal information with other companies or individuals outside of MagicToons Game in the following limited circumstances:",
+                "composed_with_anchor": "MagicToons Game only shares personal information with other companies or individuals outside of MagicToons Game in the following limited circumstances: These individuals are bound by confidentiality obligations and may be subject to discipline, including termination and criminal prosecution, if they fail to meet these obligations."
+              },
+              {
+                "id": "s000036",
+                "text": "Ads by Google Admob:",
+                "target": false,
+                "paragraph_id": "p000025",
+                "paragraph_role": "heading",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000036",
+                "section_heading": "Ads by Google Admob:",
+                "list_anchor_id": "s000024",
+                "list_anchor": "MagicToons Game only shares personal information with other companies or individuals outside of MagicToons Game in the following limited circumstances:",
+                "composed_with_anchor": "MagicToons Game only shares personal information with other companies or individuals outside of MagicToons Game in the following limited circumstances: Ads by Google Admob:"
+              },
+              {
+                "id": "s000037",
+                "text": "https://support.google.com/admob",
+                "target": false,
+                "paragraph_id": "p000026",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000036",
+                "section_heading": "Ads by Google Admob:",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000038",
+                "text": "Changes to this Privacy Policy:",
+                "target": false,
+                "paragraph_id": "p000027",
+                "paragraph_role": "heading",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000038",
+                "section_heading": "Changes to this Privacy Policy:",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000039",
+                "text": "Please note that this Privacy Policy may change from time to time.",
+                "target": false,
+                "paragraph_id": "p000028",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000038",
+                "section_heading": "Changes to this Privacy Policy:",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000040",
+                "text": "We will not reduce your rights under this Privacy Policy without your explicit consent.",
+                "target": false,
+                "paragraph_id": "p000028",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "2",
+                "section_heading_id": "s000038",
+                "section_heading": "Changes to this Privacy Policy:",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000041",
+                "text": "We will post any Privacy Policy changes on this page and, if the changes are significant, we will provide a more prominent notice (including, for certain services, email notification of Privacy Policy changes).",
+                "target": false,
+                "paragraph_id": "p000028",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "3",
+                "section_heading_id": "s000038",
+                "section_heading": "Changes to this Privacy Policy:",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": "",
+                "poligraph": {
+                  "relations": "COLLECT",
+                  "actors": "we",
+                  "data_types": "email notification of privacy policy change"
+                }
+              }
+            ],
+            "target_ids": [
+              "s000020",
+              "s000021"
+            ],
+            "repair_errors": [
+              "ValueError: s000020: evidence is not verbatim in s000020",
+              "ValueError: s000021: operation evidence must be in the target proposition"
+            ]
+          },
+          "response": {
+            "decisions": [
+              {
+                "id": "s000020",
+                "label": "processing_and_minimization",
+                "basis": "permission_before_processing",
+                "practice_scope": "operator_or_partner_practice",
+                "data_operation": "use_or_analyze",
+                "operation_evidence": "we use this information in a manner different than the purpose for which it was collected",
+                "limit_dimension": "occurrence_condition",
+                "limiting_evidence": "we will ask for your consent prior to such use",
+                "evidence_source_id": "s000020",
+                "evidence": "If we use this information in a manner different than the purpose for which it was collected, then we will ask for your consent prior to such use."
+              },
+              {
+                "id": "s000021",
+                "label": "processing",
+                "basis": "explicit_operation",
+                "practice_scope": "operator_or_partner_practice",
+                "data_operation": "use_or_analyze",
+                "operation_evidence": "MagicToons Game processes personal information on our servers in the United States of America and in other countries",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000021",
+                "evidence": "MagicToons Game processes personal information on our servers in the United States of America and in other countries."
+              }
+            ]
+          },
+          "accepted_ids": [
+            "s000020",
+            "s000021"
+          ],
+          "unresolved_ids": [],
+          "validation_errors": [],
+          "usage": {
+            "prompt_tokens": 6602,
+            "completion_tokens": 1264,
+            "total_tokens": 7866
+          }
+        }
+      ]
+    },
+    {
+      "chunk_id": 2,
+      "attempts": [
+        {
+          "attempt": 1,
+          "status": "success",
+          "input": {
+            "policy_id": "policy_06562",
+            "chunk_id": 2,
+            "document_outline": [
+              {
+                "id": "s000007",
+                "text": "Privacy Policy"
+              },
+              {
+                "id": "s000008",
+                "text": "Privacy Policy"
+              },
+              {
+                "id": "s000012",
+                "text": "Information we collect and how we use it:"
+              },
+              {
+                "id": "s000013",
+                "text": "We may collect the following types of information:"
+              },
+              {
+                "id": "s000023",
+                "text": "Information sharing:"
+              },
+              {
+                "id": "s000036",
+                "text": "Ads by Google Admob:"
+              },
+              {
+                "id": "s000038",
+                "text": "Changes to this Privacy Policy:"
+              }
+            ],
+            "anchors": [
+              {
+                "id": "s000023",
+                "text": "Information sharing:"
+              },
+              {
+                "id": "s000024",
+                "text": "MagicToons Game only shares personal information with other companies or individuals outside of MagicToons Game in the following limited circumstances:"
+              },
+              {
+                "id": "s000036",
+                "text": "Ads by Google Admob:"
+              },
+              {
+                "id": "s000038",
+                "text": "Changes to this Privacy Policy:"
+              }
+            ],
+            "sentences": [
+              {
+                "id": "s000034",
+                "text": "We restrict access to personal information to employees, contractors and agents who need to know that information in order to process it on our behalf.",
+                "target": false,
+                "paragraph_id": "p000024",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000023",
+                "section_heading": "Information sharing:",
+                "list_anchor_id": "s000024",
+                "list_anchor": "MagicToons Game only shares personal information with other companies or individuals outside of MagicToons Game in the following limited circumstances:",
+                "composed_with_anchor": "MagicToons Game only shares personal information with other companies or individuals outside of MagicToons Game in the following limited circumstances: We restrict access to personal information to employees, contractors and agents who need to know that information in order to process it on our behalf."
+              },
+              {
+                "id": "s000035",
+                "text": "These individuals are bound by confidentiality obligations and may be subject to discipline, including termination and criminal prosecution, if they fail to meet these obligations.",
+                "target": false,
+                "paragraph_id": "p000024",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "2",
+                "section_heading_id": "s000023",
+                "section_heading": "Information sharing:",
+                "list_anchor_id": "s000024",
+                "list_anchor": "MagicToons Game only shares personal information with other companies or individuals outside of MagicToons Game in the following limited circumstances:",
+                "composed_with_anchor": "MagicToons Game only shares personal information with other companies or individuals outside of MagicToons Game in the following limited circumstances: These individuals are bound by confidentiality obligations and may be subject to discipline, including termination and criminal prosecution, if they fail to meet these obligations."
+              },
+              {
+                "id": "s000036",
+                "text": "Ads by Google Admob:",
+                "target": false,
+                "paragraph_id": "p000025",
+                "paragraph_role": "heading",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000036",
+                "section_heading": "Ads by Google Admob:",
+                "list_anchor_id": "s000024",
+                "list_anchor": "MagicToons Game only shares personal information with other companies or individuals outside of MagicToons Game in the following limited circumstances:",
+                "composed_with_anchor": "MagicToons Game only shares personal information with other companies or individuals outside of MagicToons Game in the following limited circumstances: Ads by Google Admob:"
+              },
+              {
+                "id": "s000037",
+                "text": "https://support.google.com/admob",
+                "target": false,
+                "paragraph_id": "p000026",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000036",
+                "section_heading": "Ads by Google Admob:",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000038",
+                "text": "Changes to this Privacy Policy:",
+                "target": true,
+                "paragraph_id": "p000027",
+                "paragraph_role": "heading",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000038",
+                "section_heading": "Changes to this Privacy Policy:",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000039",
+                "text": "Please note that this Privacy Policy may change from time to time.",
+                "target": true,
+                "paragraph_id": "p000028",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000038",
+                "section_heading": "Changes to this Privacy Policy:",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000040",
+                "text": "We will not reduce your rights under this Privacy Policy without your explicit consent.",
+                "target": true,
+                "paragraph_id": "p000028",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "2",
+                "section_heading_id": "s000038",
+                "section_heading": "Changes to this Privacy Policy:",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000041",
+                "text": "We will post any Privacy Policy changes on this page and, if the changes are significant, we will provide a more prominent notice (including, for certain services, email notification of Privacy Policy changes).",
+                "target": true,
+                "paragraph_id": "p000028",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "3",
+                "section_heading_id": "s000038",
+                "section_heading": "Changes to this Privacy Policy:",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": "",
+                "poligraph": {
+                  "relations": "COLLECT",
+                  "actors": "we",
+                  "data_types": "email notification of privacy policy change"
+                }
+              },
+              {
+                "id": "s000042",
+                "text": ".entry-content",
+                "target": true,
+                "paragraph_id": "p000029",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000038",
+                "section_heading": "Changes to this Privacy Policy:",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000043",
+                "text": "#main",
+                "target": true,
+                "paragraph_id": "p000030",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000038",
+                "section_heading": "Changes to this Privacy Policy:",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000044",
+                "text": "#primary",
+                "target": true,
+                "paragraph_id": "p000031",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000038",
+                "section_heading": "Changes to this Privacy Policy:",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000045",
+                "text": "Copyright Magic Toons © All rights reserved.",
+                "target": true,
+                "paragraph_id": "p000032",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000038",
+                "section_heading": "Changes to this Privacy Policy:",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000046",
+                "text": "Designed by Abileweb",
+                "target": true,
+                "paragraph_id": "p000032",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "2",
+                "section_heading_id": "s000038",
+                "section_heading": "Changes to this Privacy Policy:",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000047",
+                "text": "#colophon",
+                "target": true,
+                "paragraph_id": "p000033",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000038",
+                "section_heading": "Changes to this Privacy Policy:",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000048",
+                "text": "#page",
+                "target": true,
+                "paragraph_id": "p000034",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000038",
+                "section_heading": "Changes to this Privacy Policy:",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              }
+            ],
+            "target_ids": [
+              "s000038",
+              "s000039",
+              "s000040",
+              "s000041",
+              "s000042",
+              "s000043",
+              "s000044",
+              "s000045",
+              "s000046",
+              "s000047",
+              "s000048"
+            ]
+          },
+          "response": {
+            "decisions": [
+              {
+                "id": "s000038",
+                "label": "none",
+                "basis": "policy_meta_or_heading",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000038",
+                "evidence": ""
+              },
+              {
+                "id": "s000039",
+                "label": "none",
+                "basis": "policy_meta_or_heading",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000039",
+                "evidence": ""
+              },
+              {
+                "id": "s000040",
+                "label": "none",
+                "basis": "right_or_request_only",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000040",
+                "evidence": ""
+              },
+              {
+                "id": "s000041",
+                "label": "none",
+                "basis": "generic_assurance",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000041",
+                "evidence": ""
+              },
+              {
+                "id": "s000042",
+                "label": "none",
+                "basis": "invalid_or_nonpolicy_text",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000042",
+                "evidence": ""
+              },
+              {
+                "id": "s000043",
+                "label": "none",
+                "basis": "invalid_or_nonpolicy_text",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000043",
+                "evidence": ""
+              },
+              {
+                "id": "s000044",
+                "label": "none",
+                "basis": "invalid_or_nonpolicy_text",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000044",
+                "evidence": ""
+              },
+              {
+                "id": "s000045",
+                "label": "none",
+                "basis": "invalid_or_nonpolicy_text",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000045",
+                "evidence": ""
+              },
+              {
+                "id": "s000046",
+                "label": "none",
+                "basis": "invalid_or_nonpolicy_text",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000046",
+                "evidence": ""
+              },
+              {
+                "id": "s000047",
+                "label": "none",
+                "basis": "invalid_or_nonpolicy_text",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000047",
+                "evidence": ""
+              },
+              {
+                "id": "s000048",
+                "label": "none",
+                "basis": "invalid_or_nonpolicy_text",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000048",
+                "evidence": ""
+              }
+            ]
+          },
+          "accepted_ids": [
+            "s000038",
+            "s000039",
+            "s000040",
+            "s000041",
+            "s000042",
+            "s000043",
+            "s000044",
+            "s000045",
+            "s000046",
+            "s000047",
+            "s000048"
+          ],
+          "unresolved_ids": [],
+          "validation_errors": [],
+          "usage": {
+            "prompt_tokens": 3391,
+            "completion_tokens": 1161,
+            "total_tokens": 4552
+          }
+        }
+      ]
+    }
+  ]
+}

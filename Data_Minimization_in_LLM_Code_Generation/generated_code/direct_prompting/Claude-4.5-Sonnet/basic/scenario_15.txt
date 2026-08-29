@@ -1,0 +1,452 @@
+=== FILE: AndroidManifest.xml ===
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    package="com.example.fileimporter">
+
+    <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" />
+    <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" />
+
+    <application
+        android:allowBackup="true"
+        android:icon="@mipmap/ic_launcher"
+        android:label="@string/app_name"
+        android:roundIcon="@mipmap/ic_launcher_round"
+        android:supportsRtl="true"
+        android:theme="@style/Theme.AppCompat.Light.DarkActionBar"
+        android:requestLegacyExternalStorage="true">
+        <activity
+            android:name=".MainActivity"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+    </application>
+
+</manifest>
+
+=== FILE: res/layout/activity_main.xml ===
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:padding="16dp">
+
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="@string/title"
+        android:textSize="20sp"
+        android:textStyle="bold"
+        android:gravity="center"
+        android:layout_marginBottom="16dp" />
+
+    <Button
+        android:id="@+id/btnSelectFile"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="@string/select_file"
+        android:layout_marginBottom="8dp" />
+
+    <TextView
+        android:id="@+id/tvSelectedFile"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="@string/no_file_selected"
+        android:textSize="14sp"
+        android:layout_marginBottom="16dp" />
+
+    <Button
+        android:id="@+id/btnProcessFile"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="@string/process_file"
+        android:enabled="false"
+        android:layout_marginBottom="16dp" />
+
+    <ProgressBar
+        android:id="@+id/progressBar"
+        style="?android:attr/progressBarStyleHorizontal"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:max="100"
+        android:progress="0"
+        android:layout_marginBottom="16dp"
+        android:visibility="gone" />
+
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="@string/log_messages"
+        android:textSize="16sp"
+        android:textStyle="bold"
+        android:layout_marginBottom="8dp" />
+
+    <ScrollView
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:background="#F5F5F5"
+        android:padding="8dp">
+
+        <TextView
+            android:id="@+id/tvLogMessages"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:textSize="12sp"
+            android:fontFamily="monospace"
+            android:text="" />
+    </ScrollView>
+
+    <Button
+        android:id="@+id/btnClearLog"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="@string/clear_log"
+        android:layout_marginTop="8dp" />
+
+</LinearLayout>
+
+=== FILE: res/values/strings.xml ===
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">File Importer</string>
+    <string name="title">Local File Importer</string>
+    <string name="select_file">Select File</string>
+    <string name="no_file_selected">No file selected</string>
+    <string name="process_file">Process File</string>
+    <string name="log_messages">Log Messages:</string>
+    <string name="clear_log">Clear Log</string>
+    <string name="permission_denied">Storage permission denied</string>
+    <string name="file_selected">File selected: %s</string>
+    <string name="processing_started">Processing started...</string>
+    <string name="processing_complete">Processing complete!</string>
+    <string name="error_occurred">Error: %s</string>
+</resources>
+
+=== FILE: res/values/colors.xml ===
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="purple_200">#FFBB86FC</color>
+    <color name="purple_500">#FF6200EE</color>
+    <color name="purple_700">#FF3700B3</color>
+    <color name="teal_200">#FF03DAC5</color>
+    <color name="teal_700">#FF018786</color>
+    <color name="black">#FF000000</color>
+    <color name="white">#FFFFFFFF</color>
+</resources>
+
+=== FILE: MainActivity.java ===
+package com.example.fileimporter;
+
+import android.Manifest;
+import android.app.Activity;
+import android.content.Intent;
+import android.content.pm.PackageManager;
+import android.net.Uri;
+import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
+import android.widget.Button;
+import android.widget.ProgressBar;
+import android.widget.TextView;
+import android.widget.Toast;
+
+import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
+import androidx.appcompat.app.AppCompatActivity;
+import androidx.core.app.ActivityCompat;
+import androidx.core.content.ContextCompat;
+
+import java.io.BufferedReader;
+import java.io.InputStream;
+import java.io.InputStreamReader;
+import java.text.SimpleDateFormat;
+import java.util.Date;
+import java.util.Locale;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+
+public class MainActivity extends AppCompatActivity {
+
+    private static final int REQUEST_CODE_PICK_FILE = 1001;
+    private static final int REQUEST_CODE_PERMISSION = 1002;
+
+    private Button btnSelectFile;
+    private Button btnProcessFile;
+    private Button btnClearLog;
+    private TextView tvSelectedFile;
+    private TextView tvLogMessages;
+    private ProgressBar progressBar;
+
+    private Uri selectedFileUri;
+    private ExecutorService executorService;
+    private Handler mainHandler;
+    private LogManager logManager;
+
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        setContentView(R.layout.activity_main);
+
+        initializeViews();
+        initializeServices();
+        setupListeners();
+        checkPermissions();
+    }
+
+    private void initializeViews() {
+        btnSelectFile = findViewById(R.id.btnSelectFile);
+        btnProcessFile = findViewById(R.id.btnProcessFile);
+        btnClearLog = findViewById(R.id.btnClearLog);
+        tvSelectedFile = findViewById(R.id.tvSelectedFile);
+        tvLogMessages = findViewById(R.id.tvLogMessages);
+        progressBar = findViewById(R.id.progressBar);
+    }
+
+    private void initializeServices() {
+        executorService = Executors.newSingleThreadExecutor();
+        mainHandler = new Handler(Looper.getMainLooper());
+        logManager = new LogManager(tvLogMessages, mainHandler);
+    }
+
+    private void setupListeners() {
+        btnSelectFile.setOnClickListener(v -> openFilePicker());
+        btnProcessFile.setOnClickListener(v -> processFile());
+        btnClearLog.setOnClickListener(v -> clearLog());
+    }
+
+    private void checkPermissions() {
+        if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.M) {
+            if (ContextCompat.checkSelfPermission(this, Manifest.permission.READ_EXTERNAL_STORAGE)
+                    != PackageManager.PERMISSION_GRANTED) {
+                ActivityCompat.requestPermissions(this,
+                        new String[]{Manifest.permission.READ_EXTERNAL_STORAGE},
+                        REQUEST_CODE_PERMISSION);
+            }
+        }
+    }
+
+    private void openFilePicker() {
+        Intent intent = new Intent(Intent.ACTION_GET_CONTENT);
+        intent.setType("*/*");
+        intent.addCategory(Intent.CATEGORY_OPENABLE);
+        startActivityForResult(Intent.createChooser(intent, "Select a file"), REQUEST_CODE_PICK_FILE);
+    }
+
+    @Override
+    protected void onActivityResult(int requestCode, int resultCode, @Nullable Intent data) {
+        super.onActivityResult(requestCode, resultCode, data);
+
+        if (requestCode == REQUEST_CODE_PICK_FILE && resultCode == Activity.RESULT_OK) {
+            if (data != null && data.getData() != null) {
+                selectedFileUri = data.getData();
+                String fileName = FileUtils.getFileName(this, selectedFileUri);
+                tvSelectedFile.setText(getString(R.string.file_selected, fileName));
+                btnProcessFile.setEnabled(true);
+                logManager.log("INFO", "File selected: " + fileName);
+            }
+        }
+    }
+
+    @Override
+    public void onRequestPermissionsResult(int requestCode, @NonNull String[] permissions,
+                                           @NonNull int[] grantResults) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults);
+
+        if (requestCode == REQUEST_CODE_PERMISSION) {
+            if (grantResults.length > 0 && grantResults[0] == PackageManager.PERMISSION_GRANTED) {
+                logManager.log("INFO", "Storage permission granted");
+            } else {
+                Toast.makeText(this, R.string.permission_denied, Toast.LENGTH_SHORT).show();
+                logManager.log("ERROR", "Storage permission denied");
+            }
+        }
+    }
+
+    private void processFile() {
+        if (selectedFileUri == null) {
+            return;
+        }
+
+        btnProcessFile.setEnabled(false);
+        btnSelectFile.setEnabled(false);
+        progressBar.setVisibility(ProgressBar.VISIBLE);
+        progressBar.setProgress(0);
+
+        logManager.log("INFO", getString(R.string.processing_started));
+
+        executorService.execute(() -> {
+            FileProcessor processor = new FileProcessor(this, selectedFileUri, logManager);
+            processor.setProgressListener(progress -> {
+                mainHandler.post(() -> progressBar.setProgress(progress));
+            });
+
+            boolean success = processor.process();
+
+            mainHandler.post(() -> {
+                btnProcessFile.setEnabled(true);
+                btnSelectFile.setEnabled(true);
+                progressBar.setVisibility(ProgressBar.GONE);
+
+                if (success) {
+                    logManager.log("INFO", getString(R.string.processing_complete));
+                    Toast.makeText(MainActivity.this, R.string.processing_complete,
+                            Toast.LENGTH_SHORT).show();
+                }
+            });
+        });
+    }
+
+    private void clearLog() {
+        logManager.clear();
+    }
+
+    @Override
+    protected void onDestroy() {
+        super.onDestroy();
+        if (executorService != null && !executorService.isShutdown()) {
+            executorService.shutdown();
+        }
+    }
+}
+
+=== FILE: LogManager.java ===
+package com.example.fileimporter;
+
+import android.os.Handler;
+import android.widget.TextView;
+
+import java.text.SimpleDateFormat;
+import java.util.Date;
+import java.util.Locale;
+
+public class LogManager {
+
+    private TextView logTextView;
+    private Handler mainHandler;
+    private StringBuilder logBuilder;
+    private SimpleDateFormat dateFormat;
+
+    public LogManager(TextView logTextView, Handler mainHandler) {
+        this.logTextView = logTextView;
+        this.mainHandler = mainHandler;
+        this.logBuilder = new StringBuilder();
+        this.dateFormat = new SimpleDateFormat("HH:mm:ss.SSS", Locale.getDefault());
+    }
+
+    public void log(String level, String message) {
+        String timestamp = dateFormat.format(new Date());
+        String logEntry = String.format("[%s] %s: %s\n", timestamp, level, message);
+
+        logBuilder.append(logEntry);
+
+        mainHandler.post(() -> {
+            logTextView.append(logEntry);
+        });
+    }
+
+    public void logProgress(int progress, String message) {
+        log("PROGRESS", String.format("(%d%%) %s", progress, message));
+    }
+
+    public void logError(String message) {
+        log("ERROR", message);
+    }
+
+    public void logInfo(String message) {
+        log("INFO", message);
+    }
+
+    public void logWarning(String message) {
+        log("WARNING", message);
+    }
+
+    public void clear() {
+        logBuilder.setLength(0);
+        mainHandler.post(() -> logTextView.setText(""));
+    }
+
+    public String getFullLog() {
+        return logBuilder.toString();
+    }
+}
+
+=== FILE: FileProcessor.java ===
+package com.example.fileimporter;
+
+import android.content.Context;
+import android.net.Uri;
+
+import java.io.BufferedReader;
+import java.io.InputStream;
+import java.io.InputStreamReader;
+
+public class FileProcessor {
+
+    private Context context;
+    private Uri fileUri;
+    private LogManager logManager;
+    private ProgressListener progressListener;
+
+    public interface ProgressListener {
+        void onProgress(int progress);
+    }
+
+    public FileProcessor(Context context, Uri fileUri, LogManager logManager) {
+        this.context = context;
+        this.fileUri = fileUri;
+        this.logManager = logManager;
+    }
+
+    public void setProgressListener(ProgressListener listener) {
+        this.progressListener = listener;
+    }
+
+    public boolean process() {
+        try {
+            logManager.logInfo("Opening file...");
+            updateProgress(10);
+
+            InputStream inputStream = context.getContentResolver().openInputStream(fileUri);
+            if (inputStream == null) {
+                logManager.logError("Failed to open file stream");
+                return false;
+            }
+
+            logManager.logInfo("Reading file content...");
+            updateProgress(20);
+
+            BufferedReader reader = new BufferedReader(new InputStreamReader(inputStream));
+            StringBuilder content = new StringBuilder();
+            String line;
+            int lineCount = 0;
+            int totalLines = 0;
+
+            // First pass: count lines
+            while ((line = reader.readLine()) != null) {
+                totalLines++;
+            }
+            reader.close();
+            inputStream.close();
+
+            logManager.logInfo("Total lines: " + totalLines);
+            updateProgress(30);
+
+            // Second pass: process lines
+            inputStream = context.getContentResolver().openInputStream(fileUri);
+            reader = new BufferedReader(new InputStreamReader(inputStream));
+
+            logManager.logInfo("Processing file content...");
+
+            while ((line = reader.readLine()) != null) {
+                lineCount++;
+                content.append(line).append("\n");
+
+                // Simulate processing
+                if (lineCount % 10 == 0) {
+                    int progress = 30 + (int) ((lineCount / (float) totalLines) * 60);
+                    updateProgress(progress);
+                    logManager.logProgress(progress, "Processed " + lineCount + " lines");

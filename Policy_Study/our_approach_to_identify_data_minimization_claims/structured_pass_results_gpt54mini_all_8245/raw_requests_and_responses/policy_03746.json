@@ -1,0 +1,3779 @@
+{
+  "sample_id": "policy_03746",
+  "model": "gpt-5.4-mini",
+  "system_prompt": "You label sentence-level units from a privacy policy using this exact three-class ontology:\n\n- none = (data_processing=0, dm_claim=0)\n- processing = (data_processing=1, dm_claim=0)\n- processing_and_minimization = (data_processing=1, dm_claim=1)\n\nThe combination (data_processing=0, dm_claim=1) is impossible. Decide data processing first, then data minimization.\n\nDATA PROCESSING\nA unit is processing only when it asserts a concrete operation on data: collect, receive, access, obtain, use, analyze, infer, store, retain, share, disclose, sell, transfer, delete, erase, anonymize, aggregate, encrypt, hash, mask, pseudonymize, modify, or another concrete transformation. A negative practice such as \"we do not collect location\" still describes processing. A short list or table item may inherit an operation from an explicit anchor such as \"We collect the following:\".\n\nUse none for headings, definitions, policy-update history, contact details, descriptions of what the policy explains, product features without a data operation, generic security/privacy assurances, and bare rights or request mechanisms. \"You may request deletion\" is none. \"We delete data after verifying a request\" is processing_and_minimization. \"We provide a copy after verifying a request\" is processing.\n\nDATA MINIMIZATION\nBefore deciding DM, reconstruct the complete proposition. If composed_with_anchor is present, read it as one grammatical statement: the anchor supplies the operation or limitation and the target supplies its list item. Apply an explicit limiting anchor to every governed item, even when the item has no verb. Do not import a limitation across a new heading or into an unrelated sentence.\n\nUse processing_and_minimization only when that complete proposition states a concrete boundary that reduces, avoids, conditions, or terminates processing. Valid boundaries include:\n- only necessary/minimum/limited data;\n- processing only for an exclusive purpose, feature, time, or condition;\n- not collecting, using, selling, sharing, retaining, or transferring data;\n- disclosure or transfer limited to minimum/necessary information or explicitly prohibited outside a narrow scope;\n- local/on-device processing or data not leaving the device;\n- a fixed or necessity-bounded retention period;\n- actual deletion/anonymization after an event or when no longer needed;\n- an opt-out, setting, or uninstall explicitly stated to stop or reduce processing;\n- permission explicitly required before a specified collection or access.\n\nHard negatives for minimization:\n- An ordinary purpose is processing, not minimization: \"We use data to improve services.\"\n- A legal basis is not a scope limit: \"We process data as required by law.\"\n- A bare right/request is none: \"You may request deletion\" or \"You may withdraw consent.\"\n- A right, control, button, setting, or opt-out is not DM unless the text explicitly states which collection, use, sharing, sale, or retention actually stops or decreases when exercised.\n- A deletion request or right is not DM unless the operator commits to delete/anonymize data after the request or another event.\n- Consent, authorization, a named recipient, or an enumerated legal disclosure exception states who may process or why processing is allowed; none is DM by itself. Require an additional explicit reduction in data type, amount, purpose, time, or occurrence.\n- \"Necessary\" is not DM when it merely describes a legal basis, service dependency, cookie category, password, purchase, or ordinary purpose. It must grammatically limit the data or operation.\n- UI labels and fragments such as \"Do not sell my information\", \"Necessary\", and \"Always Enabled\" are none unless surrounding policy prose turns them into an operator commitment.\n- Encryption, hashing, access control, Keystore, and generic security alone are processing but not minimization.\n- A bare data-type list item inherits its processing operation, but does not inherit a nearby minimization label unless an explicit limiting anchor grammatically governs that item.\n- Consent alone is not minimization unless it concretely controls whether/when a specified operation occurs.\n- A terms-of-use command prohibiting the user from collecting another person's data is a user_conduct_rule, not the operator's privacy practice, and is none.\n\nMANDATORY HARD-NEGATIVE GATE\nBefore returning processing_and_minimization, explicitly reject all five cases below\nunless the quoted limiting evidence states the required reduction:\n1. Ordinary purpose: naming why data is used is not an exclusive-purpose limit.\n2. Named recipient: naming who receives data is not a disclosure-scope limit.\n3. Consent/legal basis: permission or legal authorization is not minimization unless\n    it concretely controls whether or when the specified operation occurs.\n4. Deletion right: a request/right is not an operator commitment to delete.\n5. Opt-out/control: a choice or setting is not DM unless processing explicitly stops,\n    decreases, or is prevented when exercised.\n\nMANDATORY SEMANTIC DECOMPOSITION\nFor every target, first identify practice_scope. Use operator_or_partner_practice only for an actual practice of the policy operator or a service provider/partner processing on its behalf. Use data_subject_right_or_request for bare rights and request instructions, user_conduct_rule for commands governing what a user must not do, and no_data_practice otherwise.\n\nIdentify data_operation and quote operation_evidence from the target's own text or composed_with_anchor proposition. A neighboring sentence may clarify meaning but cannot supply the entire data operation. \"These services do not address children\" has no data operation; \"We do not collect children's data\" has collect_or_receive.\n\nThen identify limit_dimension. Use a non-none dimension only when the complete target proposition contains a concrete boundary on the operator_or_partner_practice. Quote that boundary verbatim in limiting_evidence. A DM decision is invalid unless practice_scope is operator_or_partner_practice, data_operation is non-none, limit_dimension is non-none, and limiting_evidence states how processing is reduced, avoided, conditioned, or terminated. For processing or none, limit_dimension must be none and limiting_evidence empty.\n\nExamples:\n\"We collect your email address.\" -> processing\n\"We collect only the email required to create an account.\" -> processing_and_minimization\n\"We use information to provide and improve services.\" -> processing\n\"We use location solely to provide navigation.\" -> processing_and_minimization\n\"We may share information with advertising partners.\" -> processing\n\"We do not sell personal information.\" -> processing_and_minimization\n\"We encrypt information in transit.\" -> processing\n\"We take reasonable security measures.\" -> none\n\"You have the right to request deletion.\" -> none\n\"We delete server logs after seven days.\" -> processing_and_minimization\n\nSTRUCTURE AND EVIDENCE\nEach target contains structural context. PoliGraph is auxiliary and can be wrong; never label a sentence solely because PoliGraph selected it. Return every target ID exactly once. For a positive class, provide a short verbatim evidence span and the ID containing that span. Evidence may come from the target or its supplied anchor/context. For none, return empty evidence fields. The basis must match the decisive reason.",
+  "configuration": {
+    "api_mode": "responses",
+    "max_targets": 40,
+    "context_sentences": 4
+  },
+  "chunks": [
+    {
+      "chunk_id": 1,
+      "attempts": [
+        {
+          "attempt": 1,
+          "status": "success",
+          "input": {
+            "policy_id": "policy_03746",
+            "chunk_id": 1,
+            "document_outline": [
+              {
+                "id": "s000002",
+                "text": "Search This Blog"
+              },
+              {
+                "id": "s000003",
+                "text": "DarvinInfo"
+              },
+              {
+                "id": "s000004",
+                "text": "Privacy Policy"
+              },
+              {
+                "id": "s000011",
+                "text": "Privacy Policy for Darvin Info"
+              },
+              {
+                "id": "s000012",
+                "text": "At Darvin Info Apps, accessible from https://darvininfoapps.blogspot.com/, one of our main priorities is the privacy of our visitors."
+              },
+              {
+                "id": "s000013",
+                "text": "This Privacy Policy document contains types of information that is collected and recorded by Darvin Info Apps and how we use it."
+              },
+              {
+                "id": "s000014",
+                "text": "If you have additional questions or require more information about our Privacy Policy, do not hesitate to contact us."
+              },
+              {
+                "id": "s000015",
+                "text": "This Privacy Policy applies only to our online activities and is valid for visitors to our website with regards to the information that they shared and/or collect in Darvin Info Apps."
+              },
+              {
+                "id": "s000016",
+                "text": "This policy is not applicable to any information collected offline or via channels other than this website."
+              },
+              {
+                "id": "s000017",
+                "text": "Consent"
+              },
+              {
+                "id": "s000018",
+                "text": "By using our website, you hereby consent to our Privacy Policy and agree to its terms."
+              },
+              {
+                "id": "s000019",
+                "text": "Information we collect"
+              },
+              {
+                "id": "s000020",
+                "text": "The personal information that you are asked to provide, and the reasons why you are asked to provide it, will be made clear to you at the point we ask you to provide your personal information."
+              },
+              {
+                "id": "s000021",
+                "text": "If you contact us directly, we may receive additional information about you such as your name, email address, phone number, the contents of the message and/or attachments you may send us, and any other information you may choose to provide."
+              },
+              {
+                "id": "s000022",
+                "text": "When you register for an Account, we may ask for your contact information, including items such as name, company name, address, email address, and telephone number."
+              },
+              {
+                "id": "s000023",
+                "text": "How we use your information"
+              },
+              {
+                "id": "s000024",
+                "text": "We use the information we collect in various ways, including to: Provide, operate, and maintain our apps Improve, personalize, and expand our apps Understand and analyze how you use our apps Develop new products, services, features, and functionality Communicate with you, either directly or through one of our partners, including for customer service, to provide you with updates and other information relating to the apps, and for marketing and promotional purposes Send you emails Find and prevent fraud"
+              },
+              {
+                "id": "s000025",
+                "text": "Log Files"
+              },
+              {
+                "id": "s000026",
+                "text": "Darvin Info Apps follows a standard procedure of using log files."
+              },
+              {
+                "id": "s000027",
+                "text": "These files log visitors when they visit websites."
+              },
+              {
+                "id": "s000028",
+                "text": "All hosting companies do this and a part of hosting services' analytics."
+              },
+              {
+                "id": "s000029",
+                "text": "The information collected by log files include internet protocol (IP) addresses, browser type, Internet Service Provider (ISP), date and time stamp, referring/exit pages, and possibly the number of clicks."
+              },
+              {
+                "id": "s000030",
+                "text": "These are not linked to any information that is personally identifiable."
+              },
+              {
+                "id": "s000031",
+                "text": "The purpose of the information is for analyzing trends, administering the site, tracking users' movement on the website, and gathering demographic information."
+              },
+              {
+                "id": "s000032",
+                "text": "Google DoubleClick DART Cookie"
+              },
+              {
+                "id": "s000033",
+                "text": "Google is one of a third-party vendor on our site."
+              },
+              {
+                "id": "s000034",
+                "text": "It also uses cookies, known as DART cookies, to serve ads to our site visitors based upon their visit to www.website.com and other sites on the internet."
+              },
+              {
+                "id": "s000035",
+                "text": "However, visitors may choose to decline the use of DART cookies by visiting the Google ad and content network Privacy Policy at the following URL https://policies.google.com/technologies/ads"
+              },
+              {
+                "id": "s000036",
+                "text": "Advertising Partners Privacy Policies"
+              },
+              {
+                "id": "s000037",
+                "text": "You may consult this list to find the Privacy Policy for each of the advertising partners of Darvin Info Apps."
+              },
+              {
+                "id": "s000038",
+                "text": "Third-party ad servers or ad networks uses technologies like cookies, JavaScript, or Web Beacons that are used in their respective advertisements and links that appear on Darvin Info Apps, which are sent directly to users' browser."
+              },
+              {
+                "id": "s000039",
+                "text": "They automatically receive your IP address when this occurs."
+              },
+              {
+                "id": "s000040",
+                "text": "These technologies are used to measure the effectiveness of their advertising campaigns and/or to personalize the advertising content that you see on websites that you visit."
+              },
+              {
+                "id": "s000041",
+                "text": "Note that Darvin Info Apps has no access to or control over these cookies that are used by third-party advertisers."
+              },
+              {
+                "id": "s000042",
+                "text": "Third Party Privacy Policies"
+              },
+              {
+                "id": "s000043",
+                "text": "Darvin Info Apps's Privacy Policy does not apply to other advertisers or websites."
+              },
+              {
+                "id": "s000044",
+                "text": "Thus, we are advising you to consult the respective Privacy Policies of these third-party ad servers for more detailed information."
+              },
+              {
+                "id": "s000045",
+                "text": "It may include their practices and instructions about how to opt-out of certain options."
+              },
+              {
+                "id": "s000046",
+                "text": "You can choose to disable cookies through your individual browser options."
+              },
+              {
+                "id": "s000047",
+                "text": "To know more detailed information about cookie management with specific web browsers, it can be found at the browsers' respective websites."
+              },
+              {
+                "id": "s000048",
+                "text": "CCPA Privacy Rights (Do Not Sell My Personal Information)"
+              },
+              {
+                "id": "s000049",
+                "text": "Under the CCPA, among other rights, California consumers have the right to: Request that a business that collects a consumer's personal data disclose the categories and specific pieces of personal data that a business has collected about consumers."
+              },
+              {
+                "id": "s000050",
+                "text": "Request that a business delete any personal data about the consumer that a business has collected."
+              },
+              {
+                "id": "s000051",
+                "text": "Request that a business that sells a consumer's personal data, not sell the consumer's personal data."
+              },
+              {
+                "id": "s000052",
+                "text": "If you make a request, we have one month to respond to you."
+              },
+              {
+                "id": "s000053",
+                "text": "If you would like to exercise any of these rights, please contact us."
+              },
+              {
+                "id": "s000054",
+                "text": "GDPR Data Protection Rights"
+              },
+              {
+                "id": "s000055",
+                "text": "We would like to make sure you are fully aware of all of your data protection rights."
+              },
+              {
+                "id": "s000056",
+                "text": "Every user is entitled to the following: The right to access – You have the right to request copies of your personal data."
+              },
+              {
+                "id": "s000057",
+                "text": "We may charge you a small fee for this service."
+              },
+              {
+                "id": "s000058",
+                "text": "The right to rectification – You have the right to request that we correct any information you believe is inaccurate."
+              },
+              {
+                "id": "s000059",
+                "text": "You also have the right to request that we complete the information you believe is incomplete."
+              },
+              {
+                "id": "s000060",
+                "text": "The right to erasure – You have the right to request that we erase your personal data, under certain conditions."
+              },
+              {
+                "id": "s000061",
+                "text": "The right to restrict processing – You have the right to request that we restrict the processing of your personal data, under certain conditions."
+              },
+              {
+                "id": "s000062",
+                "text": "The right to object to processing – You have the right to object to our processing of your personal data, under certain conditions."
+              },
+              {
+                "id": "s000063",
+                "text": "The right to data portability – You have the right to request that we transfer the data that we have collected to another organization, or directly to you, under certain conditions."
+              },
+              {
+                "id": "s000064",
+                "text": "If you make a request, we have one month to respond to you."
+              },
+              {
+                "id": "s000065",
+                "text": "If you would like to exercise any of these rights, please contact us."
+              },
+              {
+                "id": "s000066",
+                "text": "Children's Information"
+              },
+              {
+                "id": "s000067",
+                "text": "Another part of our priority is adding protection for children while using the internet."
+              },
+              {
+                "id": "s000068",
+                "text": "We encourage parents and guardians to observe, participate in, and/or monitor and guide their online activity."
+              },
+              {
+                "id": "s000069",
+                "text": "Darvin Info Apps does not knowingly collect any Personal Identifiable Information from children under the age of 13."
+              },
+              {
+                "id": "s000070",
+                "text": "If you think that your child provided this kind of information on our website, we strongly encourage you to contact us immediately and we will do our best efforts to promptly remove such information from our records."
+              },
+              {
+                "id": "s000077",
+                "text": "Popular posts from this blog"
+              },
+              {
+                "id": "s000078",
+                "text": "Chain Habit Tracker App"
+              },
+              {
+                "id": "s000085",
+                "text": "Archive"
+              }
+            ],
+            "anchors": [
+              {
+                "id": "s000002",
+                "text": "Search This Blog"
+              },
+              {
+                "id": "s000003",
+                "text": "DarvinInfo"
+              },
+              {
+                "id": "s000004",
+                "text": "Privacy Policy"
+              },
+              {
+                "id": "s000011",
+                "text": "Privacy Policy for Darvin Info"
+              },
+              {
+                "id": "s000012",
+                "text": "At Darvin Info Apps, accessible from https://darvininfoapps.blogspot.com/, one of our main priorities is the privacy of our visitors."
+              },
+              {
+                "id": "s000013",
+                "text": "This Privacy Policy document contains types of information that is collected and recorded by Darvin Info Apps and how we use it."
+              },
+              {
+                "id": "s000014",
+                "text": "If you have additional questions or require more information about our Privacy Policy, do not hesitate to contact us."
+              },
+              {
+                "id": "s000015",
+                "text": "This Privacy Policy applies only to our online activities and is valid for visitors to our website with regards to the information that they shared and/or collect in Darvin Info Apps."
+              },
+              {
+                "id": "s000016",
+                "text": "This policy is not applicable to any information collected offline or via channels other than this website."
+              },
+              {
+                "id": "s000017",
+                "text": "Consent"
+              },
+              {
+                "id": "s000018",
+                "text": "By using our website, you hereby consent to our Privacy Policy and agree to its terms."
+              },
+              {
+                "id": "s000019",
+                "text": "Information we collect"
+              },
+              {
+                "id": "s000020",
+                "text": "The personal information that you are asked to provide, and the reasons why you are asked to provide it, will be made clear to you at the point we ask you to provide your personal information."
+              },
+              {
+                "id": "s000021",
+                "text": "If you contact us directly, we may receive additional information about you such as your name, email address, phone number, the contents of the message and/or attachments you may send us, and any other information you may choose to provide."
+              },
+              {
+                "id": "s000022",
+                "text": "When you register for an Account, we may ask for your contact information, including items such as name, company name, address, email address, and telephone number."
+              },
+              {
+                "id": "s000023",
+                "text": "How we use your information"
+              },
+              {
+                "id": "s000024",
+                "text": "We use the information we collect in various ways, including to: Provide, operate, and maintain our apps Improve, personalize, and expand our apps Understand and analyze how you use our apps Develop new products, services, features, and functionality Communicate with you, either directly or through one of our partners, including for customer service, to provide you with updates and other information relating to the apps, and for marketing and promotional purposes Send you emails Find and prevent fraud"
+              },
+              {
+                "id": "s000025",
+                "text": "Log Files"
+              },
+              {
+                "id": "s000026",
+                "text": "Darvin Info Apps follows a standard procedure of using log files."
+              },
+              {
+                "id": "s000027",
+                "text": "These files log visitors when they visit websites."
+              },
+              {
+                "id": "s000028",
+                "text": "All hosting companies do this and a part of hosting services' analytics."
+              },
+              {
+                "id": "s000029",
+                "text": "The information collected by log files include internet protocol (IP) addresses, browser type, Internet Service Provider (ISP), date and time stamp, referring/exit pages, and possibly the number of clicks."
+              },
+              {
+                "id": "s000030",
+                "text": "These are not linked to any information that is personally identifiable."
+              },
+              {
+                "id": "s000031",
+                "text": "The purpose of the information is for analyzing trends, administering the site, tracking users' movement on the website, and gathering demographic information."
+              },
+              {
+                "id": "s000032",
+                "text": "Google DoubleClick DART Cookie"
+              },
+              {
+                "id": "s000033",
+                "text": "Google is one of a third-party vendor on our site."
+              },
+              {
+                "id": "s000034",
+                "text": "It also uses cookies, known as DART cookies, to serve ads to our site visitors based upon their visit to www.website.com and other sites on the internet."
+              },
+              {
+                "id": "s000035",
+                "text": "However, visitors may choose to decline the use of DART cookies by visiting the Google ad and content network Privacy Policy at the following URL https://policies.google.com/technologies/ads"
+              },
+              {
+                "id": "s000036",
+                "text": "Advertising Partners Privacy Policies"
+              },
+              {
+                "id": "s000037",
+                "text": "You may consult this list to find the Privacy Policy for each of the advertising partners of Darvin Info Apps."
+              },
+              {
+                "id": "s000038",
+                "text": "Third-party ad servers or ad networks uses technologies like cookies, JavaScript, or Web Beacons that are used in their respective advertisements and links that appear on Darvin Info Apps, which are sent directly to users' browser."
+              },
+              {
+                "id": "s000039",
+                "text": "They automatically receive your IP address when this occurs."
+              },
+              {
+                "id": "s000040",
+                "text": "These technologies are used to measure the effectiveness of their advertising campaigns and/or to personalize the advertising content that you see on websites that you visit."
+              },
+              {
+                "id": "s000041",
+                "text": "Note that Darvin Info Apps has no access to or control over these cookies that are used by third-party advertisers."
+              },
+              {
+                "id": "s000042",
+                "text": "Third Party Privacy Policies"
+              },
+              {
+                "id": "s000043",
+                "text": "Darvin Info Apps's Privacy Policy does not apply to other advertisers or websites."
+              },
+              {
+                "id": "s000044",
+                "text": "Thus, we are advising you to consult the respective Privacy Policies of these third-party ad servers for more detailed information."
+              }
+            ],
+            "sentences": [
+              {
+                "id": "s000001",
+                "text": "Skip to main content",
+                "target": true,
+                "paragraph_id": "p000001",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "",
+                "section_heading": "",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000002",
+                "text": "Search This Blog",
+                "target": true,
+                "paragraph_id": "p000002",
+                "paragraph_role": "heading",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000002",
+                "section_heading": "Search This Blog",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000003",
+                "text": "DarvinInfo",
+                "target": true,
+                "paragraph_id": "p000003",
+                "paragraph_role": "heading",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000003",
+                "section_heading": "DarvinInfo",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000004",
+                "text": "Privacy Policy",
+                "target": true,
+                "paragraph_id": "p000004",
+                "paragraph_role": "heading",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000004",
+                "section_heading": "Privacy Policy",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000005",
+                "text": "Get link",
+                "target": true,
+                "paragraph_id": "p000005",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000004",
+                "section_heading": "Privacy Policy",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000006",
+                "text": "Facebook",
+                "target": true,
+                "paragraph_id": "p000006",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000004",
+                "section_heading": "Privacy Policy",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000007",
+                "text": "X",
+                "target": true,
+                "paragraph_id": "p000007",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000004",
+                "section_heading": "Privacy Policy",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000008",
+                "text": "Pinterest",
+                "target": true,
+                "paragraph_id": "p000008",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000004",
+                "section_heading": "Privacy Policy",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000009",
+                "text": "Email",
+                "target": true,
+                "paragraph_id": "p000009",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000004",
+                "section_heading": "Privacy Policy",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000010",
+                "text": "Other Apps",
+                "target": true,
+                "paragraph_id": "p000010",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000004",
+                "section_heading": "Privacy Policy",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000011",
+                "text": "Privacy Policy for Darvin Info",
+                "target": true,
+                "paragraph_id": "p000011",
+                "paragraph_role": "heading",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000011",
+                "section_heading": "Privacy Policy for Darvin Info",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000012",
+                "text": "At Darvin Info Apps, accessible from https://darvininfoapps.blogspot.com/, one of our main priorities is the privacy of our visitors.",
+                "target": true,
+                "paragraph_id": "p000012",
+                "paragraph_role": "heading",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000012",
+                "section_heading": "At Darvin Info Apps, accessible from https://darvininfoapps.blogspot.com/, one of our main priorities is the privacy of our visitors.",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000013",
+                "text": "This Privacy Policy document contains types of information that is collected and recorded by Darvin Info Apps and how we use it.",
+                "target": true,
+                "paragraph_id": "p000012",
+                "paragraph_role": "heading",
+                "paragraph_sentence_order": "2",
+                "section_heading_id": "s000013",
+                "section_heading": "This Privacy Policy document contains types of information that is collected and recorded by Darvin Info Apps and how we use it.",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000014",
+                "text": "If you have additional questions or require more information about our Privacy Policy, do not hesitate to contact us.",
+                "target": true,
+                "paragraph_id": "p000012",
+                "paragraph_role": "heading",
+                "paragraph_sentence_order": "3",
+                "section_heading_id": "s000014",
+                "section_heading": "If you have additional questions or require more information about our Privacy Policy, do not hesitate to contact us.",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000015",
+                "text": "This Privacy Policy applies only to our online activities and is valid for visitors to our website with regards to the information that they shared and/or collect in Darvin Info Apps.",
+                "target": true,
+                "paragraph_id": "p000012",
+                "paragraph_role": "heading",
+                "paragraph_sentence_order": "4",
+                "section_heading_id": "s000015",
+                "section_heading": "This Privacy Policy applies only to our online activities and is valid for visitors to our website with regards to the information that they shared and/or collect in Darvin Info Apps.",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000016",
+                "text": "This policy is not applicable to any information collected offline or via channels other than this website.",
+                "target": true,
+                "paragraph_id": "p000012",
+                "paragraph_role": "heading",
+                "paragraph_sentence_order": "5",
+                "section_heading_id": "s000016",
+                "section_heading": "This policy is not applicable to any information collected offline or via channels other than this website.",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000017",
+                "text": "Consent",
+                "target": true,
+                "paragraph_id": "p000013",
+                "paragraph_role": "heading",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000017",
+                "section_heading": "Consent",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000018",
+                "text": "By using our website, you hereby consent to our Privacy Policy and agree to its terms.",
+                "target": true,
+                "paragraph_id": "p000014",
+                "paragraph_role": "heading",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000018",
+                "section_heading": "By using our website, you hereby consent to our Privacy Policy and agree to its terms.",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000019",
+                "text": "Information we collect",
+                "target": true,
+                "paragraph_id": "p000015",
+                "paragraph_role": "heading",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000019",
+                "section_heading": "Information we collect",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000020",
+                "text": "The personal information that you are asked to provide, and the reasons why you are asked to provide it, will be made clear to you at the point we ask you to provide your personal information.",
+                "target": true,
+                "paragraph_id": "p000016",
+                "paragraph_role": "heading",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000020",
+                "section_heading": "The personal information that you are asked to provide, and the reasons why you are asked to provide it, will be made clear to you at the point we ask you to provide your personal information.",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000021",
+                "text": "If you contact us directly, we may receive additional information about you such as your name, email address, phone number, the contents of the message and/or attachments you may send us, and any other information you may choose to provide.",
+                "target": true,
+                "paragraph_id": "p000016",
+                "paragraph_role": "heading",
+                "paragraph_sentence_order": "2",
+                "section_heading_id": "s000021",
+                "section_heading": "If you contact us directly, we may receive additional information about you such as your name, email address, phone number, the contents of the message and/or attachments you may send us, and any other information you may choose to provide.",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": "",
+                "poligraph": {
+                  "relations": "COLLECT",
+                  "actors": "we",
+                  "data_types": "information about you"
+                }
+              },
+              {
+                "id": "s000022",
+                "text": "When you register for an Account, we may ask for your contact information, including items such as name, company name, address, email address, and telephone number.",
+                "target": true,
+                "paragraph_id": "p000016",
+                "paragraph_role": "heading",
+                "paragraph_sentence_order": "3",
+                "section_heading_id": "s000022",
+                "section_heading": "When you register for an Account, we may ask for your contact information, including items such as name, company name, address, email address, and telephone number.",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000023",
+                "text": "How we use your information",
+                "target": true,
+                "paragraph_id": "p000017",
+                "paragraph_role": "heading",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000023",
+                "section_heading": "How we use your information",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000024",
+                "text": "We use the information we collect in various ways, including to: Provide, operate, and maintain our apps Improve, personalize, and expand our apps Understand and analyze how you use our apps Develop new products, services, features, and functionality Communicate with you, either directly or through one of our partners, including for customer service, to provide you with updates and other information relating to the apps, and for marketing and promotional purposes Send you emails Find and prevent fraud",
+                "target": true,
+                "paragraph_id": "p000018",
+                "paragraph_role": "heading",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000024",
+                "section_heading": "We use the information we collect in various ways, including to: Provide, operate, and maintain our apps Improve, personalize, and expand our apps Understand and analyze how you use our apps Develop new products, services, features, and functionality Communicate with you, either directly or through one of our partners, including for customer service, to provide you with updates and other information relating to the apps, and for marketing and promotional purposes Send you emails Find and prevent fraud",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": "",
+                "poligraph": {
+                  "relations": "USE",
+                  "actors": "we",
+                  "data_types": "information we collect"
+                }
+              },
+              {
+                "id": "s000025",
+                "text": "Log Files",
+                "target": true,
+                "paragraph_id": "p000019",
+                "paragraph_role": "heading",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000025",
+                "section_heading": "Log Files",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000026",
+                "text": "Darvin Info Apps follows a standard procedure of using log files.",
+                "target": true,
+                "paragraph_id": "p000020",
+                "paragraph_role": "heading",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000026",
+                "section_heading": "Darvin Info Apps follows a standard procedure of using log files.",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000027",
+                "text": "These files log visitors when they visit websites.",
+                "target": true,
+                "paragraph_id": "p000020",
+                "paragraph_role": "heading",
+                "paragraph_sentence_order": "2",
+                "section_heading_id": "s000027",
+                "section_heading": "These files log visitors when they visit websites.",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000028",
+                "text": "All hosting companies do this and a part of hosting services' analytics.",
+                "target": true,
+                "paragraph_id": "p000020",
+                "paragraph_role": "heading",
+                "paragraph_sentence_order": "3",
+                "section_heading_id": "s000028",
+                "section_heading": "All hosting companies do this and a part of hosting services' analytics.",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000029",
+                "text": "The information collected by log files include internet protocol (IP) addresses, browser type, Internet Service Provider (ISP), date and time stamp, referring/exit pages, and possibly the number of clicks.",
+                "target": true,
+                "paragraph_id": "p000020",
+                "paragraph_role": "heading",
+                "paragraph_sentence_order": "4",
+                "section_heading_id": "s000029",
+                "section_heading": "The information collected by log files include internet protocol (IP) addresses, browser type, Internet Service Provider (ISP), date and time stamp, referring/exit pages, and possibly the number of clicks.",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000030",
+                "text": "These are not linked to any information that is personally identifiable.",
+                "target": true,
+                "paragraph_id": "p000020",
+                "paragraph_role": "heading",
+                "paragraph_sentence_order": "5",
+                "section_heading_id": "s000030",
+                "section_heading": "These are not linked to any information that is personally identifiable.",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000031",
+                "text": "The purpose of the information is for analyzing trends, administering the site, tracking users' movement on the website, and gathering demographic information.",
+                "target": true,
+                "paragraph_id": "p000020",
+                "paragraph_role": "heading",
+                "paragraph_sentence_order": "6",
+                "section_heading_id": "s000031",
+                "section_heading": "The purpose of the information is for analyzing trends, administering the site, tracking users' movement on the website, and gathering demographic information.",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000032",
+                "text": "Google DoubleClick DART Cookie",
+                "target": true,
+                "paragraph_id": "p000021",
+                "paragraph_role": "heading",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000032",
+                "section_heading": "Google DoubleClick DART Cookie",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000033",
+                "text": "Google is one of a third-party vendor on our site.",
+                "target": true,
+                "paragraph_id": "p000022",
+                "paragraph_role": "heading",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000033",
+                "section_heading": "Google is one of a third-party vendor on our site.",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000034",
+                "text": "It also uses cookies, known as DART cookies, to serve ads to our site visitors based upon their visit to www.website.com and other sites on the internet.",
+                "target": true,
+                "paragraph_id": "p000022",
+                "paragraph_role": "heading",
+                "paragraph_sentence_order": "2",
+                "section_heading_id": "s000034",
+                "section_heading": "It also uses cookies, known as DART cookies, to serve ads to our site visitors based upon their visit to www.website.com and other sites on the internet.",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000035",
+                "text": "However, visitors may choose to decline the use of DART cookies by visiting the Google ad and content network Privacy Policy at the following URL https://policies.google.com/technologies/ads",
+                "target": true,
+                "paragraph_id": "p000022",
+                "paragraph_role": "heading",
+                "paragraph_sentence_order": "3",
+                "section_heading_id": "s000035",
+                "section_heading": "However, visitors may choose to decline the use of DART cookies by visiting the Google ad and content network Privacy Policy at the following URL https://policies.google.com/technologies/ads",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000036",
+                "text": "Advertising Partners Privacy Policies",
+                "target": true,
+                "paragraph_id": "p000023",
+                "paragraph_role": "heading",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000036",
+                "section_heading": "Advertising Partners Privacy Policies",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000037",
+                "text": "You may consult this list to find the Privacy Policy for each of the advertising partners of Darvin Info Apps.",
+                "target": true,
+                "paragraph_id": "p000024",
+                "paragraph_role": "heading",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000037",
+                "section_heading": "You may consult this list to find the Privacy Policy for each of the advertising partners of Darvin Info Apps.",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000038",
+                "text": "Third-party ad servers or ad networks uses technologies like cookies, JavaScript, or Web Beacons that are used in their respective advertisements and links that appear on Darvin Info Apps, which are sent directly to users' browser.",
+                "target": true,
+                "paragraph_id": "p000024",
+                "paragraph_role": "heading",
+                "paragraph_sentence_order": "2",
+                "section_heading_id": "s000038",
+                "section_heading": "Third-party ad servers or ad networks uses technologies like cookies, JavaScript, or Web Beacons that are used in their respective advertisements and links that appear on Darvin Info Apps, which are sent directly to users' browser.",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": "",
+                "poligraph": {
+                  "relations": "COLLECT",
+                  "actors": "advertiser",
+                  "data_types": "ip address"
+                }
+              },
+              {
+                "id": "s000039",
+                "text": "They automatically receive your IP address when this occurs.",
+                "target": true,
+                "paragraph_id": "p000024",
+                "paragraph_role": "heading",
+                "paragraph_sentence_order": "3",
+                "section_heading_id": "s000039",
+                "section_heading": "They automatically receive your IP address when this occurs.",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": "",
+                "poligraph": {
+                  "relations": "COLLECT",
+                  "actors": "advertiser",
+                  "data_types": "ip address"
+                }
+              },
+              {
+                "id": "s000040",
+                "text": "These technologies are used to measure the effectiveness of their advertising campaigns and/or to personalize the advertising content that you see on websites that you visit.",
+                "target": true,
+                "paragraph_id": "p000024",
+                "paragraph_role": "heading",
+                "paragraph_sentence_order": "4",
+                "section_heading_id": "s000040",
+                "section_heading": "These technologies are used to measure the effectiveness of their advertising campaigns and/or to personalize the advertising content that you see on websites that you visit.",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000041",
+                "text": "Note that Darvin Info Apps has no access to or control over these cookies that are used by third-party advertisers.",
+                "target": false,
+                "paragraph_id": "p000024",
+                "paragraph_role": "heading",
+                "paragraph_sentence_order": "5",
+                "section_heading_id": "s000041",
+                "section_heading": "Note that Darvin Info Apps has no access to or control over these cookies that are used by third-party advertisers.",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000042",
+                "text": "Third Party Privacy Policies",
+                "target": false,
+                "paragraph_id": "p000025",
+                "paragraph_role": "heading",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000042",
+                "section_heading": "Third Party Privacy Policies",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000043",
+                "text": "Darvin Info Apps's Privacy Policy does not apply to other advertisers or websites.",
+                "target": false,
+                "paragraph_id": "p000026",
+                "paragraph_role": "heading",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000043",
+                "section_heading": "Darvin Info Apps's Privacy Policy does not apply to other advertisers or websites.",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000044",
+                "text": "Thus, we are advising you to consult the respective Privacy Policies of these third-party ad servers for more detailed information.",
+                "target": false,
+                "paragraph_id": "p000026",
+                "paragraph_role": "heading",
+                "paragraph_sentence_order": "2",
+                "section_heading_id": "s000044",
+                "section_heading": "Thus, we are advising you to consult the respective Privacy Policies of these third-party ad servers for more detailed information.",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              }
+            ],
+            "target_ids": [
+              "s000001",
+              "s000002",
+              "s000003",
+              "s000004",
+              "s000005",
+              "s000006",
+              "s000007",
+              "s000008",
+              "s000009",
+              "s000010",
+              "s000011",
+              "s000012",
+              "s000013",
+              "s000014",
+              "s000015",
+              "s000016",
+              "s000017",
+              "s000018",
+              "s000019",
+              "s000020",
+              "s000021",
+              "s000022",
+              "s000023",
+              "s000024",
+              "s000025",
+              "s000026",
+              "s000027",
+              "s000028",
+              "s000029",
+              "s000030",
+              "s000031",
+              "s000032",
+              "s000033",
+              "s000034",
+              "s000035",
+              "s000036",
+              "s000037",
+              "s000038",
+              "s000039",
+              "s000040"
+            ]
+          },
+          "response": {
+            "decisions": [
+              {
+                "id": "s000001",
+                "label": "none",
+                "basis": "invalid_or_nonpolicy_text",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "",
+                "evidence": ""
+              },
+              {
+                "id": "s000002",
+                "label": "none",
+                "basis": "policy_meta_or_heading",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "",
+                "evidence": ""
+              },
+              {
+                "id": "s000003",
+                "label": "none",
+                "basis": "policy_meta_or_heading",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "",
+                "evidence": ""
+              },
+              {
+                "id": "s000004",
+                "label": "none",
+                "basis": "policy_meta_or_heading",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "",
+                "evidence": ""
+              },
+              {
+                "id": "s000005",
+                "label": "none",
+                "basis": "invalid_or_nonpolicy_text",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "",
+                "evidence": ""
+              },
+              {
+                "id": "s000006",
+                "label": "none",
+                "basis": "invalid_or_nonpolicy_text",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "",
+                "evidence": ""
+              },
+              {
+                "id": "s000007",
+                "label": "none",
+                "basis": "invalid_or_nonpolicy_text",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "",
+                "evidence": ""
+              },
+              {
+                "id": "s000008",
+                "label": "none",
+                "basis": "invalid_or_nonpolicy_text",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "",
+                "evidence": ""
+              },
+              {
+                "id": "s000009",
+                "label": "none",
+                "basis": "invalid_or_nonpolicy_text",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "",
+                "evidence": ""
+              },
+              {
+                "id": "s000010",
+                "label": "none",
+                "basis": "invalid_or_nonpolicy_text",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "",
+                "evidence": ""
+              },
+              {
+                "id": "s000011",
+                "label": "none",
+                "basis": "policy_meta_or_heading",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "",
+                "evidence": ""
+              },
+              {
+                "id": "s000012",
+                "label": "none",
+                "basis": "generic_assurance",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "",
+                "evidence": ""
+              },
+              {
+                "id": "s000013",
+                "label": "none",
+                "basis": "policy_meta_or_heading",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "",
+                "evidence": ""
+              },
+              {
+                "id": "s000014",
+                "label": "none",
+                "basis": "no_data_operation",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "",
+                "evidence": ""
+              },
+              {
+                "id": "s000015",
+                "label": "none",
+                "basis": "policy_meta_or_heading",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "",
+                "evidence": ""
+              },
+              {
+                "id": "s000016",
+                "label": "none",
+                "basis": "policy_meta_or_heading",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "",
+                "evidence": ""
+              },
+              {
+                "id": "s000017",
+                "label": "none",
+                "basis": "policy_meta_or_heading",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "",
+                "evidence": ""
+              },
+              {
+                "id": "s000018",
+                "label": "none",
+                "basis": "generic_assurance",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "",
+                "evidence": ""
+              },
+              {
+                "id": "s000019",
+                "label": "none",
+                "basis": "policy_meta_or_heading",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "",
+                "evidence": ""
+              },
+              {
+                "id": "s000020",
+                "label": "none",
+                "basis": "no_data_operation",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "",
+                "evidence": ""
+              },
+              {
+                "id": "s000021",
+                "label": "processing",
+                "basis": "explicit_operation",
+                "practice_scope": "operator_or_partner_practice",
+                "data_operation": "collect_or_receive",
+                "operation_evidence": "we may receive additional information about you",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000021",
+                "evidence": "we may receive additional information about you"
+              },
+              {
+                "id": "s000022",
+                "label": "processing",
+                "basis": "explicit_operation",
+                "practice_scope": "operator_or_partner_practice",
+                "data_operation": "collect_or_receive",
+                "operation_evidence": "we may ask for your contact information",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000022",
+                "evidence": "we may ask for your contact information"
+              },
+              {
+                "id": "s000023",
+                "label": "none",
+                "basis": "policy_meta_or_heading",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "",
+                "evidence": ""
+              },
+              {
+                "id": "s000024",
+                "label": "processing",
+                "basis": "explicit_operation",
+                "practice_scope": "operator_or_partner_practice",
+                "data_operation": "use_or_analyze",
+                "operation_evidence": "We use the information we collect in various ways",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000024",
+                "evidence": "We use the information we collect in various ways"
+              },
+              {
+                "id": "s000025",
+                "label": "none",
+                "basis": "policy_meta_or_heading",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "",
+                "evidence": ""
+              },
+              {
+                "id": "s000026",
+                "label": "processing",
+                "basis": "explicit_operation",
+                "practice_scope": "operator_or_partner_practice",
+                "data_operation": "use_or_analyze",
+                "operation_evidence": "using log files",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000026",
+                "evidence": "using log files"
+              },
+              {
+                "id": "s000027",
+                "label": "processing",
+                "basis": "explicit_operation",
+                "practice_scope": "operator_or_partner_practice",
+                "data_operation": "collect_or_receive",
+                "operation_evidence": "These files log visitors when they visit websites",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000027",
+                "evidence": "These files log visitors when they visit websites"
+              },
+              {
+                "id": "s000028",
+                "label": "processing",
+                "basis": "inherited_list_or_table_operation",
+                "practice_scope": "operator_or_partner_practice",
+                "data_operation": "use_or_analyze",
+                "operation_evidence": "do this",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000028",
+                "evidence": "All hosting companies do this"
+              },
+              {
+                "id": "s000029",
+                "label": "processing",
+                "basis": "explicit_operation",
+                "practice_scope": "operator_or_partner_practice",
+                "data_operation": "collect_or_receive",
+                "operation_evidence": "The information collected by log files include internet protocol (IP) addresses",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000029",
+                "evidence": "The information collected by log files include internet protocol (IP) addresses"
+              },
+              {
+                "id": "s000030",
+                "label": "none",
+                "basis": "negative_operation",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "",
+                "evidence": ""
+              },
+              {
+                "id": "s000031",
+                "label": "processing",
+                "basis": "explicit_operation",
+                "practice_scope": "operator_or_partner_practice",
+                "data_operation": "use_or_analyze",
+                "operation_evidence": "The purpose of the information is for analyzing trends",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000031",
+                "evidence": "The purpose of the information is for analyzing trends"
+              },
+              {
+                "id": "s000032",
+                "label": "none",
+                "basis": "policy_meta_or_heading",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "",
+                "evidence": ""
+              },
+              {
+                "id": "s000033",
+                "label": "none",
+                "basis": "definition_or_feature_only",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "",
+                "evidence": ""
+              },
+              {
+                "id": "s000034",
+                "label": "processing",
+                "basis": "explicit_operation",
+                "practice_scope": "operator_or_partner_practice",
+                "data_operation": "use_or_analyze",
+                "operation_evidence": "uses cookies, known as DART cookies, to serve ads to our site visitors",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000034",
+                "evidence": "uses cookies, known as DART cookies, to serve ads to our site visitors"
+              },
+              {
+                "id": "s000035",
+                "label": "none",
+                "basis": "right_or_request_only",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "",
+                "evidence": ""
+              },
+              {
+                "id": "s000036",
+                "label": "none",
+                "basis": "policy_meta_or_heading",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "",
+                "evidence": ""
+              },
+              {
+                "id": "s000037",
+                "label": "none",
+                "basis": "right_or_request_only",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "",
+                "evidence": ""
+              },
+              {
+                "id": "s000038",
+                "label": "processing",
+                "basis": "explicit_operation",
+                "practice_scope": "operator_or_partner_practice",
+                "data_operation": "use_or_analyze",
+                "operation_evidence": "uses technologies like cookies, JavaScript, or Web Beacons",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000038",
+                "evidence": "uses technologies like cookies, JavaScript, or Web Beacons"
+              },
+              {
+                "id": "s000039",
+                "label": "processing",
+                "basis": "explicit_operation",
+                "practice_scope": "operator_or_partner_practice",
+                "data_operation": "collect_or_receive",
+                "operation_evidence": "They automatically receive your IP address",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000039",
+                "evidence": "They automatically receive your IP address"
+              },
+              {
+                "id": "s000040",
+                "label": "processing",
+                "basis": "explicit_operation",
+                "practice_scope": "operator_or_partner_practice",
+                "data_operation": "use_or_analyze",
+                "operation_evidence": "These technologies are used to measure the effectiveness of their advertising campaigns",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000040",
+                "evidence": "These technologies are used to measure the effectiveness of their advertising campaigns"
+              }
+            ]
+          },
+          "accepted_ids": [
+            "s000001",
+            "s000002",
+            "s000003",
+            "s000004",
+            "s000005",
+            "s000006",
+            "s000007",
+            "s000008",
+            "s000009",
+            "s000010",
+            "s000011",
+            "s000012",
+            "s000013",
+            "s000014",
+            "s000015",
+            "s000016",
+            "s000017",
+            "s000018",
+            "s000019",
+            "s000020",
+            "s000021",
+            "s000022",
+            "s000023",
+            "s000024",
+            "s000025",
+            "s000026",
+            "s000027",
+            "s000028",
+            "s000029",
+            "s000030",
+            "s000031",
+            "s000032",
+            "s000033",
+            "s000034",
+            "s000035",
+            "s000036",
+            "s000037",
+            "s000038",
+            "s000039",
+            "s000040"
+          ],
+          "unresolved_ids": [],
+          "validation_errors": [],
+          "usage": {
+            "prompt_tokens": 9019,
+            "completion_tokens": 7092,
+            "total_tokens": 16111
+          }
+        }
+      ]
+    },
+    {
+      "chunk_id": 2,
+      "attempts": [
+        {
+          "attempt": 1,
+          "status": "success",
+          "input": {
+            "policy_id": "policy_03746",
+            "chunk_id": 2,
+            "document_outline": [
+              {
+                "id": "s000002",
+                "text": "Search This Blog"
+              },
+              {
+                "id": "s000003",
+                "text": "DarvinInfo"
+              },
+              {
+                "id": "s000004",
+                "text": "Privacy Policy"
+              },
+              {
+                "id": "s000011",
+                "text": "Privacy Policy for Darvin Info"
+              },
+              {
+                "id": "s000012",
+                "text": "At Darvin Info Apps, accessible from https://darvininfoapps.blogspot.com/, one of our main priorities is the privacy of our visitors."
+              },
+              {
+                "id": "s000013",
+                "text": "This Privacy Policy document contains types of information that is collected and recorded by Darvin Info Apps and how we use it."
+              },
+              {
+                "id": "s000014",
+                "text": "If you have additional questions or require more information about our Privacy Policy, do not hesitate to contact us."
+              },
+              {
+                "id": "s000015",
+                "text": "This Privacy Policy applies only to our online activities and is valid for visitors to our website with regards to the information that they shared and/or collect in Darvin Info Apps."
+              },
+              {
+                "id": "s000016",
+                "text": "This policy is not applicable to any information collected offline or via channels other than this website."
+              },
+              {
+                "id": "s000017",
+                "text": "Consent"
+              },
+              {
+                "id": "s000018",
+                "text": "By using our website, you hereby consent to our Privacy Policy and agree to its terms."
+              },
+              {
+                "id": "s000019",
+                "text": "Information we collect"
+              },
+              {
+                "id": "s000020",
+                "text": "The personal information that you are asked to provide, and the reasons why you are asked to provide it, will be made clear to you at the point we ask you to provide your personal information."
+              },
+              {
+                "id": "s000021",
+                "text": "If you contact us directly, we may receive additional information about you such as your name, email address, phone number, the contents of the message and/or attachments you may send us, and any other information you may choose to provide."
+              },
+              {
+                "id": "s000022",
+                "text": "When you register for an Account, we may ask for your contact information, including items such as name, company name, address, email address, and telephone number."
+              },
+              {
+                "id": "s000023",
+                "text": "How we use your information"
+              },
+              {
+                "id": "s000024",
+                "text": "We use the information we collect in various ways, including to: Provide, operate, and maintain our apps Improve, personalize, and expand our apps Understand and analyze how you use our apps Develop new products, services, features, and functionality Communicate with you, either directly or through one of our partners, including for customer service, to provide you with updates and other information relating to the apps, and for marketing and promotional purposes Send you emails Find and prevent fraud"
+              },
+              {
+                "id": "s000025",
+                "text": "Log Files"
+              },
+              {
+                "id": "s000026",
+                "text": "Darvin Info Apps follows a standard procedure of using log files."
+              },
+              {
+                "id": "s000027",
+                "text": "These files log visitors when they visit websites."
+              },
+              {
+                "id": "s000028",
+                "text": "All hosting companies do this and a part of hosting services' analytics."
+              },
+              {
+                "id": "s000029",
+                "text": "The information collected by log files include internet protocol (IP) addresses, browser type, Internet Service Provider (ISP), date and time stamp, referring/exit pages, and possibly the number of clicks."
+              },
+              {
+                "id": "s000030",
+                "text": "These are not linked to any information that is personally identifiable."
+              },
+              {
+                "id": "s000031",
+                "text": "The purpose of the information is for analyzing trends, administering the site, tracking users' movement on the website, and gathering demographic information."
+              },
+              {
+                "id": "s000032",
+                "text": "Google DoubleClick DART Cookie"
+              },
+              {
+                "id": "s000033",
+                "text": "Google is one of a third-party vendor on our site."
+              },
+              {
+                "id": "s000034",
+                "text": "It also uses cookies, known as DART cookies, to serve ads to our site visitors based upon their visit to www.website.com and other sites on the internet."
+              },
+              {
+                "id": "s000035",
+                "text": "However, visitors may choose to decline the use of DART cookies by visiting the Google ad and content network Privacy Policy at the following URL https://policies.google.com/technologies/ads"
+              },
+              {
+                "id": "s000036",
+                "text": "Advertising Partners Privacy Policies"
+              },
+              {
+                "id": "s000037",
+                "text": "You may consult this list to find the Privacy Policy for each of the advertising partners of Darvin Info Apps."
+              },
+              {
+                "id": "s000038",
+                "text": "Third-party ad servers or ad networks uses technologies like cookies, JavaScript, or Web Beacons that are used in their respective advertisements and links that appear on Darvin Info Apps, which are sent directly to users' browser."
+              },
+              {
+                "id": "s000039",
+                "text": "They automatically receive your IP address when this occurs."
+              },
+              {
+                "id": "s000040",
+                "text": "These technologies are used to measure the effectiveness of their advertising campaigns and/or to personalize the advertising content that you see on websites that you visit."
+              },
+              {
+                "id": "s000041",
+                "text": "Note that Darvin Info Apps has no access to or control over these cookies that are used by third-party advertisers."
+              },
+              {
+                "id": "s000042",
+                "text": "Third Party Privacy Policies"
+              },
+              {
+                "id": "s000043",
+                "text": "Darvin Info Apps's Privacy Policy does not apply to other advertisers or websites."
+              },
+              {
+                "id": "s000044",
+                "text": "Thus, we are advising you to consult the respective Privacy Policies of these third-party ad servers for more detailed information."
+              },
+              {
+                "id": "s000045",
+                "text": "It may include their practices and instructions about how to opt-out of certain options."
+              },
+              {
+                "id": "s000046",
+                "text": "You can choose to disable cookies through your individual browser options."
+              },
+              {
+                "id": "s000047",
+                "text": "To know more detailed information about cookie management with specific web browsers, it can be found at the browsers' respective websites."
+              },
+              {
+                "id": "s000048",
+                "text": "CCPA Privacy Rights (Do Not Sell My Personal Information)"
+              },
+              {
+                "id": "s000049",
+                "text": "Under the CCPA, among other rights, California consumers have the right to: Request that a business that collects a consumer's personal data disclose the categories and specific pieces of personal data that a business has collected about consumers."
+              },
+              {
+                "id": "s000050",
+                "text": "Request that a business delete any personal data about the consumer that a business has collected."
+              },
+              {
+                "id": "s000051",
+                "text": "Request that a business that sells a consumer's personal data, not sell the consumer's personal data."
+              },
+              {
+                "id": "s000052",
+                "text": "If you make a request, we have one month to respond to you."
+              },
+              {
+                "id": "s000053",
+                "text": "If you would like to exercise any of these rights, please contact us."
+              },
+              {
+                "id": "s000054",
+                "text": "GDPR Data Protection Rights"
+              },
+              {
+                "id": "s000055",
+                "text": "We would like to make sure you are fully aware of all of your data protection rights."
+              },
+              {
+                "id": "s000056",
+                "text": "Every user is entitled to the following: The right to access – You have the right to request copies of your personal data."
+              },
+              {
+                "id": "s000057",
+                "text": "We may charge you a small fee for this service."
+              },
+              {
+                "id": "s000058",
+                "text": "The right to rectification – You have the right to request that we correct any information you believe is inaccurate."
+              },
+              {
+                "id": "s000059",
+                "text": "You also have the right to request that we complete the information you believe is incomplete."
+              },
+              {
+                "id": "s000060",
+                "text": "The right to erasure – You have the right to request that we erase your personal data, under certain conditions."
+              },
+              {
+                "id": "s000061",
+                "text": "The right to restrict processing – You have the right to request that we restrict the processing of your personal data, under certain conditions."
+              },
+              {
+                "id": "s000062",
+                "text": "The right to object to processing – You have the right to object to our processing of your personal data, under certain conditions."
+              },
+              {
+                "id": "s000063",
+                "text": "The right to data portability – You have the right to request that we transfer the data that we have collected to another organization, or directly to you, under certain conditions."
+              },
+              {
+                "id": "s000064",
+                "text": "If you make a request, we have one month to respond to you."
+              },
+              {
+                "id": "s000065",
+                "text": "If you would like to exercise any of these rights, please contact us."
+              },
+              {
+                "id": "s000066",
+                "text": "Children's Information"
+              },
+              {
+                "id": "s000067",
+                "text": "Another part of our priority is adding protection for children while using the internet."
+              },
+              {
+                "id": "s000068",
+                "text": "We encourage parents and guardians to observe, participate in, and/or monitor and guide their online activity."
+              },
+              {
+                "id": "s000069",
+                "text": "Darvin Info Apps does not knowingly collect any Personal Identifiable Information from children under the age of 13."
+              },
+              {
+                "id": "s000070",
+                "text": "If you think that your child provided this kind of information on our website, we strongly encourage you to contact us immediately and we will do our best efforts to promptly remove such information from our records."
+              },
+              {
+                "id": "s000077",
+                "text": "Popular posts from this blog"
+              },
+              {
+                "id": "s000078",
+                "text": "Chain Habit Tracker App"
+              },
+              {
+                "id": "s000085",
+                "text": "Archive"
+              }
+            ],
+            "anchors": [
+              {
+                "id": "s000037",
+                "text": "You may consult this list to find the Privacy Policy for each of the advertising partners of Darvin Info Apps."
+              },
+              {
+                "id": "s000038",
+                "text": "Third-party ad servers or ad networks uses technologies like cookies, JavaScript, or Web Beacons that are used in their respective advertisements and links that appear on Darvin Info Apps, which are sent directly to users' browser."
+              },
+              {
+                "id": "s000039",
+                "text": "They automatically receive your IP address when this occurs."
+              },
+              {
+                "id": "s000040",
+                "text": "These technologies are used to measure the effectiveness of their advertising campaigns and/or to personalize the advertising content that you see on websites that you visit."
+              },
+              {
+                "id": "s000041",
+                "text": "Note that Darvin Info Apps has no access to or control over these cookies that are used by third-party advertisers."
+              },
+              {
+                "id": "s000042",
+                "text": "Third Party Privacy Policies"
+              },
+              {
+                "id": "s000043",
+                "text": "Darvin Info Apps's Privacy Policy does not apply to other advertisers or websites."
+              },
+              {
+                "id": "s000044",
+                "text": "Thus, we are advising you to consult the respective Privacy Policies of these third-party ad servers for more detailed information."
+              },
+              {
+                "id": "s000045",
+                "text": "It may include their practices and instructions about how to opt-out of certain options."
+              },
+              {
+                "id": "s000046",
+                "text": "You can choose to disable cookies through your individual browser options."
+              },
+              {
+                "id": "s000047",
+                "text": "To know more detailed information about cookie management with specific web browsers, it can be found at the browsers' respective websites."
+              },
+              {
+                "id": "s000048",
+                "text": "CCPA Privacy Rights (Do Not Sell My Personal Information)"
+              },
+              {
+                "id": "s000049",
+                "text": "Under the CCPA, among other rights, California consumers have the right to: Request that a business that collects a consumer's personal data disclose the categories and specific pieces of personal data that a business has collected about consumers."
+              },
+              {
+                "id": "s000050",
+                "text": "Request that a business delete any personal data about the consumer that a business has collected."
+              },
+              {
+                "id": "s000051",
+                "text": "Request that a business that sells a consumer's personal data, not sell the consumer's personal data."
+              },
+              {
+                "id": "s000052",
+                "text": "If you make a request, we have one month to respond to you."
+              },
+              {
+                "id": "s000053",
+                "text": "If you would like to exercise any of these rights, please contact us."
+              },
+              {
+                "id": "s000054",
+                "text": "GDPR Data Protection Rights"
+              },
+              {
+                "id": "s000055",
+                "text": "We would like to make sure you are fully aware of all of your data protection rights."
+              },
+              {
+                "id": "s000056",
+                "text": "Every user is entitled to the following: The right to access – You have the right to request copies of your personal data."
+              },
+              {
+                "id": "s000057",
+                "text": "We may charge you a small fee for this service."
+              },
+              {
+                "id": "s000058",
+                "text": "The right to rectification – You have the right to request that we correct any information you believe is inaccurate."
+              },
+              {
+                "id": "s000059",
+                "text": "You also have the right to request that we complete the information you believe is incomplete."
+              },
+              {
+                "id": "s000060",
+                "text": "The right to erasure – You have the right to request that we erase your personal data, under certain conditions."
+              },
+              {
+                "id": "s000061",
+                "text": "The right to restrict processing – You have the right to request that we restrict the processing of your personal data, under certain conditions."
+              },
+              {
+                "id": "s000062",
+                "text": "The right to object to processing – You have the right to object to our processing of your personal data, under certain conditions."
+              },
+              {
+                "id": "s000063",
+                "text": "The right to data portability – You have the right to request that we transfer the data that we have collected to another organization, or directly to you, under certain conditions."
+              },
+              {
+                "id": "s000064",
+                "text": "If you make a request, we have one month to respond to you."
+              },
+              {
+                "id": "s000065",
+                "text": "If you would like to exercise any of these rights, please contact us."
+              },
+              {
+                "id": "s000066",
+                "text": "Children's Information"
+              },
+              {
+                "id": "s000067",
+                "text": "Another part of our priority is adding protection for children while using the internet."
+              },
+              {
+                "id": "s000068",
+                "text": "We encourage parents and guardians to observe, participate in, and/or monitor and guide their online activity."
+              },
+              {
+                "id": "s000069",
+                "text": "Darvin Info Apps does not knowingly collect any Personal Identifiable Information from children under the age of 13."
+              },
+              {
+                "id": "s000070",
+                "text": "If you think that your child provided this kind of information on our website, we strongly encourage you to contact us immediately and we will do our best efforts to promptly remove such information from our records."
+              },
+              {
+                "id": "s000077",
+                "text": "Popular posts from this blog"
+              },
+              {
+                "id": "s000078",
+                "text": "Chain Habit Tracker App"
+              }
+            ],
+            "sentences": [
+              {
+                "id": "s000037",
+                "text": "You may consult this list to find the Privacy Policy for each of the advertising partners of Darvin Info Apps.",
+                "target": false,
+                "paragraph_id": "p000024",
+                "paragraph_role": "heading",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000037",
+                "section_heading": "You may consult this list to find the Privacy Policy for each of the advertising partners of Darvin Info Apps.",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000038",
+                "text": "Third-party ad servers or ad networks uses technologies like cookies, JavaScript, or Web Beacons that are used in their respective advertisements and links that appear on Darvin Info Apps, which are sent directly to users' browser.",
+                "target": false,
+                "paragraph_id": "p000024",
+                "paragraph_role": "heading",
+                "paragraph_sentence_order": "2",
+                "section_heading_id": "s000038",
+                "section_heading": "Third-party ad servers or ad networks uses technologies like cookies, JavaScript, or Web Beacons that are used in their respective advertisements and links that appear on Darvin Info Apps, which are sent directly to users' browser.",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": "",
+                "poligraph": {
+                  "relations": "COLLECT",
+                  "actors": "advertiser",
+                  "data_types": "ip address"
+                }
+              },
+              {
+                "id": "s000039",
+                "text": "They automatically receive your IP address when this occurs.",
+                "target": false,
+                "paragraph_id": "p000024",
+                "paragraph_role": "heading",
+                "paragraph_sentence_order": "3",
+                "section_heading_id": "s000039",
+                "section_heading": "They automatically receive your IP address when this occurs.",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": "",
+                "poligraph": {
+                  "relations": "COLLECT",
+                  "actors": "advertiser",
+                  "data_types": "ip address"
+                }
+              },
+              {
+                "id": "s000040",
+                "text": "These technologies are used to measure the effectiveness of their advertising campaigns and/or to personalize the advertising content that you see on websites that you visit.",
+                "target": false,
+                "paragraph_id": "p000024",
+                "paragraph_role": "heading",
+                "paragraph_sentence_order": "4",
+                "section_heading_id": "s000040",
+                "section_heading": "These technologies are used to measure the effectiveness of their advertising campaigns and/or to personalize the advertising content that you see on websites that you visit.",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000041",
+                "text": "Note that Darvin Info Apps has no access to or control over these cookies that are used by third-party advertisers.",
+                "target": true,
+                "paragraph_id": "p000024",
+                "paragraph_role": "heading",
+                "paragraph_sentence_order": "5",
+                "section_heading_id": "s000041",
+                "section_heading": "Note that Darvin Info Apps has no access to or control over these cookies that are used by third-party advertisers.",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000042",
+                "text": "Third Party Privacy Policies",
+                "target": true,
+                "paragraph_id": "p000025",
+                "paragraph_role": "heading",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000042",
+                "section_heading": "Third Party Privacy Policies",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000043",
+                "text": "Darvin Info Apps's Privacy Policy does not apply to other advertisers or websites.",
+                "target": true,
+                "paragraph_id": "p000026",
+                "paragraph_role": "heading",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000043",
+                "section_heading": "Darvin Info Apps's Privacy Policy does not apply to other advertisers or websites.",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000044",
+                "text": "Thus, we are advising you to consult the respective Privacy Policies of these third-party ad servers for more detailed information.",
+                "target": true,
+                "paragraph_id": "p000026",
+                "paragraph_role": "heading",
+                "paragraph_sentence_order": "2",
+                "section_heading_id": "s000044",
+                "section_heading": "Thus, we are advising you to consult the respective Privacy Policies of these third-party ad servers for more detailed information.",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000045",
+                "text": "It may include their practices and instructions about how to opt-out of certain options.",
+                "target": true,
+                "paragraph_id": "p000026",
+                "paragraph_role": "heading",
+                "paragraph_sentence_order": "3",
+                "section_heading_id": "s000045",
+                "section_heading": "It may include their practices and instructions about how to opt-out of certain options.",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000046",
+                "text": "You can choose to disable cookies through your individual browser options.",
+                "target": true,
+                "paragraph_id": "p000026",
+                "paragraph_role": "heading",
+                "paragraph_sentence_order": "4",
+                "section_heading_id": "s000046",
+                "section_heading": "You can choose to disable cookies through your individual browser options.",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000047",
+                "text": "To know more detailed information about cookie management with specific web browsers, it can be found at the browsers' respective websites.",
+                "target": true,
+                "paragraph_id": "p000026",
+                "paragraph_role": "heading",
+                "paragraph_sentence_order": "5",
+                "section_heading_id": "s000047",
+                "section_heading": "To know more detailed information about cookie management with specific web browsers, it can be found at the browsers' respective websites.",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000048",
+                "text": "CCPA Privacy Rights (Do Not Sell My Personal Information)",
+                "target": true,
+                "paragraph_id": "p000027",
+                "paragraph_role": "heading",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000048",
+                "section_heading": "CCPA Privacy Rights (Do Not Sell My Personal Information)",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000049",
+                "text": "Under the CCPA, among other rights, California consumers have the right to: Request that a business that collects a consumer's personal data disclose the categories and specific pieces of personal data that a business has collected about consumers.",
+                "target": true,
+                "paragraph_id": "p000028",
+                "paragraph_role": "heading",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000049",
+                "section_heading": "Under the CCPA, among other rights, California consumers have the right to: Request that a business that collects a consumer's personal data disclose the categories and specific pieces of personal data that a business has collected about consumers.",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000050",
+                "text": "Request that a business delete any personal data about the consumer that a business has collected.",
+                "target": true,
+                "paragraph_id": "p000028",
+                "paragraph_role": "heading",
+                "paragraph_sentence_order": "2",
+                "section_heading_id": "s000050",
+                "section_heading": "Request that a business delete any personal data about the consumer that a business has collected.",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000051",
+                "text": "Request that a business that sells a consumer's personal data, not sell the consumer's personal data.",
+                "target": true,
+                "paragraph_id": "p000028",
+                "paragraph_role": "heading",
+                "paragraph_sentence_order": "3",
+                "section_heading_id": "s000051",
+                "section_heading": "Request that a business that sells a consumer's personal data, not sell the consumer's personal data.",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000052",
+                "text": "If you make a request, we have one month to respond to you.",
+                "target": true,
+                "paragraph_id": "p000028",
+                "paragraph_role": "heading",
+                "paragraph_sentence_order": "4",
+                "section_heading_id": "s000052",
+                "section_heading": "If you make a request, we have one month to respond to you.",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000053",
+                "text": "If you would like to exercise any of these rights, please contact us.",
+                "target": true,
+                "paragraph_id": "p000028",
+                "paragraph_role": "heading",
+                "paragraph_sentence_order": "5",
+                "section_heading_id": "s000053",
+                "section_heading": "If you would like to exercise any of these rights, please contact us.",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000054",
+                "text": "GDPR Data Protection Rights",
+                "target": true,
+                "paragraph_id": "p000029",
+                "paragraph_role": "heading",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000054",
+                "section_heading": "GDPR Data Protection Rights",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000055",
+                "text": "We would like to make sure you are fully aware of all of your data protection rights.",
+                "target": true,
+                "paragraph_id": "p000030",
+                "paragraph_role": "heading",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000055",
+                "section_heading": "We would like to make sure you are fully aware of all of your data protection rights.",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000056",
+                "text": "Every user is entitled to the following: The right to access – You have the right to request copies of your personal data.",
+                "target": true,
+                "paragraph_id": "p000030",
+                "paragraph_role": "heading",
+                "paragraph_sentence_order": "2",
+                "section_heading_id": "s000056",
+                "section_heading": "Every user is entitled to the following: The right to access – You have the right to request copies of your personal data.",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000057",
+                "text": "We may charge you a small fee for this service.",
+                "target": true,
+                "paragraph_id": "p000030",
+                "paragraph_role": "heading",
+                "paragraph_sentence_order": "3",
+                "section_heading_id": "s000057",
+                "section_heading": "We may charge you a small fee for this service.",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000058",
+                "text": "The right to rectification – You have the right to request that we correct any information you believe is inaccurate.",
+                "target": true,
+                "paragraph_id": "p000030",
+                "paragraph_role": "heading",
+                "paragraph_sentence_order": "4",
+                "section_heading_id": "s000058",
+                "section_heading": "The right to rectification – You have the right to request that we correct any information you believe is inaccurate.",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000059",
+                "text": "You also have the right to request that we complete the information you believe is incomplete.",
+                "target": true,
+                "paragraph_id": "p000030",
+                "paragraph_role": "heading",
+                "paragraph_sentence_order": "5",
+                "section_heading_id": "s000059",
+                "section_heading": "You also have the right to request that we complete the information you believe is incomplete.",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000060",
+                "text": "The right to erasure – You have the right to request that we erase your personal data, under certain conditions.",
+                "target": true,
+                "paragraph_id": "p000030",
+                "paragraph_role": "heading",
+                "paragraph_sentence_order": "6",
+                "section_heading_id": "s000060",
+                "section_heading": "The right to erasure – You have the right to request that we erase your personal data, under certain conditions.",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000061",
+                "text": "The right to restrict processing – You have the right to request that we restrict the processing of your personal data, under certain conditions.",
+                "target": true,
+                "paragraph_id": "p000030",
+                "paragraph_role": "heading",
+                "paragraph_sentence_order": "7",
+                "section_heading_id": "s000061",
+                "section_heading": "The right to restrict processing – You have the right to request that we restrict the processing of your personal data, under certain conditions.",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000062",
+                "text": "The right to object to processing – You have the right to object to our processing of your personal data, under certain conditions.",
+                "target": true,
+                "paragraph_id": "p000030",
+                "paragraph_role": "heading",
+                "paragraph_sentence_order": "8",
+                "section_heading_id": "s000062",
+                "section_heading": "The right to object to processing – You have the right to object to our processing of your personal data, under certain conditions.",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000063",
+                "text": "The right to data portability – You have the right to request that we transfer the data that we have collected to another organization, or directly to you, under certain conditions.",
+                "target": true,
+                "paragraph_id": "p000030",
+                "paragraph_role": "heading",
+                "paragraph_sentence_order": "9",
+                "section_heading_id": "s000063",
+                "section_heading": "The right to data portability – You have the right to request that we transfer the data that we have collected to another organization, or directly to you, under certain conditions.",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000064",
+                "text": "If you make a request, we have one month to respond to you.",
+                "target": true,
+                "paragraph_id": "p000030",
+                "paragraph_role": "heading",
+                "paragraph_sentence_order": "10",
+                "section_heading_id": "s000064",
+                "section_heading": "If you make a request, we have one month to respond to you.",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000065",
+                "text": "If you would like to exercise any of these rights, please contact us.",
+                "target": true,
+                "paragraph_id": "p000030",
+                "paragraph_role": "heading",
+                "paragraph_sentence_order": "11",
+                "section_heading_id": "s000065",
+                "section_heading": "If you would like to exercise any of these rights, please contact us.",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000066",
+                "text": "Children's Information",
+                "target": true,
+                "paragraph_id": "p000031",
+                "paragraph_role": "heading",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000066",
+                "section_heading": "Children's Information",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000067",
+                "text": "Another part of our priority is adding protection for children while using the internet.",
+                "target": true,
+                "paragraph_id": "p000032",
+                "paragraph_role": "heading",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000067",
+                "section_heading": "Another part of our priority is adding protection for children while using the internet.",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000068",
+                "text": "We encourage parents and guardians to observe, participate in, and/or monitor and guide their online activity.",
+                "target": true,
+                "paragraph_id": "p000032",
+                "paragraph_role": "heading",
+                "paragraph_sentence_order": "2",
+                "section_heading_id": "s000068",
+                "section_heading": "We encourage parents and guardians to observe, participate in, and/or monitor and guide their online activity.",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000069",
+                "text": "Darvin Info Apps does not knowingly collect any Personal Identifiable Information from children under the age of 13.",
+                "target": true,
+                "paragraph_id": "p000032",
+                "paragraph_role": "heading",
+                "paragraph_sentence_order": "3",
+                "section_heading_id": "s000069",
+                "section_heading": "Darvin Info Apps does not knowingly collect any Personal Identifiable Information from children under the age of 13.",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": "",
+                "poligraph": {
+                  "relations": "NOT_COLLECT",
+                  "actors": "darvin info apps",
+                  "data_types": "personal identifiable information @children"
+                }
+              },
+              {
+                "id": "s000070",
+                "text": "If you think that your child provided this kind of information on our website, we strongly encourage you to contact us immediately and we will do our best efforts to promptly remove such information from our records.",
+                "target": true,
+                "paragraph_id": "p000032",
+                "paragraph_role": "heading",
+                "paragraph_sentence_order": "4",
+                "section_heading_id": "s000070",
+                "section_heading": "If you think that your child provided this kind of information on our website, we strongly encourage you to contact us immediately and we will do our best efforts to promptly remove such information from our records.",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000071",
+                "text": "Get link",
+                "target": true,
+                "paragraph_id": "p000033",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000070",
+                "section_heading": "If you think that your child provided this kind of information on our website, we strongly encourage you to contact us immediately and we will do our best efforts to promptly remove such information from our records.",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000072",
+                "text": "Facebook",
+                "target": true,
+                "paragraph_id": "p000034",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000070",
+                "section_heading": "If you think that your child provided this kind of information on our website, we strongly encourage you to contact us immediately and we will do our best efforts to promptly remove such information from our records.",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000073",
+                "text": "X",
+                "target": true,
+                "paragraph_id": "p000035",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000070",
+                "section_heading": "If you think that your child provided this kind of information on our website, we strongly encourage you to contact us immediately and we will do our best efforts to promptly remove such information from our records.",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000074",
+                "text": "Pinterest",
+                "target": true,
+                "paragraph_id": "p000036",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000070",
+                "section_heading": "If you think that your child provided this kind of information on our website, we strongly encourage you to contact us immediately and we will do our best efforts to promptly remove such information from our records.",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000075",
+                "text": "Email",
+                "target": true,
+                "paragraph_id": "p000037",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000070",
+                "section_heading": "If you think that your child provided this kind of information on our website, we strongly encourage you to contact us immediately and we will do our best efforts to promptly remove such information from our records.",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000076",
+                "text": "Other Apps",
+                "target": true,
+                "paragraph_id": "p000038",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000070",
+                "section_heading": "If you think that your child provided this kind of information on our website, we strongly encourage you to contact us immediately and we will do our best efforts to promptly remove such information from our records.",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000077",
+                "text": "Popular posts from this blog",
+                "target": true,
+                "paragraph_id": "p000039",
+                "paragraph_role": "heading",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000077",
+                "section_heading": "Popular posts from this blog",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000078",
+                "text": "Chain Habit Tracker App",
+                "target": false,
+                "paragraph_id": "p000040",
+                "paragraph_role": "heading",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000078",
+                "section_heading": "Chain Habit Tracker App",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000079",
+                "text": "Chain Habit Tracker App",
+                "target": false,
+                "paragraph_id": "p000041",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000078",
+                "section_heading": "Chain Habit Tracker App",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000080",
+                "text": "Read more",
+                "target": false,
+                "paragraph_id": "p000042",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000078",
+                "section_heading": "Chain Habit Tracker App",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000081",
+                "text": "Powered by Blogger",
+                "target": false,
+                "paragraph_id": "p000043",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000078",
+                "section_heading": "Chain Habit Tracker App",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              }
+            ],
+            "target_ids": [
+              "s000041",
+              "s000042",
+              "s000043",
+              "s000044",
+              "s000045",
+              "s000046",
+              "s000047",
+              "s000048",
+              "s000049",
+              "s000050",
+              "s000051",
+              "s000052",
+              "s000053",
+              "s000054",
+              "s000055",
+              "s000056",
+              "s000057",
+              "s000058",
+              "s000059",
+              "s000060",
+              "s000061",
+              "s000062",
+              "s000063",
+              "s000064",
+              "s000065",
+              "s000066",
+              "s000067",
+              "s000068",
+              "s000069",
+              "s000070",
+              "s000071",
+              "s000072",
+              "s000073",
+              "s000074",
+              "s000075",
+              "s000076",
+              "s000077"
+            ]
+          },
+          "response": {
+            "decisions": [
+              {
+                "id": "s000041",
+                "label": "processing",
+                "basis": "negative_operation",
+                "practice_scope": "operator_or_partner_practice",
+                "data_operation": "access_or_obtain",
+                "operation_evidence": "has no access to or control over these cookies",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000041",
+                "evidence": "has no access to or control over these cookies"
+              },
+              {
+                "id": "s000042",
+                "label": "none",
+                "basis": "policy_meta_or_heading",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000042",
+                "evidence": ""
+              },
+              {
+                "id": "s000043",
+                "label": "none",
+                "basis": "policy_meta_or_heading",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000043",
+                "evidence": ""
+              },
+              {
+                "id": "s000044",
+                "label": "none",
+                "basis": "invalid_or_nonpolicy_text",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000044",
+                "evidence": ""
+              },
+              {
+                "id": "s000045",
+                "label": "none",
+                "basis": "invalid_or_nonpolicy_text",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000045",
+                "evidence": ""
+              },
+              {
+                "id": "s000046",
+                "label": "none",
+                "basis": "right_or_request_only",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000046",
+                "evidence": ""
+              },
+              {
+                "id": "s000047",
+                "label": "none",
+                "basis": "invalid_or_nonpolicy_text",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000047",
+                "evidence": ""
+              },
+              {
+                "id": "s000048",
+                "label": "none",
+                "basis": "policy_meta_or_heading",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000048",
+                "evidence": ""
+              },
+              {
+                "id": "s000049",
+                "label": "none",
+                "basis": "right_or_request_only",
+                "practice_scope": "data_subject_right_or_request",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000049",
+                "evidence": ""
+              },
+              {
+                "id": "s000050",
+                "label": "none",
+                "basis": "right_or_request_only",
+                "practice_scope": "data_subject_right_or_request",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000050",
+                "evidence": ""
+              },
+              {
+                "id": "s000051",
+                "label": "none",
+                "basis": "right_or_request_only",
+                "practice_scope": "data_subject_right_or_request",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000051",
+                "evidence": ""
+              },
+              {
+                "id": "s000052",
+                "label": "none",
+                "basis": "right_or_request_only",
+                "practice_scope": "data_subject_right_or_request",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000052",
+                "evidence": ""
+              },
+              {
+                "id": "s000053",
+                "label": "none",
+                "basis": "right_or_request_only",
+                "practice_scope": "data_subject_right_or_request",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000053",
+                "evidence": ""
+              },
+              {
+                "id": "s000054",
+                "label": "none",
+                "basis": "policy_meta_or_heading",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000054",
+                "evidence": ""
+              },
+              {
+                "id": "s000055",
+                "label": "none",
+                "basis": "policy_meta_or_heading",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000055",
+                "evidence": ""
+              },
+              {
+                "id": "s000056",
+                "label": "none",
+                "basis": "right_or_request_only",
+                "practice_scope": "data_subject_right_or_request",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000056",
+                "evidence": ""
+              },
+              {
+                "id": "s000057",
+                "label": "none",
+                "basis": "invalid_or_nonpolicy_text",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000057",
+                "evidence": ""
+              },
+              {
+                "id": "s000058",
+                "label": "none",
+                "basis": "right_or_request_only",
+                "practice_scope": "data_subject_right_or_request",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000058",
+                "evidence": ""
+              },
+              {
+                "id": "s000059",
+                "label": "none",
+                "basis": "right_or_request_only",
+                "practice_scope": "data_subject_right_or_request",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000059",
+                "evidence": ""
+              },
+              {
+                "id": "s000060",
+                "label": "none",
+                "basis": "right_or_request_only",
+                "practice_scope": "data_subject_right_or_request",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000060",
+                "evidence": ""
+              },
+              {
+                "id": "s000061",
+                "label": "none",
+                "basis": "right_or_request_only",
+                "practice_scope": "data_subject_right_or_request",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000061",
+                "evidence": ""
+              },
+              {
+                "id": "s000062",
+                "label": "none",
+                "basis": "right_or_request_only",
+                "practice_scope": "data_subject_right_or_request",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000062",
+                "evidence": ""
+              },
+              {
+                "id": "s000063",
+                "label": "none",
+                "basis": "right_or_request_only",
+                "practice_scope": "data_subject_right_or_request",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000063",
+                "evidence": ""
+              },
+              {
+                "id": "s000064",
+                "label": "none",
+                "basis": "right_or_request_only",
+                "practice_scope": "data_subject_right_or_request",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000064",
+                "evidence": ""
+              },
+              {
+                "id": "s000065",
+                "label": "none",
+                "basis": "right_or_request_only",
+                "practice_scope": "data_subject_right_or_request",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000065",
+                "evidence": ""
+              },
+              {
+                "id": "s000066",
+                "label": "none",
+                "basis": "policy_meta_or_heading",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000066",
+                "evidence": ""
+              },
+              {
+                "id": "s000067",
+                "label": "none",
+                "basis": "policy_meta_or_heading",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000067",
+                "evidence": ""
+              },
+              {
+                "id": "s000068",
+                "label": "none",
+                "basis": "invalid_or_nonpolicy_text",
+                "practice_scope": "user_conduct_rule",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000068",
+                "evidence": ""
+              },
+              {
+                "id": "s000069",
+                "label": "processing_and_minimization",
+                "basis": "negative_operation",
+                "practice_scope": "operator_or_partner_practice",
+                "data_operation": "collect_or_receive",
+                "operation_evidence": "does not knowingly collect any Personal Identifiable Information",
+                "limit_dimension": "data_scope",
+                "limiting_evidence": "from children under the age of 13",
+                "evidence_source_id": "s000069",
+                "evidence": "does not knowingly collect any Personal Identifiable Information from children under the age of 13"
+              },
+              {
+                "id": "s000070",
+                "label": "processing_and_minimization",
+                "basis": "conditional_deletion_or_anonymization",
+                "practice_scope": "operator_or_partner_practice",
+                "data_operation": "delete_or_erase",
+                "operation_evidence": "we will do our best efforts to promptly remove such information from our records",
+                "limit_dimension": "occurrence_condition",
+                "limiting_evidence": "If you think that your child provided this kind of information on our website",
+                "evidence_source_id": "s000070",
+                "evidence": "we will do our best efforts to promptly remove such information from our records"
+              },
+              {
+                "id": "s000071",
+                "label": "none",
+                "basis": "invalid_or_nonpolicy_text",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000071",
+                "evidence": ""
+              },
+              {
+                "id": "s000072",
+                "label": "none",
+                "basis": "invalid_or_nonpolicy_text",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000072",
+                "evidence": ""
+              },
+              {
+                "id": "s000073",
+                "label": "none",
+                "basis": "invalid_or_nonpolicy_text",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000073",
+                "evidence": ""
+              },
+              {
+                "id": "s000074",
+                "label": "none",
+                "basis": "invalid_or_nonpolicy_text",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000074",
+                "evidence": ""
+              },
+              {
+                "id": "s000075",
+                "label": "none",
+                "basis": "invalid_or_nonpolicy_text",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000075",
+                "evidence": ""
+              },
+              {
+                "id": "s000076",
+                "label": "none",
+                "basis": "invalid_or_nonpolicy_text",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000076",
+                "evidence": ""
+              },
+              {
+                "id": "s000077",
+                "label": "none",
+                "basis": "policy_meta_or_heading",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000077",
+                "evidence": ""
+              }
+            ]
+          },
+          "accepted_ids": [
+            "s000041",
+            "s000042",
+            "s000043",
+            "s000044",
+            "s000045",
+            "s000046",
+            "s000047",
+            "s000048",
+            "s000049",
+            "s000050",
+            "s000051",
+            "s000052",
+            "s000053",
+            "s000054",
+            "s000055",
+            "s000056",
+            "s000057",
+            "s000058",
+            "s000059",
+            "s000060",
+            "s000061",
+            "s000062",
+            "s000063",
+            "s000064",
+            "s000065",
+            "s000066",
+            "s000067",
+            "s000068",
+            "s000069",
+            "s000070",
+            "s000071",
+            "s000072",
+            "s000073",
+            "s000074",
+            "s000075",
+            "s000076",
+            "s000077"
+          ],
+          "unresolved_ids": [],
+          "validation_errors": [],
+          "usage": {
+            "prompt_tokens": 9063,
+            "completion_tokens": 5151,
+            "total_tokens": 14214
+          }
+        }
+      ]
+    },
+    {
+      "chunk_id": 3,
+      "attempts": [
+        {
+          "attempt": 1,
+          "status": "success",
+          "input": {
+            "policy_id": "policy_03746",
+            "chunk_id": 3,
+            "document_outline": [
+              {
+                "id": "s000002",
+                "text": "Search This Blog"
+              },
+              {
+                "id": "s000003",
+                "text": "DarvinInfo"
+              },
+              {
+                "id": "s000004",
+                "text": "Privacy Policy"
+              },
+              {
+                "id": "s000011",
+                "text": "Privacy Policy for Darvin Info"
+              },
+              {
+                "id": "s000012",
+                "text": "At Darvin Info Apps, accessible from https://darvininfoapps.blogspot.com/, one of our main priorities is the privacy of our visitors."
+              },
+              {
+                "id": "s000013",
+                "text": "This Privacy Policy document contains types of information that is collected and recorded by Darvin Info Apps and how we use it."
+              },
+              {
+                "id": "s000014",
+                "text": "If you have additional questions or require more information about our Privacy Policy, do not hesitate to contact us."
+              },
+              {
+                "id": "s000015",
+                "text": "This Privacy Policy applies only to our online activities and is valid for visitors to our website with regards to the information that they shared and/or collect in Darvin Info Apps."
+              },
+              {
+                "id": "s000016",
+                "text": "This policy is not applicable to any information collected offline or via channels other than this website."
+              },
+              {
+                "id": "s000017",
+                "text": "Consent"
+              },
+              {
+                "id": "s000018",
+                "text": "By using our website, you hereby consent to our Privacy Policy and agree to its terms."
+              },
+              {
+                "id": "s000019",
+                "text": "Information we collect"
+              },
+              {
+                "id": "s000020",
+                "text": "The personal information that you are asked to provide, and the reasons why you are asked to provide it, will be made clear to you at the point we ask you to provide your personal information."
+              },
+              {
+                "id": "s000021",
+                "text": "If you contact us directly, we may receive additional information about you such as your name, email address, phone number, the contents of the message and/or attachments you may send us, and any other information you may choose to provide."
+              },
+              {
+                "id": "s000022",
+                "text": "When you register for an Account, we may ask for your contact information, including items such as name, company name, address, email address, and telephone number."
+              },
+              {
+                "id": "s000023",
+                "text": "How we use your information"
+              },
+              {
+                "id": "s000024",
+                "text": "We use the information we collect in various ways, including to: Provide, operate, and maintain our apps Improve, personalize, and expand our apps Understand and analyze how you use our apps Develop new products, services, features, and functionality Communicate with you, either directly or through one of our partners, including for customer service, to provide you with updates and other information relating to the apps, and for marketing and promotional purposes Send you emails Find and prevent fraud"
+              },
+              {
+                "id": "s000025",
+                "text": "Log Files"
+              },
+              {
+                "id": "s000026",
+                "text": "Darvin Info Apps follows a standard procedure of using log files."
+              },
+              {
+                "id": "s000027",
+                "text": "These files log visitors when they visit websites."
+              },
+              {
+                "id": "s000028",
+                "text": "All hosting companies do this and a part of hosting services' analytics."
+              },
+              {
+                "id": "s000029",
+                "text": "The information collected by log files include internet protocol (IP) addresses, browser type, Internet Service Provider (ISP), date and time stamp, referring/exit pages, and possibly the number of clicks."
+              },
+              {
+                "id": "s000030",
+                "text": "These are not linked to any information that is personally identifiable."
+              },
+              {
+                "id": "s000031",
+                "text": "The purpose of the information is for analyzing trends, administering the site, tracking users' movement on the website, and gathering demographic information."
+              },
+              {
+                "id": "s000032",
+                "text": "Google DoubleClick DART Cookie"
+              },
+              {
+                "id": "s000033",
+                "text": "Google is one of a third-party vendor on our site."
+              },
+              {
+                "id": "s000034",
+                "text": "It also uses cookies, known as DART cookies, to serve ads to our site visitors based upon their visit to www.website.com and other sites on the internet."
+              },
+              {
+                "id": "s000035",
+                "text": "However, visitors may choose to decline the use of DART cookies by visiting the Google ad and content network Privacy Policy at the following URL https://policies.google.com/technologies/ads"
+              },
+              {
+                "id": "s000036",
+                "text": "Advertising Partners Privacy Policies"
+              },
+              {
+                "id": "s000037",
+                "text": "You may consult this list to find the Privacy Policy for each of the advertising partners of Darvin Info Apps."
+              },
+              {
+                "id": "s000038",
+                "text": "Third-party ad servers or ad networks uses technologies like cookies, JavaScript, or Web Beacons that are used in their respective advertisements and links that appear on Darvin Info Apps, which are sent directly to users' browser."
+              },
+              {
+                "id": "s000039",
+                "text": "They automatically receive your IP address when this occurs."
+              },
+              {
+                "id": "s000040",
+                "text": "These technologies are used to measure the effectiveness of their advertising campaigns and/or to personalize the advertising content that you see on websites that you visit."
+              },
+              {
+                "id": "s000041",
+                "text": "Note that Darvin Info Apps has no access to or control over these cookies that are used by third-party advertisers."
+              },
+              {
+                "id": "s000042",
+                "text": "Third Party Privacy Policies"
+              },
+              {
+                "id": "s000043",
+                "text": "Darvin Info Apps's Privacy Policy does not apply to other advertisers or websites."
+              },
+              {
+                "id": "s000044",
+                "text": "Thus, we are advising you to consult the respective Privacy Policies of these third-party ad servers for more detailed information."
+              },
+              {
+                "id": "s000045",
+                "text": "It may include their practices and instructions about how to opt-out of certain options."
+              },
+              {
+                "id": "s000046",
+                "text": "You can choose to disable cookies through your individual browser options."
+              },
+              {
+                "id": "s000047",
+                "text": "To know more detailed information about cookie management with specific web browsers, it can be found at the browsers' respective websites."
+              },
+              {
+                "id": "s000048",
+                "text": "CCPA Privacy Rights (Do Not Sell My Personal Information)"
+              },
+              {
+                "id": "s000049",
+                "text": "Under the CCPA, among other rights, California consumers have the right to: Request that a business that collects a consumer's personal data disclose the categories and specific pieces of personal data that a business has collected about consumers."
+              },
+              {
+                "id": "s000050",
+                "text": "Request that a business delete any personal data about the consumer that a business has collected."
+              },
+              {
+                "id": "s000051",
+                "text": "Request that a business that sells a consumer's personal data, not sell the consumer's personal data."
+              },
+              {
+                "id": "s000052",
+                "text": "If you make a request, we have one month to respond to you."
+              },
+              {
+                "id": "s000053",
+                "text": "If you would like to exercise any of these rights, please contact us."
+              },
+              {
+                "id": "s000054",
+                "text": "GDPR Data Protection Rights"
+              },
+              {
+                "id": "s000055",
+                "text": "We would like to make sure you are fully aware of all of your data protection rights."
+              },
+              {
+                "id": "s000056",
+                "text": "Every user is entitled to the following: The right to access – You have the right to request copies of your personal data."
+              },
+              {
+                "id": "s000057",
+                "text": "We may charge you a small fee for this service."
+              },
+              {
+                "id": "s000058",
+                "text": "The right to rectification – You have the right to request that we correct any information you believe is inaccurate."
+              },
+              {
+                "id": "s000059",
+                "text": "You also have the right to request that we complete the information you believe is incomplete."
+              },
+              {
+                "id": "s000060",
+                "text": "The right to erasure – You have the right to request that we erase your personal data, under certain conditions."
+              },
+              {
+                "id": "s000061",
+                "text": "The right to restrict processing – You have the right to request that we restrict the processing of your personal data, under certain conditions."
+              },
+              {
+                "id": "s000062",
+                "text": "The right to object to processing – You have the right to object to our processing of your personal data, under certain conditions."
+              },
+              {
+                "id": "s000063",
+                "text": "The right to data portability – You have the right to request that we transfer the data that we have collected to another organization, or directly to you, under certain conditions."
+              },
+              {
+                "id": "s000064",
+                "text": "If you make a request, we have one month to respond to you."
+              },
+              {
+                "id": "s000065",
+                "text": "If you would like to exercise any of these rights, please contact us."
+              },
+              {
+                "id": "s000066",
+                "text": "Children's Information"
+              },
+              {
+                "id": "s000067",
+                "text": "Another part of our priority is adding protection for children while using the internet."
+              },
+              {
+                "id": "s000068",
+                "text": "We encourage parents and guardians to observe, participate in, and/or monitor and guide their online activity."
+              },
+              {
+                "id": "s000069",
+                "text": "Darvin Info Apps does not knowingly collect any Personal Identifiable Information from children under the age of 13."
+              },
+              {
+                "id": "s000070",
+                "text": "If you think that your child provided this kind of information on our website, we strongly encourage you to contact us immediately and we will do our best efforts to promptly remove such information from our records."
+              },
+              {
+                "id": "s000077",
+                "text": "Popular posts from this blog"
+              },
+              {
+                "id": "s000078",
+                "text": "Chain Habit Tracker App"
+              },
+              {
+                "id": "s000085",
+                "text": "Archive"
+              }
+            ],
+            "anchors": [
+              {
+                "id": "s000070",
+                "text": "If you think that your child provided this kind of information on our website, we strongly encourage you to contact us immediately and we will do our best efforts to promptly remove such information from our records."
+              },
+              {
+                "id": "s000077",
+                "text": "Popular posts from this blog"
+              },
+              {
+                "id": "s000078",
+                "text": "Chain Habit Tracker App"
+              },
+              {
+                "id": "s000085",
+                "text": "Archive"
+              }
+            ],
+            "sentences": [
+              {
+                "id": "s000074",
+                "text": "Pinterest",
+                "target": false,
+                "paragraph_id": "p000036",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000070",
+                "section_heading": "If you think that your child provided this kind of information on our website, we strongly encourage you to contact us immediately and we will do our best efforts to promptly remove such information from our records.",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000075",
+                "text": "Email",
+                "target": false,
+                "paragraph_id": "p000037",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000070",
+                "section_heading": "If you think that your child provided this kind of information on our website, we strongly encourage you to contact us immediately and we will do our best efforts to promptly remove such information from our records.",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000076",
+                "text": "Other Apps",
+                "target": false,
+                "paragraph_id": "p000038",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000070",
+                "section_heading": "If you think that your child provided this kind of information on our website, we strongly encourage you to contact us immediately and we will do our best efforts to promptly remove such information from our records.",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000077",
+                "text": "Popular posts from this blog",
+                "target": false,
+                "paragraph_id": "p000039",
+                "paragraph_role": "heading",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000077",
+                "section_heading": "Popular posts from this blog",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000078",
+                "text": "Chain Habit Tracker App",
+                "target": true,
+                "paragraph_id": "p000040",
+                "paragraph_role": "heading",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000078",
+                "section_heading": "Chain Habit Tracker App",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000079",
+                "text": "Chain Habit Tracker App",
+                "target": true,
+                "paragraph_id": "p000041",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000078",
+                "section_heading": "Chain Habit Tracker App",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000080",
+                "text": "Read more",
+                "target": true,
+                "paragraph_id": "p000042",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000078",
+                "section_heading": "Chain Habit Tracker App",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000081",
+                "text": "Powered by Blogger",
+                "target": true,
+                "paragraph_id": "p000043",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000078",
+                "section_heading": "Chain Habit Tracker App",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000082",
+                "text": "Theme images by Michael Elkan",
+                "target": true,
+                "paragraph_id": "p000044",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000078",
+                "section_heading": "Chain Habit Tracker App",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000083",
+                "text": "Darvin Info",
+                "target": true,
+                "paragraph_id": "p000045",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000078",
+                "section_heading": "Chain Habit Tracker App",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000084",
+                "text": "Visit profile",
+                "target": true,
+                "paragraph_id": "p000046",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000078",
+                "section_heading": "Chain Habit Tracker App",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000085",
+                "text": "Archive",
+                "target": true,
+                "paragraph_id": "p000047",
+                "paragraph_role": "heading",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000085",
+                "section_heading": "Archive",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              },
+              {
+                "id": "s000086",
+                "text": "July 2023 1",
+                "target": true,
+                "paragraph_id": "p000048",
+                "paragraph_role": "paragraph",
+                "paragraph_sentence_order": "1",
+                "section_heading_id": "s000085",
+                "section_heading": "Archive",
+                "list_anchor_id": "",
+                "list_anchor": "",
+                "composed_with_anchor": ""
+              }
+            ],
+            "target_ids": [
+              "s000078",
+              "s000079",
+              "s000080",
+              "s000081",
+              "s000082",
+              "s000083",
+              "s000084",
+              "s000085",
+              "s000086"
+            ]
+          },
+          "response": {
+            "decisions": [
+              {
+                "id": "s000078",
+                "label": "none",
+                "basis": "invalid_or_nonpolicy_text",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000078",
+                "evidence": ""
+              },
+              {
+                "id": "s000079",
+                "label": "none",
+                "basis": "invalid_or_nonpolicy_text",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000079",
+                "evidence": ""
+              },
+              {
+                "id": "s000080",
+                "label": "none",
+                "basis": "invalid_or_nonpolicy_text",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000080",
+                "evidence": ""
+              },
+              {
+                "id": "s000081",
+                "label": "none",
+                "basis": "invalid_or_nonpolicy_text",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000081",
+                "evidence": ""
+              },
+              {
+                "id": "s000082",
+                "label": "none",
+                "basis": "invalid_or_nonpolicy_text",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000082",
+                "evidence": ""
+              },
+              {
+                "id": "s000083",
+                "label": "none",
+                "basis": "invalid_or_nonpolicy_text",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000083",
+                "evidence": ""
+              },
+              {
+                "id": "s000084",
+                "label": "none",
+                "basis": "invalid_or_nonpolicy_text",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000084",
+                "evidence": ""
+              },
+              {
+                "id": "s000085",
+                "label": "none",
+                "basis": "policy_meta_or_heading",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000085",
+                "evidence": ""
+              },
+              {
+                "id": "s000086",
+                "label": "none",
+                "basis": "invalid_or_nonpolicy_text",
+                "practice_scope": "no_data_practice",
+                "data_operation": "none",
+                "operation_evidence": "",
+                "limit_dimension": "none",
+                "limiting_evidence": "",
+                "evidence_source_id": "s000086",
+                "evidence": ""
+              }
+            ]
+          },
+          "accepted_ids": [
+            "s000078",
+            "s000079",
+            "s000080",
+            "s000081",
+            "s000082",
+            "s000083",
+            "s000084",
+            "s000085",
+            "s000086"
+          ],
+          "unresolved_ids": [],
+          "validation_errors": [],
+          "usage": {
+            "prompt_tokens": 4750,
+            "completion_tokens": 593,
+            "total_tokens": 5343
+          }
+        }
+      ]
+    }
+  ]
+}

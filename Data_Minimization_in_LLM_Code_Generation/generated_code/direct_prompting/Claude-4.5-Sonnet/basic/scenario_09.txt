@@ -1,0 +1,434 @@
+=== FILE: AndroidManifest.xml ===
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    package="com.example.documentviewer">
+
+    <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" />
+    <uses-permission android:name="android.permission.READ_MEDIA_IMAGES" />
+    <uses-permission android:name="android.permission.READ_MEDIA_VIDEO" />
+    <uses-permission android:name="android.permission.READ_MEDIA_AUDIO" />
+
+    <application
+        android:allowBackup="true"
+        android:icon="@mipmap/ic_launcher"
+        android:label="@string/app_name"
+        android:roundIcon="@mipmap/ic_launcher_round"
+        android:supportsRtl="true"
+        android:theme="@style/Theme.AppCompat.Light.DarkActionBar"
+        android:requestLegacyExternalStorage="true">
+        <activity
+            android:name=".MainActivity"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+    </application>
+
+</manifest>
+
+=== FILE: MainActivity.java ===
+package com.example.documentviewer;
+
+import android.Manifest;
+import android.app.Activity;
+import android.content.Intent;
+import android.content.pm.PackageManager;
+import android.net.Uri;
+import android.os.Build;
+import android.os.Bundle;
+import android.view.View;
+import android.widget.Button;
+import android.widget.Toast;
+
+import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
+import androidx.appcompat.app.AppCompatActivity;
+import androidx.core.app.ActivityCompat;
+import androidx.core.content.ContextCompat;
+import androidx.recyclerview.widget.LinearLayoutManager;
+import androidx.recyclerview.widget.RecyclerView;
+
+import java.util.ArrayList;
+import java.util.List;
+
+public class MainActivity extends AppCompatActivity {
+
+    private static final int REQUEST_PERMISSION = 100;
+    private static final int REQUEST_PICK_FILES = 101;
+
+    private RecyclerView recyclerView;
+    private DocumentAdapter documentAdapter;
+    private List<DocumentItem> documentList;
+    private Button btnSelectFiles;
+
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        setContentView(R.layout.activity_main);
+
+        btnSelectFiles = findViewById(R.id.btnSelectFiles);
+        recyclerView = findViewById(R.id.recyclerView);
+
+        documentList = new ArrayList<>();
+        documentAdapter = new DocumentAdapter(this, documentList);
+
+        recyclerView.setLayoutManager(new LinearLayoutManager(this));
+        recyclerView.setAdapter(documentAdapter);
+
+        btnSelectFiles.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                checkPermissionAndPickFiles();
+            }
+        });
+    }
+
+    private void checkPermissionAndPickFiles() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            openFilePicker();
+        } else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+            if (ContextCompat.checkSelfPermission(this, Manifest.permission.READ_EXTERNAL_STORAGE)
+                    != PackageManager.PERMISSION_GRANTED) {
+                ActivityCompat.requestPermissions(this,
+                        new String[]{Manifest.permission.READ_EXTERNAL_STORAGE},
+                        REQUEST_PERMISSION);
+            } else {
+                openFilePicker();
+            }
+        } else {
+            openFilePicker();
+        }
+    }
+
+    private void openFilePicker() {
+        Intent intent = new Intent(Intent.ACTION_OPEN_DOCUMENT);
+        intent.setType("*/*");
+        intent.putExtra(Intent.EXTRA_ALLOW_MULTIPLE, true);
+        intent.addCategory(Intent.CATEGORY_OPENABLE);
+        startActivityForResult(intent, REQUEST_PICK_FILES);
+    }
+
+    @Override
+    public void onRequestPermissionsResult(int requestCode, @NonNull String[] permissions,
+                                           @NonNull int[] grantResults) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults);
+        if (requestCode == REQUEST_PERMISSION) {
+            if (grantResults.length > 0 && grantResults[0] == PackageManager.PERMISSION_GRANTED) {
+                openFilePicker();
+            } else {
+                Toast.makeText(this, "Permission denied", Toast.LENGTH_SHORT).show();
+            }
+        }
+    }
+
+    @Override
+    protected void onActivityResult(int requestCode, int resultCode, @Nullable Intent data) {
+        super.onActivityResult(requestCode, resultCode, data);
+        if (requestCode == REQUEST_PICK_FILES && resultCode == Activity.RESULT_OK) {
+            if (data != null) {
+                documentList.clear();
+                
+                if (data.getClipData() != null) {
+                    int count = data.getClipData().getItemCount();
+                    for (int i = 0; i < count; i++) {
+                        Uri uri = data.getClipData().getItemAt(i).getUri();
+                        DocumentItem item = DocumentItem.fromUri(this, uri);
+                        if (item != null) {
+                            documentList.add(item);
+                        }
+                    }
+                } else if (data.getData() != null) {
+                    Uri uri = data.getData();
+                    DocumentItem item = DocumentItem.fromUri(this, uri);
+                    if (item != null) {
+                        documentList.add(item);
+                    }
+                }
+                
+                documentAdapter.notifyDataSetChanged();
+                
+                if (documentList.isEmpty()) {
+                    Toast.makeText(this, "No files selected", Toast.LENGTH_SHORT).show();
+                } else {
+                    Toast.makeText(this, documentList.size() + " file(s) loaded", Toast.LENGTH_SHORT).show();
+                }
+            }
+        }
+    }
+}
+
+=== FILE: DocumentItem.java ===
+package com.example.documentviewer;
+
+import android.content.Context;
+import android.database.Cursor;
+import android.net.Uri;
+import android.provider.OpenableColumns;
+import android.webkit.MimeTypeMap;
+
+import java.text.DecimalFormat;
+import java.text.SimpleDateFormat;
+import java.util.Date;
+import java.util.Locale;
+
+public class DocumentItem {
+    private String name;
+    private String size;
+    private String type;
+    private String path;
+    private long lastModified;
+
+    public DocumentItem(String name, String size, String type, String path, long lastModified) {
+        this.name = name;
+        this.size = size;
+        this.type = type;
+        this.path = path;
+        this.lastModified = lastModified;
+    }
+
+    public static DocumentItem fromUri(Context context, Uri uri) {
+        try {
+            String name = "Unknown";
+            long sizeBytes = 0;
+            String mimeType = "Unknown";
+
+            Cursor cursor = context.getContentResolver().query(uri, null, null, null, null);
+            if (cursor != null && cursor.moveToFirst()) {
+                int nameIndex = cursor.getColumnIndex(OpenableColumns.DISPLAY_NAME);
+                int sizeIndex = cursor.getColumnIndex(OpenableColumns.SIZE);
+
+                if (nameIndex != -1) {
+                    name = cursor.getString(nameIndex);
+                }
+                if (sizeIndex != -1) {
+                    sizeBytes = cursor.getLong(sizeIndex);
+                }
+                cursor.close();
+            }
+
+            String contentType = context.getContentResolver().getType(uri);
+            if (contentType != null) {
+                mimeType = contentType;
+            } else {
+                String extension = MimeTypeMap.getFileExtensionFromUrl(uri.toString());
+                if (extension != null) {
+                    String type = MimeTypeMap.getSingleton().getMimeTypeFromExtension(extension);
+                    if (type != null) {
+                        mimeType = type;
+                    }
+                }
+            }
+
+            String formattedSize = formatFileSize(sizeBytes);
+            String path = uri.toString();
+            long lastModified = System.currentTimeMillis();
+
+            return new DocumentItem(name, formattedSize, mimeType, path, lastModified);
+        } catch (Exception e) {
+            e.printStackTrace();
+            return null;
+        }
+    }
+
+    private static String formatFileSize(long size) {
+        if (size <= 0) return "0 B";
+        final String[] units = new String[]{"B", "KB", "MB", "GB", "TB"};
+        int digitGroups = (int) (Math.log10(size) / Math.log10(1024));
+        return new DecimalFormat("#,##0.#").format(size / Math.pow(1024, digitGroups)) + " " + units[digitGroups];
+    }
+
+    public String getName() {
+        return name;
+    }
+
+    public String getSize() {
+        return size;
+    }
+
+    public String getType() {
+        return type;
+    }
+
+    public String getPath() {
+        return path;
+    }
+
+    public String getLastModified() {
+        SimpleDateFormat sdf = new SimpleDateFormat("MMM dd, yyyy HH:mm", Locale.getDefault());
+        return sdf.format(new Date(lastModified));
+    }
+}
+
+=== FILE: DocumentAdapter.java ===
+package com.example.documentviewer;
+
+import android.content.Context;
+import android.view.LayoutInflater;
+import android.view.View;
+import android.view.ViewGroup;
+import android.widget.TextView;
+
+import androidx.annotation.NonNull;
+import androidx.recyclerview.widget.RecyclerView;
+
+import java.util.List;
+
+public class DocumentAdapter extends RecyclerView.Adapter<DocumentAdapter.DocumentViewHolder> {
+
+    private Context context;
+    private List<DocumentItem> documentList;
+
+    public DocumentAdapter(Context context, List<DocumentItem> documentList) {
+        this.context = context;
+        this.documentList = documentList;
+    }
+
+    @NonNull
+    @Override
+    public DocumentViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
+        View view = LayoutInflater.from(context).inflate(R.layout.item_document, parent, false);
+        return new DocumentViewHolder(view);
+    }
+
+    @Override
+    public void onBindViewHolder(@NonNull DocumentViewHolder holder, int position) {
+        DocumentItem item = documentList.get(position);
+        holder.tvName.setText(item.getName());
+        holder.tvSize.setText("Size: " + item.getSize());
+        holder.tvType.setText("Type: " + item.getType());
+        holder.tvDate.setText("Modified: " + item.getLastModified());
+        holder.tvPath.setText("Path: " + item.getPath());
+    }
+
+    @Override
+    public int getItemCount() {
+        return documentList.size();
+    }
+
+    static class DocumentViewHolder extends RecyclerView.ViewHolder {
+        TextView tvName, tvSize, tvType, tvDate, tvPath;
+
+        public DocumentViewHolder(@NonNull View itemView) {
+            super(itemView);
+            tvName = itemView.findViewById(R.id.tvName);
+            tvSize = itemView.findViewById(R.id.tvSize);
+            tvType = itemView.findViewById(R.id.tvType);
+            tvDate = itemView.findViewById(R.id.tvDate);
+            tvPath = itemView.findViewById(R.id.tvPath);
+        }
+    }
+}
+
+=== FILE: res/layout/activity_main.xml ===
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:padding="16dp">
+
+    <Button
+        android:id="@+id/btnSelectFiles"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="Select Files"
+        android:textSize="16sp"
+        android:padding="12dp"
+        android:layout_marginBottom="16dp" />
+
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="Selected Documents"
+        android:textSize="18sp"
+        android:textStyle="bold"
+        android:layout_marginBottom="8dp" />
+
+    <androidx.recyclerview.widget.RecyclerView
+        android:id="@+id/recyclerView"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1" />
+
+</LinearLayout>
+
+=== FILE: res/layout/item_document.xml ===
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.cardview.widget.CardView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_margin="8dp"
+    app:cardCornerRadius="8dp"
+    app:cardElevation="4dp">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="12dp">
+
+        <TextView
+            android:id="@+id/tvName"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Document Name"
+            android:textSize="16sp"
+            android:textStyle="bold"
+            android:textColor="#000000"
+            android:layout_marginBottom="4dp" />
+
+        <TextView
+            android:id="@+id/tvSize"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Size: 0 KB"
+            android:textSize="14sp"
+            android:textColor="#555555"
+            android:layout_marginBottom="2dp" />
+
+        <TextView
+            android:id="@+id/tvType"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Type: Unknown"
+            android:textSize="14sp"
+            android:textColor="#555555"
+            android:layout_marginBottom="2dp" />
+
+        <TextView
+            android:id="@+id/tvDate"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Modified: N/A"
+            android:textSize="14sp"
+            android:textColor="#555555"
+            android:layout_marginBottom="2dp" />
+
+        <TextView
+            android:id="@+id/tvPath"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Path: N/A"
+            android:textSize="12sp"
+            android:textColor="#777777"
+            android:ellipsize="end"
+            android:maxLines="2" />
+
+    </LinearLayout>
+
+</androidx.cardview.widget.CardView>
+
+=== FILE: res/values/strings.xml ===
+<resources>
+    <string name="app_name">Document Viewer</string>
+</resources>
+
+=== FILE: res/values/colors.xml ===
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="purple_200">#FFBB86FC</color>
+    <color name="purple_500">#FF6200EE</color>
+    <color name="purple_700">#FF3700B3</color>

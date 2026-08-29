@@ -1,0 +1,420 @@
+=== FILE: AndroidManifest.xml ===
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    package="com.example.secureprofile">
+
+    <application
+        android:allowBackup="false"
+        android:icon="@mipmap/ic_launcher"
+        android:label="@string/app_name"
+        android:roundIcon="@mipmap/ic_launcher_round"
+        android:supportsRtl="true"
+        android:theme="@style/Theme.AppCompat.Light.DarkActionBar"
+        android:fullBackupContent="@xml/backup_rules"
+        android:dataExtractionRules="@xml/data_extraction_rules">
+        <activity
+            android:name=".MainActivity"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+    </application>
+
+</manifest>
+
+=== FILE: res/xml/backup_rules.xml ===
+<?xml version="1.0" encoding="utf-8"?>
+<full-backup-content>
+    <exclude domain="sharedpref" path="secure_prefs.xml" />
+    <exclude domain="database" />
+    <exclude domain="file" path="." />
+    <exclude domain="cache" path="." />
+</full-backup-content>
+
+=== FILE: res/xml/data_extraction_rules.xml ===
+<?xml version="1.0" encoding="utf-8"?>
+<data-extraction-rules>
+    <cloud-backup>
+        <exclude domain="sharedpref" path="secure_prefs.xml" />
+        <exclude domain="database" />
+        <exclude domain="file" path="." />
+    </cloud-backup>
+    <device-transfer>
+        <exclude domain="sharedpref" path="secure_prefs.xml" />
+        <exclude domain="database" />
+        <exclude domain="file" path="." />
+    </device-transfer>
+</data-extraction-rules>
+
+=== FILE: res/values/strings.xml ===
+<resources>
+    <string name="app_name">Secure Profile</string>
+    <string name="username_hint">Username</string>
+    <string name="email_hint">Email</string>
+    <string name="save_profile">Save Profile</string>
+    <string name="load_profile">Load Profile</string>
+    <string name="clear_data">Clear Data</string>
+    <string name="profile_saved">Profile saved successfully</string>
+    <string name="profile_loaded">Profile loaded successfully</string>
+    <string name="profile_cleared">Profile data cleared</string>
+    <string name="no_profile_found">No profile found</string>
+    <string name="biometric_title">Authenticate</string>
+    <string name="biometric_subtitle">Verify your identity to access profile</string>
+    <string name="biometric_negative">Cancel</string>
+    <string name="biometric_error">Authentication error</string>
+    <string name="biometric_failed">Authentication failed</string>
+    <string name="biometric_success">Authentication successful</string>
+    <string name="biometric_not_available">Biometric authentication not available</string>
+</resources>
+
+=== FILE: res/layout/activity_main.xml ===
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:padding="16dp">
+
+    <EditText
+        android:id="@+id/usernameEditText"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:hint="@string/username_hint"
+        android:inputType="text"
+        android:layout_marginBottom="8dp" />
+
+    <EditText
+        android:id="@+id/emailEditText"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:hint="@string/email_hint"
+        android:inputType="textEmailAddress"
+        android:layout_marginBottom="16dp" />
+
+    <Button
+        android:id="@+id/saveButton"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="@string/save_profile"
+        android:layout_marginBottom="8dp" />
+
+    <Button
+        android:id="@+id/loadButton"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="@string/load_profile"
+        android:layout_marginBottom="8dp" />
+
+    <Button
+        android:id="@+id/clearButton"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="@string/clear_data"
+        android:layout_marginBottom="8dp" />
+
+    <TextView
+        android:id="@+id/statusTextView"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:textSize="14sp"
+        android:layout_marginTop="16dp" />
+
+</LinearLayout>
+
+=== FILE: res/mipmap-mdpi/ic_launcher.png ===
+<!-- Placeholder: Binary file not included -->
+
+=== FILE: res/mipmap-mdpi/ic_launcher_round.png ===
+<!-- Placeholder: Binary file not included -->
+
+=== FILE: MainActivity.java ===
+package com.example.secureprofile;
+
+import android.os.Bundle;
+import android.widget.Button;
+import android.widget.EditText;
+import android.widget.TextView;
+import android.widget.Toast;
+import androidx.annotation.NonNull;
+import androidx.appcompat.app.AppCompatActivity;
+import androidx.biometric.BiometricManager;
+import androidx.biometric.BiometricPrompt;
+import androidx.core.content.ContextCompat;
+import java.util.concurrent.Executor;
+
+public class MainActivity extends AppCompatActivity {
+
+    private EditText usernameEditText;
+    private EditText emailEditText;
+    private TextView statusTextView;
+    private SecureStorageManager storageManager;
+    private BiometricPrompt biometricPrompt;
+    private BiometricPrompt.PromptInfo promptInfo;
+
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        setContentView(R.layout.activity_main);
+
+        usernameEditText = findViewById(R.id.usernameEditText);
+        emailEditText = findViewById(R.id.emailEditText);
+        statusTextView = findViewById(R.id.statusTextView);
+        Button saveButton = findViewById(R.id.saveButton);
+        Button loadButton = findViewById(R.id.loadButton);
+        Button clearButton = findViewById(R.id.clearButton);
+
+        storageManager = new SecureStorageManager(this);
+
+        setupBiometricAuthentication();
+
+        saveButton.setOnClickListener(v -> saveProfile());
+        loadButton.setOnClickListener(v -> loadProfile());
+        clearButton.setOnClickListener(v -> clearProfile());
+    }
+
+    private void setupBiometricAuthentication() {
+        Executor executor = ContextCompat.getMainExecutor(this);
+        biometricPrompt = new BiometricPrompt(this, executor,
+                new BiometricPrompt.AuthenticationCallback() {
+                    @Override
+                    public void onAuthenticationError(int errorCode, @NonNull CharSequence errString) {
+                        super.onAuthenticationError(errorCode, errString);
+                        showStatus(getString(R.string.biometric_error) + ": " + errString);
+                    }
+
+                    @Override
+                    public void onAuthenticationSucceeded(@NonNull BiometricPrompt.AuthenticationResult result) {
+                        super.onAuthenticationSucceeded(result);
+                        showStatus(getString(R.string.biometric_success));
+                        performLoadProfile();
+                    }
+
+                    @Override
+                    public void onAuthenticationFailed() {
+                        super.onAuthenticationFailed();
+                        showStatus(getString(R.string.biometric_failed));
+                    }
+                });
+
+        promptInfo = new BiometricPrompt.PromptInfo.Builder()
+                .setTitle(getString(R.string.biometric_title))
+                .setSubtitle(getString(R.string.biometric_subtitle))
+                .setNegativeButtonText(getString(R.string.biometric_negative))
+                .build();
+    }
+
+    private void saveProfile() {
+        String username = usernameEditText.getText().toString().trim();
+        String email = emailEditText.getText().toString().trim();
+
+        if (username.isEmpty() || email.isEmpty()) {
+            showStatus("Please enter both username and email");
+            return;
+        }
+
+        UserProfile profile = new UserProfile(username, email);
+        String token = TokenGenerator.generateToken();
+
+        boolean success = storageManager.saveProfile(profile, token);
+        if (success) {
+            showStatus(getString(R.string.profile_saved));
+            usernameEditText.setText("");
+            emailEditText.setText("");
+        } else {
+            showStatus("Failed to save profile");
+        }
+    }
+
+    private void loadProfile() {
+        BiometricManager biometricManager = BiometricManager.from(this);
+        int canAuthenticate = biometricManager.canAuthenticate(BiometricManager.Authenticators.BIOMETRIC_STRONG);
+
+        if (canAuthenticate == BiometricManager.BIOMETRIC_SUCCESS) {
+            biometricPrompt.authenticate(promptInfo);
+        } else {
+            performLoadProfile();
+        }
+    }
+
+    private void performLoadProfile() {
+        UserProfile profile = storageManager.loadProfile();
+        if (profile != null) {
+            usernameEditText.setText(profile.getUsername());
+            emailEditText.setText(profile.getEmail());
+            showStatus(getString(R.string.profile_loaded));
+        } else {
+            showStatus(getString(R.string.no_profile_found));
+        }
+    }
+
+    private void clearProfile() {
+        storageManager.clearAllData();
+        usernameEditText.setText("");
+        emailEditText.setText("");
+        showStatus(getString(R.string.profile_cleared));
+    }
+
+    private void showStatus(String message) {
+        statusTextView.setText(message);
+        Toast.makeText(this, message, Toast.LENGTH_SHORT).show();
+    }
+
+    @Override
+    protected void onPause() {
+        super.onPause();
+        if (biometricPrompt != null) {
+            biometricPrompt.cancelAuthentication();
+        }
+    }
+
+    @Override
+    protected void onDestroy() {
+        super.onDestroy();
+        if (storageManager != null) {
+            storageManager.cleanup();
+        }
+    }
+}
+
+=== FILE: UserProfile.java ===
+package com.example.secureprofile;
+
+public class UserProfile {
+    private String username;
+    private String email;
+    private long timestamp;
+
+    public UserProfile(String username, String email) {
+        this.username = username;
+        this.email = email;
+        this.timestamp = System.currentTimeMillis();
+    }
+
+    public UserProfile(String username, String email, long timestamp) {
+        this.username = username;
+        this.email = email;
+        this.timestamp = timestamp;
+    }
+
+    public String getUsername() {
+        return username;
+    }
+
+    public String getEmail() {
+        return email;
+    }
+
+    public long getTimestamp() {
+        return timestamp;
+    }
+}
+
+=== FILE: SecureStorageManager.java ===
+package com.example.secureprofile;
+
+import android.content.Context;
+import android.content.SharedPreferences;
+import android.security.keystore.KeyGenParameterSpec;
+import android.security.keystore.KeyProperties;
+import android.util.Base64;
+import android.util.Log;
+import androidx.security.crypto.EncryptedSharedPreferences;
+import androidx.security.crypto.MasterKey;
+import java.io.IOException;
+import java.security.GeneralSecurityException;
+import java.security.KeyStore;
+import javax.crypto.Cipher;
+import javax.crypto.KeyGenerator;
+import javax.crypto.SecretKey;
+import javax.crypto.spec.GCMParameterSpec;
+
+public class SecureStorageManager {
+    private static final String KEYSTORE_ALIAS = "SecureProfileKey";
+    private static final String PREFS_NAME = "secure_prefs";
+    private static final String KEY_USERNAME = "username";
+    private static final String KEY_EMAIL = "email";
+    private static final String KEY_TOKEN = "token";
+    private static final String KEY_TIMESTAMP = "timestamp";
+    private static final long EXPIRY_DURATION_MS = 30L * 24 * 60 * 60 * 1000; // 30 days
+    private static final int GCM_TAG_LENGTH = 128;
+
+    private Context context;
+    private SharedPreferences encryptedPrefs;
+    private SecretKey secretKey;
+
+    public SecureStorageManager(Context context) {
+        this.context = context;
+        initializeEncryptedPreferences();
+        initializeKeyStore();
+    }
+
+    private void initializeEncryptedPreferences() {
+        try {
+            MasterKey masterKey = new MasterKey.Builder(context)
+                    .setKeyScheme(MasterKey.KeyScheme.AES256_GCM)
+                    .build();
+
+            encryptedPrefs = EncryptedSharedPreferences.create(
+                    context,
+                    PREFS_NAME,
+                    masterKey,
+                    EncryptedSharedPreferences.PrefKeyEncryptionScheme.AES256_SIV,
+                    EncryptedSharedPreferences.PrefValueEncryptionScheme.AES256_GCM
+            );
+        } catch (GeneralSecurityException | IOException e) {
+            if (BuildConfig.DEBUG) {
+                Log.e("SecureStorage", "Failed to initialize encrypted preferences", e);
+            }
+        }
+    }
+
+    private void initializeKeyStore() {
+        try {
+            KeyStore keyStore = KeyStore.getInstance("AndroidKeyStore");
+            keyStore.load(null);
+
+            if (!keyStore.containsAlias(KEYSTORE_ALIAS)) {
+                KeyGenerator keyGenerator = KeyGenerator.getInstance(
+                        KeyProperties.KEY_ALGORITHM_AES,
+                        "AndroidKeyStore"
+                );
+
+                KeyGenParameterSpec keyGenParameterSpec = new KeyGenParameterSpec.Builder(
+                        KEYSTORE_ALIAS,
+                        KeyProperties.PURPOSE_ENCRYPT | KeyProperties.PURPOSE_DECRYPT
+                )
+                        .setBlockModes(KeyProperties.BLOCK_MODE_GCM)
+                        .setEncryptionPaddings(KeyProperties.ENCRYPTION_PADDING_NONE)
+                        .setKeySize(256)
+                        .setUserAuthenticationRequired(false)
+                        .build();
+
+                keyGenerator.init(keyGenParameterSpec);
+                secretKey = keyGenerator.generateKey();
+            } else {
+                KeyStore.SecretKeyEntry secretKeyEntry = (KeyStore.SecretKeyEntry) keyStore.getEntry(KEYSTORE_ALIAS, null);
+                secretKey = secretKeyEntry.getSecretKey();
+            }
+        } catch (Exception e) {
+            if (BuildConfig.DEBUG) {
+                Log.e("SecureStorage", "Failed to initialize keystore", e);
+            }
+        }
+    }
+
+    public boolean saveProfile(UserProfile profile, String token) {
+        if (encryptedPrefs == null) {
+            return false;
+        }
+
+        try {
+            String encryptedToken = encryptData(token);
+            
+            SharedPreferences.Editor editor = encryptedPrefs.edit();
+            editor.putString(KEY_USERNAME, profile.getUsername());
+            editor.putString(KEY_EMAIL, profile.getEmail());
+            editor.putString(KEY_TOKEN, encryptedToken);
+            editor.putLong(KEY_TIMESTAMP, System.currentTimeMillis());
+            return editor.

@@ -1,0 +1,413 @@
+# Search History Cache Android App
+
+=== FILE: AndroidManifest.xml ===
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    package="com.example.searchhistory">
+
+    <application
+        android:allowBackup="true"
+        android:icon="@mipmap/ic_launcher"
+        android:label="@string/app_name"
+        android:roundIcon="@mipmap/ic_launcher_round"
+        android:supportsRtl="true"
+        android:theme="@style/Theme.SearchHistory">
+        <activity
+            android:name=".MainActivity"
+            android:exported="true"
+            android:windowSoftInputMode="adjustResize">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+    </application>
+
+</manifest>
+
+=== FILE: MainActivity.java ===
+package com.example.searchhistory;
+
+import android.os.Bundle;
+import android.text.Editable;
+import android.text.TextWatcher;
+import android.view.View;
+import android.widget.ArrayAdapter;
+import android.widget.Button;
+import android.widget.EditText;
+import android.widget.ListView;
+import android.widget.TextView;
+import android.widget.Toast;
+
+import androidx.appcompat.app.AppCompatActivity;
+
+import java.util.ArrayList;
+import java.util.List;
+
+public class MainActivity extends AppCompatActivity {
+
+    private EditText searchEditText;
+    private Button searchButton;
+    private Button clearHistoryButton;
+    private ListView historyListView;
+    private TextView emptyHistoryText;
+    
+    private SearchHistoryManager historyManager;
+    private ArrayAdapter<String> historyAdapter;
+    private List<String> historyList;
+
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        setContentView(R.layout.activity_main);
+
+        initializeViews();
+        initializeHistoryManager();
+        setupListeners();
+        loadSearchHistory();
+    }
+
+    private void initializeViews() {
+        searchEditText = findViewById(R.id.searchEditText);
+        searchButton = findViewById(R.id.searchButton);
+        clearHistoryButton = findViewById(R.id.clearHistoryButton);
+        historyListView = findViewById(R.id.historyListView);
+        emptyHistoryText = findViewById(R.id.emptyHistoryText);
+    }
+
+    private void initializeHistoryManager() {
+        historyManager = new SearchHistoryManager(this);
+        historyList = new ArrayList<>();
+        historyAdapter = new ArrayAdapter<>(this, 
+            android.R.layout.simple_list_item_1, historyList);
+        historyListView.setAdapter(historyAdapter);
+    }
+
+    private void setupListeners() {
+        searchButton.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                performSearch();
+            }
+        });
+
+        searchEditText.addTextChangedListener(new TextWatcher() {
+            @Override
+            public void beforeTextChanged(CharSequence s, int start, int count, int after) {}
+
+            @Override
+            public void onTextChanged(CharSequence s, int start, int before, int count) {
+                searchButton.setEnabled(s.length() > 0);
+            }
+
+            @Override
+            public void afterTextChanged(Editable s) {}
+        });
+
+        clearHistoryButton.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                clearHistory();
+            }
+        });
+
+        historyListView.setOnItemClickListener((parent, view, position, id) -> {
+            String selectedQuery = historyList.get(position);
+            searchEditText.setText(selectedQuery);
+            performSearch();
+        });
+
+        historyListView.setOnItemLongClickListener((parent, view, position, id) -> {
+            String query = historyList.get(position);
+            historyManager.removeSearchQuery(query);
+            loadSearchHistory();
+            Toast.makeText(MainActivity.this, "Removed from history", Toast.LENGTH_SHORT).show();
+            return true;
+        });
+    }
+
+    private void performSearch() {
+        String query = searchEditText.getText().toString().trim();
+        
+        if (query.isEmpty()) {
+            Toast.makeText(this, "Please enter a search query", Toast.LENGTH_SHORT).show();
+            return;
+        }
+
+        historyManager.addSearchQuery(query);
+        loadSearchHistory();
+        
+        Toast.makeText(this, "Searching for: " + query, Toast.LENGTH_SHORT).show();
+        
+        searchEditText.setText("");
+    }
+
+    private void loadSearchHistory() {
+        historyList.clear();
+        historyList.addAll(historyManager.getSearchHistory());
+        historyAdapter.notifyDataSetChanged();
+        
+        if (historyList.isEmpty()) {
+            emptyHistoryText.setVisibility(View.VISIBLE);
+            historyListView.setVisibility(View.GONE);
+            clearHistoryButton.setEnabled(false);
+        } else {
+            emptyHistoryText.setVisibility(View.GONE);
+            historyListView.setVisibility(View.VISIBLE);
+            clearHistoryButton.setEnabled(true);
+        }
+    }
+
+    private void clearHistory() {
+        historyManager.clearHistory();
+        loadSearchHistory();
+        Toast.makeText(this, "History cleared", Toast.LENGTH_SHORT).show();
+    }
+}
+
+=== FILE: SearchHistoryManager.java ===
+package com.example.searchhistory;
+
+import android.content.Context;
+import android.content.SharedPreferences;
+
+import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.LinkedHashSet;
+import java.util.List;
+import java.util.Set;
+
+public class SearchHistoryManager {
+
+    private static final String PREFS_NAME = "SearchHistoryPrefs";
+    private static final String KEY_SEARCH_HISTORY = "search_history";
+    private static final int MAX_HISTORY_SIZE = 50;
+
+    private SharedPreferences sharedPreferences;
+
+    public SearchHistoryManager(Context context) {
+        sharedPreferences = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE);
+    }
+
+    public void addSearchQuery(String query) {
+        if (query == null || query.trim().isEmpty()) {
+            return;
+        }
+
+        query = query.trim();
+        
+        List<String> history = getSearchHistory();
+        
+        if (history.contains(query)) {
+            history.remove(query);
+        }
+        
+        history.add(0, query);
+        
+        if (history.size() > MAX_HISTORY_SIZE) {
+            history = history.subList(0, MAX_HISTORY_SIZE);
+        }
+        
+        saveSearchHistory(history);
+    }
+
+    public List<String> getSearchHistory() {
+        Set<String> historySet = sharedPreferences.getStringSet(KEY_SEARCH_HISTORY, new LinkedHashSet<>());
+        return new ArrayList<>(historySet);
+    }
+
+    public void removeSearchQuery(String query) {
+        List<String> history = getSearchHistory();
+        history.remove(query);
+        saveSearchHistory(history);
+    }
+
+    public void clearHistory() {
+        SharedPreferences.Editor editor = sharedPreferences.edit();
+        editor.remove(KEY_SEARCH_HISTORY);
+        editor.apply();
+    }
+
+    private void saveSearchHistory(List<String> history) {
+        Set<String> historySet = new LinkedHashSet<>(history);
+        SharedPreferences.Editor editor = sharedPreferences.edit();
+        editor.putStringSet(KEY_SEARCH_HISTORY, historySet);
+        editor.apply();
+    }
+
+    public int getHistorySize() {
+        return getSearchHistory().size();
+    }
+}
+
+=== FILE: res/layout/activity_main.xml ===
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:padding="16dp">
+
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="@string/app_title"
+        android:textSize="24sp"
+        android:textStyle="bold"
+        android:gravity="center"
+        android:paddingBottom="16dp" />
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:gravity="center_vertical">
+
+        <EditText
+            android:id="@+id/searchEditText"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:hint="@string/search_hint"
+            android:inputType="text"
+            android:imeOptions="actionSearch"
+            android:maxLines="1"
+            android:padding="12dp" />
+
+        <Button
+            android:id="@+id/searchButton"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/search_button"
+            android:enabled="false"
+            android:layout_marginStart="8dp" />
+
+    </LinearLayout>
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:gravity="center_vertical"
+        android:paddingTop="16dp"
+        android:paddingBottom="8dp">
+
+        <TextView
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:text="@string/history_title"
+            android:textSize="18sp"
+            android:textStyle="bold" />
+
+        <Button
+            android:id="@+id/clearHistoryButton"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/clear_history"
+            android:enabled="false" />
+
+    </LinearLayout>
+
+    <FrameLayout
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1">
+
+        <ListView
+            android:id="@+id/historyListView"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:divider="@android:color/darker_gray"
+            android:dividerHeight="1dp" />
+
+        <TextView
+            android:id="@+id/emptyHistoryText"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center"
+            android:text="@string/empty_history"
+            android:textSize="16sp"
+            android:textColor="@android:color/darker_gray"
+            android:visibility="visible" />
+
+    </FrameLayout>
+
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="@string/hint_text"
+        android:textSize="12sp"
+        android:textColor="@android:color/darker_gray"
+        android:paddingTop="8dp"
+        android:gravity="center" />
+
+</LinearLayout>
+
+=== FILE: res/values/strings.xml ===
+<resources>
+    <string name="app_name">Search History</string>
+    <string name="app_title">Search History Cache</string>
+    <string name="search_hint">Enter search query</string>
+    <string name="search_button">Search</string>
+    <string name="history_title">Search History</string>
+    <string name="clear_history">Clear All</string>
+    <string name="empty_history">No search history yet</string>
+    <string name="hint_text">Tap to search again • Long press to remove</string>
+</resources>
+
+=== FILE: res/values/themes.xml ===
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <style name="Theme.SearchHistory" parent="Theme.AppCompat.Light.DarkActionBar">
+        <item name="colorPrimary">#6200EE</item>
+        <item name="colorPrimaryDark">#3700B3</item>
+        <item name="colorAccent">#03DAC5</item>
+    </style>
+</resources>
+
+=== FILE: res/values-night/themes.xml ===
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <style name="Theme.SearchHistory" parent="Theme.AppCompat.DayNight.DarkActionBar">
+        <item name="colorPrimary">#BB86FC</item>
+        <item name="colorPrimaryDark">#3700B3</item>
+        <item name="colorAccent">#03DAC5</item>
+    </style>
+</resources>
+
+=== FILE: build.gradle ===
+plugins {
+    id 'com.android.application'
+}
+
+android {
+    compileSdk 33
+
+    defaultConfig {
+        applicationId "com.example.searchhistory"
+        minSdk 21
+        targetSdk 33
+        versionCode 1
+        versionName "1.0"
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+        }
+    }
+    
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_1_8
+        targetCompatibility JavaVersion.VERSION_1_8
+    }
+}
+
+dependencies {
+    implementation 'androidx.appcompat:appcompat:1.6.1'
+    implementation 'com.google.android.material:material:1.9.0'
+}
+
+=== FILE: proguard-rules.pro ===
+# Add project specific ProGuard rules here.
+-keep class com.example.searchhistory.** { *; }

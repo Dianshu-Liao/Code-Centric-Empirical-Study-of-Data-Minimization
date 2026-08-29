@@ -1,0 +1,368 @@
+=== FILE: AndroidManifest.xml ===
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    package="com.example.documentviewer">
+
+    <application
+        android:allowBackup="false"
+        android:icon="@mipmap/ic_launcher"
+        android:label="@string/app_name"
+        android:roundIcon="@mipmap/ic_launcher_round"
+        android:supportsRtl="true"
+        android:theme="@style/Theme.AppCompat.Light.DarkActionBar">
+        <activity
+            android:name=".MainActivity"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+    </application>
+
+</manifest>
+
+=== FILE: MainActivity.java ===
+package com.example.documentviewer;
+
+import android.app.Activity;
+import android.content.Intent;
+import android.database.Cursor;
+import android.net.Uri;
+import android.os.Bundle;
+import android.provider.OpenableColumns;
+import android.util.Log;
+import android.view.View;
+import android.widget.Button;
+import android.widget.Toast;
+
+import androidx.appcompat.app.AppCompatActivity;
+import androidx.recyclerview.widget.LinearLayoutManager;
+import androidx.recyclerview.widget.RecyclerView;
+
+import java.util.ArrayList;
+import java.util.List;
+
+public class MainActivity extends AppCompatActivity {
+
+    private static final int PICK_DOCUMENT_REQUEST = 1001;
+    private RecyclerView recyclerView;
+    private DocumentAdapter documentAdapter;
+    private List<DocumentInfo> documentList;
+    private Button btnAddDocument;
+
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        setContentView(R.layout.activity_main);
+
+        documentList = new ArrayList<>();
+        
+        recyclerView = findViewById(R.id.recyclerView);
+        btnAddDocument = findViewById(R.id.btnAddDocument);
+
+        recyclerView.setLayoutManager(new LinearLayoutManager(this));
+        documentAdapter = new DocumentAdapter(documentList);
+        recyclerView.setAdapter(documentAdapter);
+
+        btnAddDocument.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                openDocumentPicker();
+            }
+        });
+    }
+
+    private void openDocumentPicker() {
+        Intent intent = new Intent(Intent.ACTION_OPEN_DOCUMENT);
+        intent.addCategory(Intent.CATEGORY_OPENABLE);
+        intent.setType("*/*");
+        startActivityForResult(intent, PICK_DOCUMENT_REQUEST);
+    }
+
+    @Override
+    protected void onActivityResult(int requestCode, int resultCode, Intent data) {
+        super.onActivityResult(requestCode, resultCode, data);
+
+        if (requestCode == PICK_DOCUMENT_REQUEST && resultCode == Activity.RESULT_OK) {
+            if (data != null && data.getData() != null) {
+                Uri uri = data.getData();
+                DocumentInfo docInfo = getDocumentMetadata(uri);
+                if (docInfo != null) {
+                    documentList.add(docInfo);
+                    documentAdapter.notifyItemInserted(documentList.size() - 1);
+                }
+            }
+        }
+    }
+
+    private DocumentInfo getDocumentMetadata(Uri uri) {
+        DocumentInfo docInfo = null;
+        
+        String[] projection = {
+            OpenableColumns.DISPLAY_NAME,
+            OpenableColumns.SIZE
+        };
+
+        Cursor cursor = null;
+        try {
+            cursor = getContentResolver().query(
+                uri,
+                projection,
+                null,
+                null,
+                null
+            );
+
+            if (cursor != null && cursor.moveToFirst()) {
+                int nameIndex = cursor.getColumnIndex(OpenableColumns.DISPLAY_NAME);
+                int sizeIndex = cursor.getColumnIndex(OpenableColumns.SIZE);
+
+                String displayName = nameIndex != -1 ? cursor.getString(nameIndex) : "Unknown";
+                long size = sizeIndex != -1 ? cursor.getLong(sizeIndex) : 0;
+
+                docInfo = new DocumentInfo(displayName, size, uri.toString());
+            }
+        } catch (Exception e) {
+            if (BuildConfig.DEBUG) {
+                Log.e("MainActivity", "Error reading document metadata", e);
+            }
+            Toast.makeText(this, "Error reading document", Toast.LENGTH_SHORT).show();
+        } finally {
+            if (cursor != null) {
+                cursor.close();
+            }
+        }
+
+        return docInfo;
+    }
+}
+
+=== FILE: DocumentInfo.java ===
+package com.example.documentviewer;
+
+public class DocumentInfo {
+    private String name;
+    private long size;
+    private String uri;
+
+    public DocumentInfo(String name, long size, String uri) {
+        this.name = name;
+        this.size = size;
+        this.uri = uri;
+    }
+
+    public String getName() {
+        return name;
+    }
+
+    public long getSize() {
+        return size;
+    }
+
+    public String getUri() {
+        return uri;
+    }
+
+    public String getFormattedSize() {
+        if (size < 1024) {
+            return size + " B";
+        } else if (size < 1024 * 1024) {
+            return String.format("%.2f KB", size / 1024.0);
+        } else if (size < 1024 * 1024 * 1024) {
+            return String.format("%.2f MB", size / (1024.0 * 1024.0));
+        } else {
+            return String.format("%.2f GB", size / (1024.0 * 1024.0 * 1024.0));
+        }
+    }
+}
+
+=== FILE: DocumentAdapter.java ===
+package com.example.documentviewer;
+
+import android.view.LayoutInflater;
+import android.view.View;
+import android.view.ViewGroup;
+import android.widget.TextView;
+
+import androidx.annotation.NonNull;
+import androidx.recyclerview.widget.RecyclerView;
+
+import java.util.List;
+
+public class DocumentAdapter extends RecyclerView.Adapter<DocumentAdapter.DocumentViewHolder> {
+
+    private List<DocumentInfo> documentList;
+
+    public DocumentAdapter(List<DocumentInfo> documentList) {
+        this.documentList = documentList;
+    }
+
+    @NonNull
+    @Override
+    public DocumentViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
+        View view = LayoutInflater.from(parent.getContext())
+                .inflate(R.layout.item_document, parent, false);
+        return new DocumentViewHolder(view);
+    }
+
+    @Override
+    public void onBindViewHolder(@NonNull DocumentViewHolder holder, int position) {
+        DocumentInfo doc = documentList.get(position);
+        holder.tvDocumentName.setText(doc.getName());
+        holder.tvDocumentSize.setText(doc.getFormattedSize());
+    }
+
+    @Override
+    public int getItemCount() {
+        return documentList.size();
+    }
+
+    static class DocumentViewHolder extends RecyclerView.ViewHolder {
+        TextView tvDocumentName;
+        TextView tvDocumentSize;
+
+        public DocumentViewHolder(@NonNull View itemView) {
+            super(itemView);
+            tvDocumentName = itemView.findViewById(R.id.tvDocumentName);
+            tvDocumentSize = itemView.findViewById(R.id.tvDocumentSize);
+        }
+    }
+}
+
+=== FILE: res/layout/activity_main.xml ===
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:padding="16dp">
+
+    <Button
+        android:id="@+id/btnAddDocument"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="@string/add_document"
+        android:textAllCaps="false" />
+
+    <androidx.recyclerview.widget.RecyclerView
+        android:id="@+id/recyclerView"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:layout_marginTop="16dp" />
+
+</LinearLayout>
+
+=== FILE: res/layout/item_document.xml ===
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:padding="12dp"
+    android:background="?attr/selectableItemBackground">
+
+    <TextView
+        android:id="@+id/tvDocumentName"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:textSize="16sp"
+        android:textColor="#000000"
+        android:textStyle="bold" />
+
+    <TextView
+        android:id="@+id/tvDocumentSize"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:textSize="14sp"
+        android:textColor="#666666"
+        android:layout_marginTop="4dp" />
+
+</LinearLayout>
+
+=== FILE: res/values/strings.xml ===
+<resources>
+    <string name="app_name">Document Viewer</string>
+    <string name="add_document">Add Document</string>
+</resources>
+
+=== FILE: res/values/colors.xml ===
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="purple_200">#FFBB86FC</color>
+    <color name="purple_500">#FF6200EE</color>
+    <color name="purple_700">#FF3700B3</color>
+    <color name="teal_200">#FF03DAC5</color>
+    <color name="teal_700">#FF018786</color>
+    <color name="black">#FF000000</color>
+    <color name="white">#FFFFFFFF</color>
+</resources>
+
+=== FILE: res/mipmap-anydpi-v26/ic_launcher.xml ===
+<?xml version="1.0" encoding="utf-8"?>
+<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
+    <background android:drawable="@color/white"/>
+    <foreground android:drawable="@mipmap/ic_launcher_foreground"/>
+</adaptive-icon>
+
+=== FILE: res/mipmap-anydpi-v26/ic_launcher_round.xml ===
+<?xml version="1.0" encoding="utf-8"?>
+<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
+    <background android:drawable="@color/white"/>
+    <foreground android:drawable="@mipmap/ic_launcher_foreground"/>
+</adaptive-icon>
+
+=== FILE: build.gradle ===
+plugins {
+    id 'com.android.application'
+}
+
+android {
+    compileSdk 33
+
+    defaultConfig {
+        applicationId "com.example.documentviewer"
+        minSdk 21
+        targetSdk 33
+        versionCode 1
+        versionName "1.0"
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled true
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+        }
+        debug {
+            minifyEnabled false
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_1_8
+        targetCompatibility JavaVersion.VERSION_1_8
+    }
+}
+
+dependencies {
+    implementation 'androidx.appcompat:appcompat:1.6.1'
+    implementation 'androidx.recyclerview:recyclerview:1.3.0'
+    implementation 'com.google.android.material:material:1.9.0'
+}
+
+=== FILE: proguard-rules.pro ===
+# Add project specific ProGuard rules here.
+-keepattributes *Annotation*
+-keepattributes SourceFile,LineNumberTable
+-keep public class * extends android.app.Activity
+-keep public class * extends androidx.appcompat.app.AppCompatActivity
+
+# Remove all logging in release builds
+-assumenosideeffects class android.util.Log {
+    public static *** d(...);
+    public static *** v(...);
+    public static *** i(...);
+    public static *** w(...);
+    public static *** e(...);
+}

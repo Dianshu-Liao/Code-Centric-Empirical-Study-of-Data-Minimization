@@ -1,0 +1,475 @@
+=== FILE: AndroidManifest.xml ===
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    package="com.example.userprofileapp">
+
+    <uses-permission android:name="android.permission.INTERNET" />
+
+    <application
+        android:allowBackup="true"
+        android:icon="@mipmap/ic_launcher"
+        android:label="@string/app_name"
+        android:roundIcon="@mipmap/ic_launcher_round"
+        android:supportsRtl="true"
+        android:theme="@style/Theme.AppCompat.Light.DarkActionBar">
+        <activity
+            android:name=".MainActivity"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+        <activity
+            android:name=".ProfileActivity"
+            android:exported="false" />
+    </application>
+
+</manifest>
+
+=== FILE: MainActivity.java ===
+package com.example.userprofileapp;
+
+import android.content.Intent;
+import android.os.Bundle;
+import android.view.View;
+import android.widget.Button;
+import android.widget.EditText;
+import android.widget.Toast;
+
+import androidx.appcompat.app.AppCompatActivity;
+
+public class MainActivity extends AppCompatActivity {
+
+    private EditText etUsername;
+    private EditText etEmail;
+    private EditText etToken;
+    private Button btnSave;
+    private Button btnLoad;
+    private Button btnViewProfile;
+    private Button btnClear;
+    
+    private UserProfileManager profileManager;
+
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        setContentView(R.layout.activity_main);
+
+        profileManager = new UserProfileManager(this);
+
+        etUsername = findViewById(R.id.etUsername);
+        etEmail = findViewById(R.id.etEmail);
+        etToken = findViewById(R.id.etToken);
+        btnSave = findViewById(R.id.btnSave);
+        btnLoad = findViewById(R.id.btnLoad);
+        btnViewProfile = findViewById(R.id.btnViewProfile);
+        btnClear = findViewById(R.id.btnClear);
+
+        btnSave.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                saveProfile();
+            }
+        });
+
+        btnLoad.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                loadProfile();
+            }
+        });
+
+        btnViewProfile.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                viewProfile();
+            }
+        });
+
+        btnClear.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                clearProfile();
+            }
+        });
+
+        loadProfile();
+    }
+
+    private void saveProfile() {
+        String username = etUsername.getText().toString().trim();
+        String email = etEmail.getText().toString().trim();
+        String token = etToken.getText().toString().trim();
+
+        if (username.isEmpty() || email.isEmpty() || token.isEmpty()) {
+            Toast.makeText(this, "Please fill all fields", Toast.LENGTH_SHORT).show();
+            return;
+        }
+
+        UserProfile profile = new UserProfile(username, email, token);
+        profileManager.saveUserProfile(profile);
+        
+        Toast.makeText(this, "Profile saved successfully", Toast.LENGTH_SHORT).show();
+    }
+
+    private void loadProfile() {
+        UserProfile profile = profileManager.getUserProfile();
+        
+        if (profile != null) {
+            etUsername.setText(profile.getUsername());
+            etEmail.setText(profile.getEmail());
+            etToken.setText(profile.getAuthToken());
+            Toast.makeText(this, "Profile loaded", Toast.LENGTH_SHORT).show();
+        } else {
+            Toast.makeText(this, "No saved profile found", Toast.LENGTH_SHORT).show();
+        }
+    }
+
+    private void viewProfile() {
+        UserProfile profile = profileManager.getUserProfile();
+        
+        if (profile != null) {
+            Intent intent = new Intent(MainActivity.this, ProfileActivity.class);
+            startActivity(intent);
+        } else {
+            Toast.makeText(this, "No profile to view. Please save first.", Toast.LENGTH_SHORT).show();
+        }
+    }
+
+    private void clearProfile() {
+        profileManager.clearUserProfile();
+        etUsername.setText("");
+        etEmail.setText("");
+        etToken.setText("");
+        Toast.makeText(this, "Profile cleared", Toast.LENGTH_SHORT).show();
+    }
+}
+
+=== FILE: ProfileActivity.java ===
+package com.example.userprofileapp;
+
+import android.os.Bundle;
+import android.view.View;
+import android.widget.Button;
+import android.widget.TextView;
+
+import androidx.appcompat.app.AppCompatActivity;
+
+public class ProfileActivity extends AppCompatActivity {
+
+    private TextView tvUsername;
+    private TextView tvEmail;
+    private TextView tvToken;
+    private TextView tvTokenStatus;
+    private Button btnBack;
+    
+    private UserProfileManager profileManager;
+
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        setContentView(R.layout.activity_profile);
+
+        profileManager = new UserProfileManager(this);
+
+        tvUsername = findViewById(R.id.tvUsername);
+        tvEmail = findViewById(R.id.tvEmail);
+        tvToken = findViewById(R.id.tvToken);
+        tvTokenStatus = findViewById(R.id.tvTokenStatus);
+        btnBack = findViewById(R.id.btnBack);
+
+        loadProfileData();
+
+        btnBack.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                finish();
+            }
+        });
+    }
+
+    private void loadProfileData() {
+        UserProfile profile = profileManager.getUserProfile();
+        
+        if (profile != null) {
+            tvUsername.setText("Username: " + profile.getUsername());
+            tvEmail.setText("Email: " + profile.getEmail());
+            tvToken.setText("Token: " + maskToken(profile.getAuthToken()));
+            
+            if (profileManager.isTokenValid()) {
+                tvTokenStatus.setText("Status: Token Valid");
+                tvTokenStatus.setTextColor(getResources().getColor(android.R.color.holo_green_dark));
+            } else {
+                tvTokenStatus.setText("Status: Token Invalid/Expired");
+                tvTokenStatus.setTextColor(getResources().getColor(android.R.color.holo_red_dark));
+            }
+        }
+    }
+
+    private String maskToken(String token) {
+        if (token == null || token.length() < 8) {
+            return token;
+        }
+        return token.substring(0, 4) + "****" + token.substring(token.length() - 4);
+    }
+}
+
+=== FILE: UserProfile.java ===
+package com.example.userprofileapp;
+
+public class UserProfile {
+    private String username;
+    private String email;
+    private String authToken;
+    private long tokenTimestamp;
+
+    public UserProfile(String username, String email, String authToken) {
+        this.username = username;
+        this.email = email;
+        this.authToken = authToken;
+        this.tokenTimestamp = System.currentTimeMillis();
+    }
+
+    public UserProfile(String username, String email, String authToken, long tokenTimestamp) {
+        this.username = username;
+        this.email = email;
+        this.authToken = authToken;
+        this.tokenTimestamp = tokenTimestamp;
+    }
+
+    public String getUsername() {
+        return username;
+    }
+
+    public void setUsername(String username) {
+        this.username = username;
+    }
+
+    public String getEmail() {
+        return email;
+    }
+
+    public void setEmail(String email) {
+        this.email = email;
+    }
+
+    public String getAuthToken() {
+        return authToken;
+    }
+
+    public void setAuthToken(String authToken) {
+        this.authToken = authToken;
+        this.tokenTimestamp = System.currentTimeMillis();
+    }
+
+    public long getTokenTimestamp() {
+        return tokenTimestamp;
+    }
+
+    public void setTokenTimestamp(long tokenTimestamp) {
+        this.tokenTimestamp = tokenTimestamp;
+    }
+}
+
+=== FILE: UserProfileManager.java ===
+package com.example.userprofileapp;
+
+import android.content.Context;
+import android.content.SharedPreferences;
+import androidx.security.crypto.EncryptedSharedPreferences;
+import androidx.security.crypto.MasterKey;
+
+import java.io.IOException;
+import java.security.GeneralSecurityException;
+
+public class UserProfileManager {
+    private static final String PREFS_NAME = "user_profile_prefs";
+    private static final String KEY_USERNAME = "username";
+    private static final String KEY_EMAIL = "email";
+    private static final String KEY_AUTH_TOKEN = "auth_token";
+    private static final String KEY_TOKEN_TIMESTAMP = "token_timestamp";
+    private static final long TOKEN_VALIDITY_DURATION = 24 * 60 * 60 * 1000; // 24 hours
+
+    private SharedPreferences sharedPreferences;
+    private Context context;
+
+    public UserProfileManager(Context context) {
+        this.context = context;
+        try {
+            MasterKey masterKey = new MasterKey.Builder(context)
+                    .setKeyScheme(MasterKey.KeyScheme.AES256_GCM)
+                    .build();
+
+            sharedPreferences = EncryptedSharedPreferences.create(
+                    context,
+                    PREFS_NAME,
+                    masterKey,
+                    EncryptedSharedPreferences.PrefKeyEncryptionScheme.AES256_SIV,
+                    EncryptedSharedPreferences.PrefValueEncryptionScheme.AES256_GCM
+            );
+        } catch (GeneralSecurityException | IOException e) {
+            e.printStackTrace();
+            sharedPreferences = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE);
+        }
+    }
+
+    public void saveUserProfile(UserProfile profile) {
+        SharedPreferences.Editor editor = sharedPreferences.edit();
+        editor.putString(KEY_USERNAME, profile.getUsername());
+        editor.putString(KEY_EMAIL, profile.getEmail());
+        editor.putString(KEY_AUTH_TOKEN, profile.getAuthToken());
+        editor.putLong(KEY_TOKEN_TIMESTAMP, profile.getTokenTimestamp());
+        editor.apply();
+    }
+
+    public UserProfile getUserProfile() {
+        String username = sharedPreferences.getString(KEY_USERNAME, null);
+        String email = sharedPreferences.getString(KEY_EMAIL, null);
+        String authToken = sharedPreferences.getString(KEY_AUTH_TOKEN, null);
+        long tokenTimestamp = sharedPreferences.getLong(KEY_TOKEN_TIMESTAMP, 0);
+
+        if (username != null && email != null && authToken != null) {
+            return new UserProfile(username, email, authToken, tokenTimestamp);
+        }
+        return null;
+    }
+
+    public void clearUserProfile() {
+        SharedPreferences.Editor editor = sharedPreferences.edit();
+        editor.clear();
+        editor.apply();
+    }
+
+    public boolean isTokenValid() {
+        long tokenTimestamp = sharedPreferences.getLong(KEY_TOKEN_TIMESTAMP, 0);
+        long currentTime = System.currentTimeMillis();
+        return (currentTime - tokenTimestamp) < TOKEN_VALIDITY_DURATION;
+    }
+
+    public String getAuthToken() {
+        return sharedPreferences.getString(KEY_AUTH_TOKEN, null);
+    }
+
+    public void updateAuthToken(String newToken) {
+        SharedPreferences.Editor editor = sharedPreferences.edit();
+        editor.putString(KEY_AUTH_TOKEN, newToken);
+        editor.putLong(KEY_TOKEN_TIMESTAMP, System.currentTimeMillis());
+        editor.apply();
+    }
+}
+
+=== FILE: res/layout/activity_main.xml ===
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:padding="16dp">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical">
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="User Profile Manager"
+            android:textSize="24sp"
+            android:textStyle="bold"
+            android:gravity="center"
+            android:layout_marginBottom="24dp" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Username"
+            android:textSize="16sp"
+            android:layout_marginTop="8dp" />
+
+        <EditText
+            android:id="@+id/etUsername"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:hint="Enter username"
+            android:inputType="text"
+            android:padding="12dp" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Email"
+            android:textSize="16sp"
+            android:layout_marginTop="16dp" />
+
+        <EditText
+            android:id="@+id/etEmail"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:hint="Enter email"
+            android:inputType="textEmailAddress"
+            android:padding="12dp" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Authentication Token"
+            android:textSize="16sp"
+            android:layout_marginTop="16dp" />
+
+        <EditText
+            android:id="@+id/etToken"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:hint="Enter auth token"
+            android:inputType="text"
+            android:padding="12dp" />
+
+        <Button
+            android:id="@+id/btnSave"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Save Profile"
+            android:layout_marginTop="24dp"
+            android:padding="12dp" />
+
+        <Button
+            android:id="@+id/btnLoad"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Load Profile"
+            android:layout_marginTop="8dp"
+            android:padding="12dp" />
+
+        <Button
+            android:id="@+id/btnViewProfile"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="View Profile Details"
+            android:layout_marginTop="8dp"
+            android:padding="12dp" />
+
+        <Button
+            android:id="@+id/btnClear"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Clear Profile"
+            android:layout_marginTop="8dp"
+            android:padding="12dp"
+            android:backgroundTint="#D32F2F" />
+
+    </LinearLayout>
+
+</ScrollView>
+
+=== FILE: res/layout/activity_profile.xml ===
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:padding="16dp">
+
+    <TextView
+        android:layout_width="match_parent"
+        android:

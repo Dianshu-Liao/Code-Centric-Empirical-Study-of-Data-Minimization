@@ -1,0 +1,451 @@
+=== FILE: AndroidManifest.xml ===
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    package="com.example.apitokenapp">
+
+    <uses-permission android:name="android.permission.INTERNET" />
+
+    <application
+        android:allowBackup="false"
+        android:icon="@mipmap/ic_launcher"
+        android:label="@string/app_name"
+        android:roundIcon="@mipmap/ic_launcher_round"
+        android:supportsRtl="true"
+        android:theme="@style/Theme.AppCompat.Light.DarkActionBar"
+        android:fullBackupContent="@xml/backup_rules"
+        android:dataExtractionRules="@xml/data_extraction_rules">
+        <activity
+            android:name=".MainActivity"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+    </application>
+
+</manifest>
+
+=== FILE: res/xml/backup_rules.xml ===
+<?xml version="1.0" encoding="utf-8"?>
+<full-backup-content>
+    <exclude domain="sharedpref" path="secure_prefs.xml" />
+    <exclude domain="database" />
+    <exclude domain="file" path="." />
+</full-backup-content>
+
+=== FILE: res/xml/data_extraction_rules.xml ===
+<?xml version="1.0" encoding="utf-8"?>
+<data-extraction-rules>
+    <cloud-backup>
+        <exclude domain="sharedpref" path="secure_prefs.xml" />
+        <exclude domain="database" />
+        <exclude domain="file" path="." />
+    </cloud-backup>
+    <device-transfer>
+        <exclude domain="sharedpref" path="secure_prefs.xml" />
+        <exclude domain="database" />
+        <exclude domain="file" path="." />
+    </device-transfer>
+</data-extraction-rules>
+
+=== FILE: res/layout/activity_main.xml ===
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:padding="16dp">
+
+    <TextView
+        android:id="@+id/tvStatus"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="@string/status_ready"
+        android:textSize="16sp"
+        android:layout_marginBottom="16dp" />
+
+    <EditText
+        android:id="@+id/etToken"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:hint="@string/hint_api_token"
+        android:inputType="textPassword"
+        android:layout_marginBottom="8dp" />
+
+    <Button
+        android:id="@+id/btnSaveToken"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="@string/btn_save_token"
+        android:layout_marginBottom="16dp" />
+
+    <Button
+        android:id="@+id/btnCallApi"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="@string/btn_call_api"
+        android:layout_marginBottom="8dp" />
+
+    <Button
+        android:id="@+id/btnClearToken"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="@string/btn_clear_token"
+        android:layout_marginBottom="16dp" />
+
+    <ScrollView
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1">
+
+        <TextView
+            android:id="@+id/tvResponse"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text=""
+            android:textSize="14sp"
+            android:padding="8dp"
+            android:background="#F0F0F0" />
+    </ScrollView>
+
+</LinearLayout>
+
+=== FILE: res/values/strings.xml ===
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">API Token App</string>
+    <string name="status_ready">Ready</string>
+    <string name="hint_api_token">Enter API Token</string>
+    <string name="btn_save_token">Save Token</string>
+    <string name="btn_call_api">Call API</string>
+    <string name="btn_clear_token">Clear Token</string>
+    <string name="token_saved">Token saved securely</string>
+    <string name="token_cleared">Token cleared</string>
+    <string name="no_token">No token stored. Please save a token first.</string>
+    <string name="api_call_success">API call successful</string>
+    <string name="api_call_failed">API call failed</string>
+</resources>
+
+=== FILE: res/mipmap-mdpi/ic_launcher.png ===
+[Binary file - placeholder]
+
+=== FILE: res/mipmap-mdpi/ic_launcher_round.png ===
+[Binary file - placeholder]
+
+=== FILE: MainActivity.java ===
+package com.example.apitokenapp;
+
+import android.os.Bundle;
+import android.widget.Button;
+import android.widget.EditText;
+import android.widget.TextView;
+import android.widget.Toast;
+
+import androidx.appcompat.app.AppCompatActivity;
+
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+
+public class MainActivity extends AppCompatActivity {
+
+    private EditText etToken;
+    private TextView tvStatus;
+    private TextView tvResponse;
+    private Button btnSaveToken;
+    private Button btnCallApi;
+    private Button btnClearToken;
+
+    private SecureTokenManager tokenManager;
+    private ApiClient apiClient;
+    private ExecutorService executorService;
+
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        setContentView(R.layout.activity_main);
+
+        tokenManager = new SecureTokenManager(this);
+        apiClient = new ApiClient();
+        executorService = Executors.newSingleThreadExecutor();
+
+        initializeViews();
+        setupListeners();
+    }
+
+    private void initializeViews() {
+        etToken = findViewById(R.id.etToken);
+        tvStatus = findViewById(R.id.tvStatus);
+        tvResponse = findViewById(R.id.tvResponse);
+        btnSaveToken = findViewById(R.id.btnSaveToken);
+        btnCallApi = findViewById(R.id.btnCallApi);
+        btnClearToken = findViewById(R.id.btnClearToken);
+    }
+
+    private void setupListeners() {
+        btnSaveToken.setOnClickListener(v -> saveToken());
+        btnCallApi.setOnClickListener(v -> callApi());
+        btnClearToken.setOnClickListener(v -> clearToken());
+    }
+
+    private void saveToken() {
+        String token = etToken.getText().toString().trim();
+        if (token.isEmpty()) {
+            Toast.makeText(this, "Please enter a token", Toast.LENGTH_SHORT).show();
+            return;
+        }
+
+        try {
+            tokenManager.saveToken(token);
+            etToken.setText("");
+            tvStatus.setText(R.string.token_saved);
+            Toast.makeText(this, R.string.token_saved, Toast.LENGTH_SHORT).show();
+        } catch (Exception e) {
+            tvStatus.setText("Error saving token");
+            Toast.makeText(this, "Error saving token", Toast.LENGTH_SHORT).show();
+        }
+    }
+
+    private void callApi() {
+        String token = tokenManager.getToken();
+        if (token == null || token.isEmpty()) {
+            tvStatus.setText(R.string.no_token);
+            Toast.makeText(this, R.string.no_token, Toast.LENGTH_SHORT).show();
+            return;
+        }
+
+        tvStatus.setText("Calling API...");
+        tvResponse.setText("");
+
+        executorService.execute(() -> {
+            try {
+                String response = apiClient.callApi(token);
+                runOnUiThread(() -> {
+                    tvStatus.setText(R.string.api_call_success);
+                    tvResponse.setText(response);
+                });
+            } catch (Exception e) {
+                runOnUiThread(() -> {
+                    tvStatus.setText(R.string.api_call_failed);
+                    tvResponse.setText("Error: " + e.getMessage());
+                });
+            }
+        });
+    }
+
+    private void clearToken() {
+        tokenManager.clearToken();
+        tvStatus.setText(R.string.token_cleared);
+        tvResponse.setText("");
+        Toast.makeText(this, R.string.token_cleared, Toast.LENGTH_SHORT).show();
+    }
+
+    @Override
+    protected void onDestroy() {
+        super.onDestroy();
+        if (executorService != null && !executorService.isShutdown()) {
+            executorService.shutdown();
+        }
+    }
+}
+
+=== FILE: SecureTokenManager.java ===
+package com.example.apitokenapp;
+
+import android.content.Context;
+import android.content.SharedPreferences;
+import android.security.keystore.KeyGenParameterSpec;
+import android.security.keystore.KeyProperties;
+import android.util.Base64;
+
+import androidx.security.crypto.EncryptedSharedPreferences;
+import androidx.security.crypto.MasterKey;
+
+import java.io.IOException;
+import java.security.GeneralSecurityException;
+
+public class SecureTokenManager {
+
+    private static final String PREFS_NAME = "secure_prefs";
+    private static final String KEY_TOKEN = "api_token";
+    private static final String KEY_TOKEN_TIMESTAMP = "token_timestamp";
+    private static final long TOKEN_EXPIRY_MS = 30L * 24 * 60 * 60 * 1000; // 30 days
+
+    private final SharedPreferences sharedPreferences;
+    private final Context context;
+
+    public SecureTokenManager(Context context) {
+        this.context = context.getApplicationContext();
+        this.sharedPreferences = initializeEncryptedPreferences();
+    }
+
+    private SharedPreferences initializeEncryptedPreferences() {
+        try {
+            KeyGenParameterSpec spec = new KeyGenParameterSpec.Builder(
+                    MasterKey.DEFAULT_MASTER_KEY_ALIAS,
+                    KeyProperties.PURPOSE_ENCRYPT | KeyProperties.PURPOSE_DECRYPT)
+                    .setBlockModes(KeyProperties.BLOCK_MODE_GCM)
+                    .setEncryptionPaddings(KeyProperties.ENCRYPTION_PADDING_NONE)
+                    .setKeySize(256)
+                    .build();
+
+            MasterKey masterKey = new MasterKey.Builder(context)
+                    .setKeyGenParameterSpec(spec)
+                    .build();
+
+            return EncryptedSharedPreferences.create(
+                    context,
+                    PREFS_NAME,
+                    masterKey,
+                    EncryptedSharedPreferences.PrefKeyEncryptionScheme.AES256_SIV,
+                    EncryptedSharedPreferences.PrefValueEncryptionScheme.AES256_GCM
+            );
+        } catch (GeneralSecurityException | IOException e) {
+            throw new RuntimeException("Failed to initialize encrypted preferences", e);
+        }
+    }
+
+    public void saveToken(String token) {
+        long currentTime = System.currentTimeMillis();
+        sharedPreferences.edit()
+                .putString(KEY_TOKEN, token)
+                .putLong(KEY_TOKEN_TIMESTAMP, currentTime)
+                .apply();
+    }
+
+    public String getToken() {
+        long savedTimestamp = sharedPreferences.getLong(KEY_TOKEN_TIMESTAMP, 0);
+        long currentTime = System.currentTimeMillis();
+
+        if (savedTimestamp == 0 || (currentTime - savedTimestamp) > TOKEN_EXPIRY_MS) {
+            clearToken();
+            return null;
+        }
+
+        return sharedPreferences.getString(KEY_TOKEN, null);
+    }
+
+    public void clearToken() {
+        sharedPreferences.edit()
+                .remove(KEY_TOKEN)
+                .remove(KEY_TOKEN_TIMESTAMP)
+                .apply();
+    }
+
+    public boolean hasValidToken() {
+        String token = getToken();
+        return token != null && !token.isEmpty();
+    }
+}
+
+=== FILE: ApiClient.java ===
+package com.example.apitokenapp;
+
+import java.io.BufferedReader;
+import java.io.IOException;
+import java.io.InputStreamReader;
+import java.net.HttpURLConnection;
+import java.net.URL;
+
+public class ApiClient {
+
+    private static final String API_ENDPOINT = "https://httpbin.org/bearer";
+    private static final int TIMEOUT_MS = 10000;
+
+    public String callApi(String token) throws IOException {
+        HttpURLConnection connection = null;
+        BufferedReader reader = null;
+
+        try {
+            URL url = new URL(API_ENDPOINT);
+            connection = (HttpURLConnection) url.openConnection();
+            connection.setRequestMethod("GET");
+            connection.setConnectTimeout(TIMEOUT_MS);
+            connection.setReadTimeout(TIMEOUT_MS);
+            connection.setRequestProperty("Authorization", "Bearer " + token);
+            connection.setRequestProperty("Accept", "application/json");
+
+            int responseCode = connection.getResponseCode();
+
+            if (responseCode == HttpURLConnection.HTTP_OK) {
+                reader = new BufferedReader(new InputStreamReader(connection.getInputStream()));
+                StringBuilder response = new StringBuilder();
+                String line;
+
+                while ((line = reader.readLine()) != null) {
+                    response.append(line).append("\n");
+                }
+
+                return response.toString();
+            } else {
+                throw new IOException("HTTP error code: " + responseCode);
+            }
+        } finally {
+            if (reader != null) {
+                try {
+                    reader.close();
+                } catch (IOException e) {
+                    // Ignore
+                }
+            }
+            if (connection != null) {
+                connection.disconnect();
+            }
+        }
+    }
+}
+
+=== FILE: build.gradle ===
+plugins {
+    id 'com.android.application'
+}
+
+android {
+    compileSdk 33
+
+    defaultConfig {
+        applicationId "com.example.apitokenapp"
+        minSdk 23
+        targetSdk 33
+        versionCode 1
+        versionName "1.0"
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled true
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+        }
+        debug {
+            minifyEnabled false
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_1_8
+        targetCompatibility JavaVersion.VERSION_1_8
+    }
+}
+
+dependencies {
+    implementation 'androidx.appcompat:appcompat:1.6.1'
+    implementation 'com.google.android.material:material:1.9.0'
+    implementation 'androidx.security:security-crypto:1.1.0-alpha06'
+}
+
+=== FILE: proguard-rules.pro ===
+# Add project specific ProGuard rules here.
+-keepattributes *Annotation*
+-keepattributes SourceFile,LineNumberTable
+-keep public class * extends android.app.Activity
+-keep public class * extends androidx.appcompat.app.AppCompatActivity
+
+# Security crypto
+-keep class androidx.security.crypto.** { *; }
+-keep class com.google.crypto.tink.** { *; }
+
+# Remove logging in release builds
+-assumenosideeffects class android.util.Log {
+    public static *** d(...);
+    public static *** v(...);
+    public static

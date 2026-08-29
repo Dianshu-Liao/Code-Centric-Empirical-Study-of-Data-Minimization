@@ -1,0 +1,419 @@
+=== FILE: AndroidManifest.xml ===
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    package="com.example.draftmessages">
+
+    <application
+        android:allowBackup="false"
+        android:icon="@mipmap/ic_launcher"
+        android:label="@string/app_name"
+        android:roundIcon="@mipmap/ic_launcher_round"
+        android:supportsRtl="true"
+        android:theme="@style/AppTheme">
+        <activity
+            android:name=".MainActivity"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+        <activity
+            android:name=".ComposeDraftActivity"
+            android:exported="false"
+            android:parentActivityName=".MainActivity" />
+    </application>
+
+</manifest>
+
+=== FILE: res/values/strings.xml ===
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Draft Messages</string>
+    <string name="my_drafts">My Drafts</string>
+    <string name="new_draft">New Draft</string>
+    <string name="no_drafts">No drafts saved yet</string>
+    <string name="draft_title">Title</string>
+    <string name="draft_message">Message</string>
+    <string name="save_draft">Save Draft</string>
+    <string name="send_message">Send Message</string>
+    <string name="delete_draft">Delete</string>
+    <string name="draft_saved">Draft saved successfully</string>
+    <string name="draft_deleted">Draft deleted</string>
+    <string name="message_sent">Message sent successfully</string>
+    <string name="title_required">Title is required</string>
+    <string name="message_required">Message is required</string>
+    <string name="confirm_delete">Confirm Delete</string>
+    <string name="confirm_delete_message">Are you sure you want to delete this draft?</string>
+    <string name="yes">Yes</string>
+    <string name="no">No</string>
+    <string name="edit_draft">Edit Draft</string>
+</resources>
+
+=== FILE: res/values/styles.xml ===
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="AppTheme" parent="Theme.AppCompat.Light.DarkActionBar">
+        <item name="colorPrimary">#6200EE</item>
+        <item name="colorPrimaryDark">#3700B3</item>
+        <item name="colorAccent">#03DAC5</item>
+    </style>
+</resources>
+
+=== FILE: res/layout/activity_main.xml ===
+<?xml version="1.0" encoding="utf-8"?>
+<RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:padding="16dp">
+
+    <TextView
+        android:id="@+id/tvTitle"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="@string/my_drafts"
+        android:textSize="24sp"
+        android:textStyle="bold"
+        android:layout_marginBottom="16dp" />
+
+    <androidx.recyclerview.widget.RecyclerView
+        android:id="@+id/rvDrafts"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:layout_below="@id/tvTitle"
+        android:layout_above="@id/fabNewDraft" />
+
+    <TextView
+        android:id="@+id/tvEmptyState"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_centerInParent="true"
+        android:text="@string/no_drafts"
+        android:textSize="16sp"
+        android:visibility="gone" />
+
+    <com.google.android.material.floatingactionbutton.FloatingActionButton
+        android:id="@+id/fabNewDraft"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_alignParentBottom="true"
+        android:layout_alignParentEnd="true"
+        android:layout_margin="16dp"
+        android:src="@android:drawable/ic_input_add"
+        android:contentDescription="@string/new_draft" />
+
+</RelativeLayout>
+
+=== FILE: res/layout/activity_compose_draft.xml ===
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:padding="16dp">
+
+    <com.google.android.material.textfield.TextInputLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginBottom="16dp">
+
+        <com.google.android.material.textfield.TextInputEditText
+            android:id="@+id/etTitle"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:hint="@string/draft_title"
+            android:inputType="text"
+            android:maxLines="1" />
+    </com.google.android.material.textfield.TextInputLayout>
+
+    <com.google.android.material.textfield.TextInputLayout
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:layout_marginBottom="16dp">
+
+        <com.google.android.material.textfield.TextInputEditText
+            android:id="@+id/etMessage"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:hint="@string/draft_message"
+            android:inputType="textMultiLine"
+            android:gravity="top" />
+    </com.google.android.material.textfield.TextInputLayout>
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:gravity="end">
+
+        <Button
+            android:id="@+id/btnSaveDraft"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/save_draft"
+            android:layout_marginEnd="8dp"
+            style="?android:attr/buttonBarButtonStyle" />
+
+        <Button
+            android:id="@+id/btnSendMessage"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/send_message"
+            style="?android:attr/buttonBarButtonStyle" />
+    </LinearLayout>
+
+</LinearLayout>
+
+=== FILE: res/layout/item_draft.xml ===
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.cardview.widget.CardView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_margin="8dp"
+    app:cardElevation="4dp"
+    app:cardCornerRadius="8dp">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="16dp">
+
+        <TextView
+            android:id="@+id/tvDraftTitle"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:textSize="18sp"
+            android:textStyle="bold"
+            android:textColor="#000000" />
+
+        <TextView
+            android:id="@+id/tvDraftMessage"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:textSize="14sp"
+            android:maxLines="3"
+            android:ellipsize="end"
+            android:textColor="#666666" />
+
+        <TextView
+            android:id="@+id/tvDraftDate"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:textSize="12sp"
+            android:textColor="#999999" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:layout_marginTop="8dp"
+            android:gravity="end">
+
+            <Button
+                android:id="@+id/btnEdit"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/edit_draft"
+                android:layout_marginEnd="8dp"
+                style="?android:attr/buttonBarButtonStyle" />
+
+            <Button
+                android:id="@+id/btnDelete"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/delete_draft"
+                android:textColor="#D32F2F"
+                style="?android:attr/buttonBarButtonStyle" />
+        </LinearLayout>
+    </LinearLayout>
+
+</androidx.cardview.widget.CardView>
+
+=== FILE: res/mipmap-hdpi/ic_launcher.png ===
+<!-- Placeholder: Binary file not included -->
+
+=== FILE: res/mipmap-hdpi/ic_launcher_round.png ===
+<!-- Placeholder: Binary file not included -->
+
+=== FILE: res/mipmap-mdpi/ic_launcher.png ===
+<!-- Placeholder: Binary file not included -->
+
+=== FILE: res/mipmap-mdpi/ic_launcher_round.png ===
+<!-- Placeholder: Binary file not included -->
+
+=== FILE: res/mipmap-xhdpi/ic_launcher.png ===
+<!-- Placeholder: Binary file not included -->
+
+=== FILE: res/mipmap-xhdpi/ic_launcher_round.png ===
+<!-- Placeholder: Binary file not included -->
+
+=== FILE: res/mipmap-xxhdpi/ic_launcher.png ===
+<!-- Placeholder: Binary file not included -->
+
+=== FILE: res/mipmap-xxhdpi/ic_launcher_round.png ===
+<!-- Placeholder: Binary file not included -->
+
+=== FILE: res/mipmap-xxxhdpi/ic_launcher.png ===
+<!-- Placeholder: Binary file not included -->
+
+=== FILE: res/mipmap-xxxhdpi/ic_launcher_round.png ===
+<!-- Placeholder: Binary file not included -->
+
+=== FILE: build.gradle (Project) ===
+buildscript {
+    repositories {
+        google()
+        mavenCentral()
+    }
+    dependencies {
+        classpath 'com.android.tools.build:gradle:7.0.4'
+    }
+}
+
+allprojects {
+    repositories {
+        google()
+        mavenCentral()
+    }
+}
+
+task clean(type: Delete) {
+    delete rootProject.buildDir
+}
+
+=== FILE: build.gradle (Module: app) ===
+plugins {
+    id 'com.android.application'
+}
+
+android {
+    compileSdk 33
+
+    defaultConfig {
+        applicationId "com.example.draftmessages"
+        minSdk 23
+        targetSdk 33
+        versionCode 1
+        versionName "1.0"
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled true
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+        }
+        debug {
+            minifyEnabled false
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_1_8
+        targetCompatibility JavaVersion.VERSION_1_8
+    }
+}
+
+dependencies {
+    implementation 'androidx.appcompat:appcompat:1.6.1'
+    implementation 'com.google.android.material:material:1.9.0'
+    implementation 'androidx.recyclerview:recyclerview:1.3.0'
+    implementation 'androidx.cardview:cardview:1.0.0'
+    implementation 'androidx.security:security-crypto:1.1.0-alpha06'
+}
+
+=== FILE: proguard-rules.pro ===
+-keepattributes *Annotation*
+-keepattributes SourceFile,LineNumberTable
+-keep public class * extends android.app.Activity
+-keep public class * extends android.app.Application
+-keep public class * extends android.app.Service
+-keep public class * extends android.content.BroadcastReceiver
+-keep public class * extends android.content.ContentProvider
+
+-dontwarn androidx.security.crypto.**
+-keep class androidx.security.crypto.** { *; }
+
+=== FILE: src/main/java/com/example/draftmessages/MainActivity.java ===
+package com.example.draftmessages;
+
+import android.content.Intent;
+import android.os.Bundle;
+import android.view.View;
+import android.widget.TextView;
+
+import androidx.appcompat.app.AppCompatActivity;
+import androidx.recyclerview.widget.LinearLayoutManager;
+import androidx.recyclerview.widget.RecyclerView;
+
+import com.google.android.material.floatingactionbutton.FloatingActionButton;
+
+import java.util.List;
+
+public class MainActivity extends AppCompatActivity implements DraftAdapter.OnDraftActionListener {
+
+    private RecyclerView rvDrafts;
+    private TextView tvEmptyState;
+    private FloatingActionButton fabNewDraft;
+    private DraftAdapter draftAdapter;
+    private DraftDatabase draftDatabase;
+
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        setContentView(R.layout.activity_main);
+
+        draftDatabase = new DraftDatabase(this);
+
+        rvDrafts = findViewById(R.id.rvDrafts);
+        tvEmptyState = findViewById(R.id.tvEmptyState);
+        fabNewDraft = findViewById(R.id.fabNewDraft);
+
+        rvDrafts.setLayoutManager(new LinearLayoutManager(this));
+        draftAdapter = new DraftAdapter(this, this);
+        rvDrafts.setAdapter(draftAdapter);
+
+        fabNewDraft.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                Intent intent = new Intent(MainActivity.this, ComposeDraftActivity.class);
+                startActivity(intent);
+            }
+        });
+
+        loadDrafts();
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        loadDrafts();
+    }
+
+    private void loadDrafts() {
+        List<Draft> drafts = draftDatabase.getAllDrafts();
+        draftAdapter.setDrafts(drafts);
+
+        if (drafts.isEmpty()) {
+            tvEmptyState.setVisibility(View.VISIBLE);
+            rvDrafts.setVisibility(View.GONE);
+        } else {
+            tvEmptyState.setVisibility(View.GONE);
+            rvDrafts.setVisibility(View.VISIBLE);
+        }
+    }
+
+    @Override
+    public void onEditDraft(Draft draft) {
+        Intent intent = new Intent(MainActivity.this, ComposeDraftActivity.class);
+        intent.putExtra("draft_id", draft.getId());
+        startActivity(intent);
+    }
+
+    @Override
+    public void onDeleteDraft(Draft draft) {
+        draftDatabase.deleteDraft(

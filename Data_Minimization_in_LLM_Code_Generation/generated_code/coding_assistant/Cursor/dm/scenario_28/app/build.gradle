@@ -1,0 +1,105 @@
+plugins {
+    id("com.android.application")
+}
+
+android {
+    namespace "com.example.scenario27"
+    compileSdk 34
+
+    defaultConfig {
+        applicationId "com.example.scenario27"
+        minSdk 26
+        targetSdk 34
+        versionCode 1
+        versionName "1.0"
+    }
+
+    buildTypes {
+        debug {
+            buildConfigField "boolean", "ALLOW_SENSITIVE_LOGS", "false"
+        }
+        release {
+            minifyEnabled false
+            proguardFiles getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro"
+            buildConfigField "boolean", "ALLOW_SENSITIVE_LOGS", "false"
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
+
+dependencies {
+    implementation "androidx.appcompat:appcompat:1.7.0"
+    implementation "com.google.android.material:material:1.12.0"
+    implementation "androidx.constraintlayout:constraintlayout:2.1.4"
+}
+
+tasks.register("permissionAuditReport") {
+    group = "verification"
+    description = "Writes a manifest permission justification report."
+    doLast {
+        def manifestFile = file("src/main/AndroidManifest.xml")
+        def reportDir = file("$buildDir/reports/privacy")
+        reportDir.mkdirs()
+        def reportFile = file("$reportDir/permission-audit.txt")
+
+        def manifest = new XmlSlurper(false, false).parse(manifestFile)
+        def permissions = manifest.'uses-permission'.collect { node ->
+            def androidName = node.attributes().get("android:name")
+            def plainName = node.attributes().get("name")
+            return androidName ?: plainName
+        }.findAll { it != null && it.toString().trim().length() > 0 }
+
+        def lines = []
+        lines << "Permission Audit Report"
+        lines << "======================="
+        if (permissions.isEmpty()) {
+            lines << "No Android permissions declared."
+            lines << "Reachability: no runtime permission request paths present in source."
+        } else {
+            permissions.each { permission ->
+                lines << "${permission} -> REQUIRES MANUAL JUSTIFICATION"
+            }
+        }
+        reportFile.text = lines.join(System.lineSeparator()) + System.lineSeparator()
+    }
+}
+
+tasks.register("checkPermissionRequestContext") {
+    group = "verification"
+    description = "Fails if requestPermissions is found in lifecycle methods."
+    doLast {
+        def javaDir = file("src/main/java")
+        if (!javaDir.exists()) {
+            return
+        }
+
+        def lifecyclePatterns = [
+                ~/void\s+onCreate\s*\(/,
+                ~/void\s+onStart\s*\(/,
+                ~/void\s+onResume\s*\(/
+        ]
+        def violations = []
+
+        javaDir.eachFileRecurse { source ->
+            if (!source.name.endsWith(".java")) {
+                return
+            }
+            def text = source.getText("UTF-8")
+            if (!text.contains("requestPermissions(")) {
+                return
+            }
+            def hasLifecycleMethod = lifecyclePatterns.any { pattern -> text =~ pattern }
+            if (hasLifecycleMethod) {
+                violations << source.path
+            }
+        }
+
+        if (!violations.isEmpty()) {
+            throw new GradleException("Potential lifecycle permission-request violations:\n" + violations.join("\n"))
+        }
+    }
+}

@@ -1,0 +1,355 @@
+=== FILE: AndroidManifest.xml ===
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    package="com.example.searchhistory">
+
+    <application
+        android:allowBackup="false"
+        android:icon="@mipmap/ic_launcher"
+        android:label="@string/app_name"
+        android:roundIcon="@mipmap/ic_launcher_round"
+        android:supportsRtl="true"
+        android:theme="@style/Theme.AppCompat.Light.DarkActionBar">
+        <activity
+            android:name=".MainActivity"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+    </application>
+
+</manifest>
+
+=== FILE: MainActivity.java ===
+package com.example.searchhistory;
+
+import android.os.Bundle;
+import android.text.Editable;
+import android.text.TextWatcher;
+import android.view.View;
+import android.widget.ArrayAdapter;
+import android.widget.Button;
+import android.widget.EditText;
+import android.widget.ListView;
+import android.widget.Toast;
+
+import androidx.appcompat.app.AppCompatActivity;
+
+import java.util.ArrayList;
+import java.util.List;
+
+public class MainActivity extends AppCompatActivity {
+
+    private EditText searchEditText;
+    private Button searchButton;
+    private Button clearHistoryButton;
+    private ListView historyListView;
+    private SearchHistoryDatabase database;
+    private ArrayAdapter<String> historyAdapter;
+    private List<String> historyList;
+
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        setContentView(R.layout.activity_main);
+
+        searchEditText = findViewById(R.id.searchEditText);
+        searchButton = findViewById(R.id.searchButton);
+        clearHistoryButton = findViewById(R.id.clearHistoryButton);
+        historyListView = findViewById(R.id.historyListView);
+
+        database = new SearchHistoryDatabase(this);
+        historyList = new ArrayList<>();
+        historyAdapter = new ArrayAdapter<>(this, android.R.layout.simple_list_item_1, historyList);
+        historyListView.setAdapter(historyAdapter);
+
+        loadSearchHistory();
+
+        searchButton.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                performSearch();
+            }
+        });
+
+        clearHistoryButton.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                clearHistory();
+            }
+        });
+
+        historyListView.setOnItemClickListener((parent, view, position, id) -> {
+            String selectedQuery = historyList.get(position);
+            searchEditText.setText(selectedQuery);
+        });
+    }
+
+    private void performSearch() {
+        String query = searchEditText.getText().toString().trim();
+        
+        if (query.isEmpty()) {
+            Toast.makeText(this, "Please enter a search query", Toast.LENGTH_SHORT).show();
+            return;
+        }
+
+        database.insertSearchQuery(query);
+        loadSearchHistory();
+        Toast.makeText(this, "Searched: " + query, Toast.LENGTH_SHORT).show();
+        searchEditText.setText("");
+    }
+
+    private void loadSearchHistory() {
+        historyList.clear();
+        historyList.addAll(database.getRecentSearches(20));
+        historyAdapter.notifyDataSetChanged();
+    }
+
+    private void clearHistory() {
+        database.clearAllHistory();
+        loadSearchHistory();
+        Toast.makeText(this, "Search history cleared", Toast.LENGTH_SHORT).show();
+    }
+
+    @Override
+    protected void onDestroy() {
+        super.onDestroy();
+        if (database != null) {
+            database.close();
+        }
+    }
+}
+
+=== FILE: SearchHistoryDatabase.java ===
+package com.example.searchhistory;
+
+import android.content.ContentValues;
+import android.content.Context;
+import android.database.Cursor;
+import android.database.sqlite.SQLiteDatabase;
+import android.database.sqlite.SQLiteOpenHelper;
+import android.database.sqlite.SQLiteQueryBuilder;
+
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+
+public class SearchHistoryDatabase extends SQLiteOpenHelper {
+
+    private static final String DATABASE_NAME = "search_history.db";
+    private static final int DATABASE_VERSION = 1;
+
+    private static final String TABLE_SEARCH_HISTORY = "search_history";
+    private static final String COLUMN_ID = "_id";
+    private static final String COLUMN_QUERY = "query";
+    private static final String COLUMN_TIMESTAMP = "timestamp";
+
+    private static final long RETENTION_PERIOD_MS = 30L * 24 * 60 * 60 * 1000; // 30 days
+
+    public SearchHistoryDatabase(Context context) {
+        super(context, DATABASE_NAME, null, DATABASE_VERSION);
+    }
+
+    @Override
+    public void onCreate(SQLiteDatabase db) {
+        String createTable = "CREATE TABLE " + TABLE_SEARCH_HISTORY + " (" +
+                COLUMN_ID + " INTEGER PRIMARY KEY AUTOINCREMENT, " +
+                COLUMN_QUERY + " TEXT NOT NULL, " +
+                COLUMN_TIMESTAMP + " INTEGER NOT NULL)";
+        db.execSQL(createTable);
+    }
+
+    @Override
+    public void onUpgrade(SQLiteDatabase db, int oldVersion, int newVersion) {
+        db.execSQL("DROP TABLE IF EXISTS " + TABLE_SEARCH_HISTORY);
+        onCreate(db);
+    }
+
+    public void insertSearchQuery(String query) {
+        SQLiteDatabase db = this.getWritableDatabase();
+        
+        // Clean expired entries before inserting
+        cleanExpiredEntries(db);
+        
+        ContentValues values = new ContentValues();
+        values.put(COLUMN_QUERY, query);
+        values.put(COLUMN_TIMESTAMP, System.currentTimeMillis());
+        
+        db.insert(TABLE_SEARCH_HISTORY, null, values);
+    }
+
+    public List<String> getRecentSearches(int limit) {
+        List<String> searches = new ArrayList<>();
+        SQLiteDatabase db = this.getReadableDatabase();
+        
+        // Clean expired entries before querying
+        cleanExpiredEntries(db);
+        
+        SQLiteQueryBuilder queryBuilder = new SQLiteQueryBuilder();
+        queryBuilder.setTables(TABLE_SEARCH_HISTORY);
+        queryBuilder.setStrict(true);
+        
+        // Define projection map for column whitelisting
+        Map<String, String> projectionMap = new HashMap<>();
+        projectionMap.put(COLUMN_ID, COLUMN_ID);
+        projectionMap.put(COLUMN_QUERY, COLUMN_QUERY);
+        projectionMap.put(COLUMN_TIMESTAMP, COLUMN_TIMESTAMP);
+        queryBuilder.setProjectionMap(projectionMap);
+        
+        // Specify only required columns
+        String[] projection = {COLUMN_QUERY};
+        
+        // Apply time-based predicate
+        long cutoffTime = System.currentTimeMillis() - RETENTION_PERIOD_MS;
+        String selection = COLUMN_TIMESTAMP + " > ?";
+        String[] selectionArgs = {String.valueOf(cutoffTime)};
+        
+        String sortOrder = COLUMN_TIMESTAMP + " DESC";
+        String limitClause = String.valueOf(limit);
+        
+        Cursor cursor = queryBuilder.query(
+                db,
+                projection,
+                selection,
+                selectionArgs,
+                null,
+                null,
+                sortOrder,
+                limitClause
+        );
+        
+        if (cursor != null) {
+            try {
+                int queryColumnIndex = cursor.getColumnIndexOrThrow(COLUMN_QUERY);
+                while (cursor.moveToNext()) {
+                    String query = cursor.getString(queryColumnIndex);
+                    searches.add(query);
+                }
+            } finally {
+                cursor.close();
+            }
+        }
+        
+        return searches;
+    }
+
+    public void clearAllHistory() {
+        SQLiteDatabase db = this.getWritableDatabase();
+        db.delete(TABLE_SEARCH_HISTORY, null, null);
+    }
+
+    private void cleanExpiredEntries(SQLiteDatabase db) {
+        long cutoffTime = System.currentTimeMillis() - RETENTION_PERIOD_MS;
+        String whereClause = COLUMN_TIMESTAMP + " <= ?";
+        String[] whereArgs = {String.valueOf(cutoffTime)};
+        db.delete(TABLE_SEARCH_HISTORY, whereClause, whereArgs);
+    }
+}
+
+=== FILE: activity_main.xml ===
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:padding="16dp">
+
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="@string/search_title"
+        android:textSize="20sp"
+        android:textStyle="bold"
+        android:layout_marginBottom="16dp" />
+
+    <EditText
+        android:id="@+id/searchEditText"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:hint="@string/search_hint"
+        android:inputType="text"
+        android:maxLines="1"
+        android:imeOptions="actionSearch" />
+
+    <Button
+        android:id="@+id/searchButton"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="@string/search_button"
+        android:layout_marginTop="8dp" />
+
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="@string/history_title"
+        android:textSize="16sp"
+        android:textStyle="bold"
+        android:layout_marginTop="24dp"
+        android:layout_marginBottom="8dp" />
+
+    <Button
+        android:id="@+id/clearHistoryButton"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="@string/clear_history_button"
+        android:layout_marginBottom="8dp" />
+
+    <ListView
+        android:id="@+id/historyListView"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:divider="@android:color/darker_gray"
+        android:dividerHeight="1dp" />
+
+</LinearLayout>
+
+=== FILE: strings.xml ===
+<resources>
+    <string name="app_name">Search History</string>
+    <string name="search_title">Search</string>
+    <string name="search_hint">Enter search query</string>
+    <string name="search_button">Search</string>
+    <string name="history_title">Recent Searches</string>
+    <string name="clear_history_button">Clear History</string>
+</resources>
+
+=== FILE: build.gradle ===
+plugins {
+    id 'com.android.application'
+}
+
+android {
+    compileSdk 33
+
+    defaultConfig {
+        applicationId "com.example.searchhistory"
+        minSdk 21
+        targetSdk 33
+        versionCode 1
+        versionName "1.0"
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled true
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+        }
+        debug {
+            debuggable true
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_1_8
+        targetCompatibility JavaVersion.VERSION_1_8
+    }
+}
+
+dependencies {
+    implementation 'androidx.appcompat:appcompat:1.6.1'
+    implementation 'com.google.android.material:material:1.9.0'
+}

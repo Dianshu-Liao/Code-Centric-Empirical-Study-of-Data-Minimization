@@ -1,0 +1,86 @@
+plugins {
+    id 'com.android.application'
+}
+
+android {
+    namespace 'com.example.profilesync'
+    compileSdk 34
+
+    defaultConfig {
+        applicationId "com.example.profilesync"
+        minSdk 26
+        targetSdk 34
+        versionCode 1
+        versionName "1.0"
+
+        // Enable BuildConfig.DEBUG for log guarding
+        buildConfigField "boolean", "ENABLE_LOGS", "false"
+
+        javaCompileOptions {
+            annotationProcessorOptions {
+                arguments += [
+                    "room.schemaLocation": "$projectDir/schemas"
+                ]
+            }
+        }
+    }
+
+    signingConfigs {
+        release {
+            // Signing config managed via environment / keystore — no hardcoded credentials
+        }
+    }
+
+    buildTypes {
+        debug {
+            buildConfigField "boolean", "ENABLE_LOGS", "true"
+            // ProGuard disabled in debug to allow inspection
+        }
+        release {
+            minifyEnabled true
+            shrinkResources true
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+            buildConfigField "boolean", "ENABLE_LOGS", "false"
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
+
+dependencies {
+    // AndroidX core
+    implementation 'androidx.appcompat:appcompat:1.6.1'
+    implementation 'androidx.core:core-ktx:1.12.0'
+    implementation 'androidx.constraintlayout:constraintlayout:2.1.4'
+    implementation 'com.google.android.material:material:1.11.0'
+
+    // Lifecycle & ViewModel (no LiveData — using StateFlow equivalent patterns)
+    implementation 'androidx.lifecycle:lifecycle-viewmodel:2.7.0'
+    implementation 'androidx.lifecycle:lifecycle-runtime:2.7.0'
+    annotationProcessor 'androidx.lifecycle:lifecycle-compiler:2.7.0'
+
+    // Room for local database (with column whitelisting)
+    implementation 'androidx.room:room-runtime:2.6.1'
+    annotationProcessor 'androidx.room:room-compiler:2.6.1'
+
+    // Retrofit for network (only required data transmitted)
+    implementation 'com.squareup.retrofit2:retrofit:2.9.0'
+    implementation 'com.squareup.retrofit2:converter-gson:2.9.0'
+    implementation 'com.squareup.okhttp3:okhttp:4.12.0'
+    implementation 'com.squareup.okhttp3:logging-interceptor:4.12.0'
+
+    // WorkManager for background sync
+    implementation 'androidx.work:work-runtime:2.9.0'
+
+    // BiometricPrompt (Class 3 biometric enforcement)
+    implementation 'androidx.biometric:biometric:1.2.0-alpha05'
+
+    // Security — EncryptedSharedPreferences
+    implementation 'androidx.security:security-crypto:1.1.0-alpha06'
+
+    // Gson
+    implementation 'com.google.code.gson:gson:2.10.1'
+}

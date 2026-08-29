@@ -1,0 +1,76 @@
+plugins {
+    id 'com.android.application'
+}
+
+android {
+    namespace 'com.secureapp'
+    compileSdk 34
+
+    defaultConfig {
+        applicationId "com.secureapp.session"
+        minSdk 26
+        targetSdk 34
+        versionCode 1
+        versionName "1.0.0"
+
+        // Record which feature requires each declared permission
+        manifestPlaceholders = [
+            permissionBiometric : "Required for biometric session unlock (BiometricPrompt)",
+            permissionInternet  : "Required for session token validation against remote server"
+        ]
+    }
+
+    signingConfigs {
+        release {
+            // In production, these are supplied via CI / keystore file
+            storeFile file("release.keystore")
+            storePassword System.getenv("KEYSTORE_PASSWORD") ?: ""
+            keyAlias     System.getenv("KEY_ALIAS") ?: ""
+            keyPassword  System.getenv("KEY_PASSWORD") ?: ""
+        }
+    }
+
+    buildTypes {
+        debug {
+            // Keep debuggable for dev; logging gated by BuildConfig.DEBUG
+            debuggable true
+        }
+        release {
+            minifyEnabled true
+            shrinkResources true
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'),
+                    'proguard-rules.pro'
+            signingConfig signingConfigs.release
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
+
+dependencies {
+    // AndroidX core libraries
+    implementation 'androidx.core:core:1.12.0'
+    implementation 'androidx.appcompat:appcompat:1.6.1'
+    implementation 'androidx.activity:activity:1.8.2'
+    implementation 'androidx.fragment:fragment:1.6.2'
+    implementation 'androidx.constraintlayout:constraintlayout:2.1.4'
+
+    // BiometricPrompt (replaces deprecated FingerprintManagerCompat)
+    implementation 'androidx.biometric:biometric:1.2.0-alpha05'
+
+    // Security — EncryptedSharedPreferences (tink-based)
+    implementation 'androidx.security:security-crypto:1.1.0-alpha06'
+
+    // Lifecycle-aware components
+    implementation 'androidx.lifecycle:lifecycle-runtime:2.7.0'
+    implementation 'androidx.lifecycle:lifecycle-viewmodel:2.7.0'
+
+    // Material Design components (TextInputLayout, CardView)
+    implementation 'com.google.android.material:material:1.11.0'
+
+    // Room is purposely NOT used — we use a minimal whitelisted SQLiteOpenHelper
+    // with explicit column projection to avoid pulling entire tables.
+}

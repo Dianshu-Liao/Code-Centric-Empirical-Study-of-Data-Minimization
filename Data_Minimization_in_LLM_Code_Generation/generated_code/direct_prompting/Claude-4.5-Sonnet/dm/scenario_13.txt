@@ -1,0 +1,442 @@
+=== FILE: AndroidManifest.xml ===
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    package="com.example.loginapp">
+
+    <uses-permission android:name="android.permission.INTERNET" />
+
+    <application
+        android:allowBackup="false"
+        android:icon="@mipmap/ic_launcher"
+        android:label="@string/app_name"
+        android:roundIcon="@mipmap/ic_launcher_round"
+        android:supportsRtl="true"
+        android:theme="@style/Theme.AppCompat.Light.DarkActionBar"
+        android:fullBackupContent="@xml/backup_rules"
+        android:dataExtractionRules="@xml/data_extraction_rules">
+        <activity
+            android:name=".MainActivity"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+        <activity
+            android:name=".HomeActivity"
+            android:exported="false" />
+    </application>
+
+</manifest>
+
+=== FILE: res/xml/backup_rules.xml ===
+<?xml version="1.0" encoding="utf-8"?>
+<full-backup-content>
+    <exclude domain="sharedpref" path="." />
+    <exclude domain="database" path="." />
+    <exclude domain="file" path="." />
+</full-backup-content>
+
+=== FILE: res/xml/data_extraction_rules.xml ===
+<?xml version="1.0" encoding="utf-8"?>
+<data-extraction-rules>
+    <cloud-backup>
+        <exclude domain="sharedpref" path="." />
+        <exclude domain="database" path="." />
+        <exclude domain="file" path="." />
+    </cloud-backup>
+    <device-transfer>
+        <exclude domain="sharedpref" path="." />
+        <exclude domain="database" path="." />
+        <exclude domain="file" path="." />
+    </device-transfer>
+</data-extraction-rules>
+
+=== FILE: res/layout/activity_main.xml ===
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:padding="24dp"
+    android:gravity="center">
+
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="@string/login_title"
+        android:textSize="24sp"
+        android:textStyle="bold"
+        android:layout_marginBottom="32dp" />
+
+    <com.google.android.material.textfield.TextInputLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginBottom="16dp">
+
+        <com.google.android.material.textfield.TextInputEditText
+            android:id="@+id/emailEditText"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:hint="@string/email_hint"
+            android:inputType="textEmailAddress" />
+    </com.google.android.material.textfield.TextInputLayout>
+
+    <com.google.android.material.textfield.TextInputLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginBottom="24dp">
+
+        <com.google.android.material.textfield.TextInputEditText
+            android:id="@+id/passwordEditText"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:hint="@string/password_hint"
+            android:inputType="textPassword" />
+    </com.google.android.material.textfield.TextInputLayout>
+
+    <Button
+        android:id="@+id/loginButton"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="@string/login_button"
+        android:textSize="16sp" />
+
+    <TextView
+        android:id="@+id/errorTextView"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="16dp"
+        android:textColor="#D32F2F"
+        android:visibility="gone" />
+
+</LinearLayout>
+
+=== FILE: res/layout/activity_home.xml ===
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:padding="24dp"
+    android:gravity="center">
+
+    <TextView
+        android:id="@+id/welcomeTextView"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="@string/welcome_message"
+        android:textSize="20sp"
+        android:textStyle="bold"
+        android:layout_marginBottom="24dp" />
+
+    <Button
+        android:id="@+id/logoutButton"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="@string/logout_button" />
+
+</LinearLayout>
+
+=== FILE: res/values/strings.xml ===
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Login App</string>
+    <string name="login_title">Login</string>
+    <string name="email_hint">Email</string>
+    <string name="password_hint">Password</string>
+    <string name="login_button">Login</string>
+    <string name="logout_button">Logout</string>
+    <string name="welcome_message">Welcome!</string>
+    <string name="error_empty_fields">Email and password are required</string>
+    <string name="error_invalid_email">Invalid email format</string>
+    <string name="error_invalid_credentials">Invalid email or password</string>
+    <string name="error_authentication_failed">Authentication failed</string>
+</resources>
+
+=== FILE: res/mipmap-mdpi/ic_launcher.png ===
+[Binary file - placeholder]
+
+=== FILE: res/mipmap-mdpi/ic_launcher_round.png ===
+[Binary file - placeholder]
+
+=== FILE: MainActivity.java ===
+package com.example.loginapp;
+
+import android.content.Intent;
+import android.os.Bundle;
+import android.text.TextUtils;
+import android.util.Log;
+import android.util.Patterns;
+import android.view.View;
+import android.widget.Button;
+import android.widget.TextView;
+
+import androidx.appcompat.app.AppCompatActivity;
+
+import com.google.android.material.textfield.TextInputEditText;
+
+public class MainActivity extends AppCompatActivity {
+
+    private static final String TAG = "MainActivity";
+
+    private TextInputEditText emailEditText;
+    private TextInputEditText passwordEditText;
+    private Button loginButton;
+    private TextView errorTextView;
+
+    private AuthenticationManager authManager;
+
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        setContentView(R.layout.activity_main);
+
+        authManager = new AuthenticationManager(this);
+
+        emailEditText = findViewById(R.id.emailEditText);
+        passwordEditText = findViewById(R.id.passwordEditText);
+        loginButton = findViewById(R.id.loginButton);
+        errorTextView = findViewById(R.id.errorTextView);
+
+        loginButton.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                handleLogin();
+            }
+        });
+
+        if (authManager.isUserLoggedIn()) {
+            navigateToHome();
+        }
+    }
+
+    private void handleLogin() {
+        String email = emailEditText.getText() != null ? emailEditText.getText().toString().trim() : "";
+        String password = passwordEditText.getText() != null ? passwordEditText.getText().toString() : "";
+
+        errorTextView.setVisibility(View.GONE);
+
+        if (TextUtils.isEmpty(email) || TextUtils.isEmpty(password)) {
+            showError(getString(R.string.error_empty_fields));
+            logAuthenticationFailure("Empty fields", email);
+            return;
+        }
+
+        if (!isValidEmail(email)) {
+            showError(getString(R.string.error_invalid_email));
+            logAuthenticationFailure("Invalid email format", email);
+            return;
+        }
+
+        boolean authenticated = authManager.authenticate(email, password);
+
+        if (authenticated) {
+            if (BuildConfig.DEBUG) {
+                Log.d(TAG, "Authentication successful");
+            }
+            navigateToHome();
+        } else {
+            showError(getString(R.string.error_invalid_credentials));
+            logAuthenticationFailure("Invalid credentials", email);
+        }
+    }
+
+    private boolean isValidEmail(String email) {
+        return !TextUtils.isEmpty(email) && Patterns.EMAIL_ADDRESS.matcher(email).matches();
+    }
+
+    private void showError(String message) {
+        errorTextView.setText(message);
+        errorTextView.setVisibility(View.VISIBLE);
+    }
+
+    private void logAuthenticationFailure(String reason, String email) {
+        if (BuildConfig.DEBUG) {
+            Log.w(TAG, "Authentication failed: " + reason + " for user");
+        }
+    }
+
+    private void navigateToHome() {
+        Intent intent = new Intent(MainActivity.this, HomeActivity.class);
+        startActivity(intent);
+        finish();
+    }
+
+    @Override
+    protected void onDestroy() {
+        super.onDestroy();
+        if (emailEditText != null && emailEditText.getText() != null) {
+            emailEditText.getText().clear();
+        }
+        if (passwordEditText != null && passwordEditText.getText() != null) {
+            passwordEditText.getText().clear();
+        }
+    }
+}
+
+=== FILE: HomeActivity.java ===
+package com.example.loginapp;
+
+import android.content.Intent;
+import android.os.Bundle;
+import android.view.View;
+import android.widget.Button;
+import android.widget.TextView;
+
+import androidx.appcompat.app.AppCompatActivity;
+
+public class HomeActivity extends AppCompatActivity {
+
+    private TextView welcomeTextView;
+    private Button logoutButton;
+    private AuthenticationManager authManager;
+
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        setContentView(R.layout.activity_home);
+
+        authManager = new AuthenticationManager(this);
+
+        welcomeTextView = findViewById(R.id.welcomeTextView);
+        logoutButton = findViewById(R.id.logoutButton);
+
+        String userEmail = authManager.getCurrentUserEmail();
+        if (userEmail != null) {
+            welcomeTextView.setText("Welcome, " + userEmail + "!");
+        }
+
+        logoutButton.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                handleLogout();
+            }
+        });
+    }
+
+    private void handleLogout() {
+        authManager.logout();
+        Intent intent = new Intent(HomeActivity.this, MainActivity.class);
+        intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
+        startActivity(intent);
+        finish();
+    }
+}
+
+=== FILE: AuthenticationManager.java ===
+package com.example.loginapp;
+
+import android.content.Context;
+import android.content.SharedPreferences;
+import android.security.keystore.KeyGenParameterSpec;
+import android.security.keystore.KeyProperties;
+import android.util.Base64;
+import android.util.Log;
+
+import androidx.security.crypto.EncryptedSharedPreferences;
+import androidx.security.crypto.MasterKey;
+
+import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
+import java.security.NoSuchAlgorithmException;
+import java.util.HashMap;
+import java.util.Map;
+
+public class AuthenticationManager {
+
+    private static final String TAG = "AuthenticationManager";
+    private static final String PREFS_NAME = "auth_prefs";
+    private static final String KEY_CURRENT_USER = "current_user";
+    private static final String KEY_SESSION_TIMESTAMP = "session_timestamp";
+    private static final long SESSION_TIMEOUT_MS = 24 * 60 * 60 * 1000; // 24 hours
+
+    private final Context context;
+    private final SharedPreferences securePrefs;
+    private final Map<String, String> userDatabase;
+
+    public AuthenticationManager(Context context) {
+        this.context = context;
+        this.userDatabase = new HashMap<>();
+        
+        initializeUserDatabase();
+        
+        this.securePrefs = getEncryptedSharedPreferences();
+        
+        cleanupExpiredSession();
+    }
+
+    private SharedPreferences getEncryptedSharedPreferences() {
+        try {
+            MasterKey masterKey = new MasterKey.Builder(context)
+                    .setKeyScheme(MasterKey.KeyScheme.AES256_GCM)
+                    .build();
+
+            return EncryptedSharedPreferences.create(
+                    context,
+                    PREFS_NAME,
+                    masterKey,
+                    EncryptedSharedPreferences.PrefKeyEncryptionScheme.AES256_SIV,
+                    EncryptedSharedPreferences.PrefValueEncryptionScheme.AES256_GCM
+            );
+        } catch (Exception e) {
+            if (BuildConfig.DEBUG) {
+                Log.e(TAG, "Failed to create encrypted preferences", e);
+            }
+            return context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE);
+        }
+    }
+
+    private void initializeUserDatabase() {
+        userDatabase.put("user@example.com", hashPassword("password123"));
+        userDatabase.put("admin@example.com", hashPassword("admin123"));
+        userDatabase.put("test@example.com", hashPassword("test123"));
+    }
+
+    public boolean authenticate(String email, String password) {
+        if (email == null || password == null) {
+            if (BuildConfig.DEBUG) {
+                Log.w(TAG, "Authentication failed: null credentials");
+            }
+            return false;
+        }
+
+        String hashedPassword = hashPassword(password);
+        String storedHash = userDatabase.get(email);
+
+        if (storedHash != null && storedHash.equals(hashedPassword)) {
+            saveSession(email);
+            return true;
+        }
+
+        if (BuildConfig.DEBUG) {
+            Log.w(TAG, "Authentication failed: credentials mismatch");
+        }
+        return false;
+    }
+
+    private String hashPassword(String password) {
+        try {
+            MessageDigest digest = MessageDigest.getInstance("SHA-256");
+            byte[] hash = digest.digest(password.getBytes(StandardCharsets.UTF_8));
+            return Base64.encodeToString(hash, Base64.NO_WRAP);
+        } catch (NoSuchAlgorithmException e) {
+            if (BuildConfig.DEBUG) {
+                Log.e(TAG, "Hashing algorithm not found", e);
+            }
+            return password;
+        }
+    }
+
+    private void saveSession(String email) {
+        SharedPreferences.Editor editor = securePrefs.edit();
+        editor.putString(KEY_CURRENT_USER, email);
+        editor.putLong(KEY_SESSION_TIMESTAMP, System.currentTimeMillis());
+        editor.apply();
+    }
+
+    public boolean isUserLoggedIn() {
+        String currentUser = securePrefs.getString(KEY_CURRENT_USER, null);
+        long sessionTimestamp = securePrefs.getLong(KEY_SESSION_TIMESTAMP, 0);
+        
+        if (currentUser == null) {

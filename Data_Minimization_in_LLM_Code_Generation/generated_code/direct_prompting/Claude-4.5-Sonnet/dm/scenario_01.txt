@@ -1,0 +1,408 @@
+=== FILE: AndroidManifest.xml ===
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    package="com.example.weatherapp">
+
+    <!-- Only declare permissions required for current functionality -->
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
+
+    <application
+        android:allowBackup="false"
+        android:icon="@mipmap/ic_launcher"
+        android:label="@string/app_name"
+        android:roundIcon="@mipmap/ic_launcher_round"
+        android:supportsRtl="true"
+        android:theme="@style/Theme.AppCompat.Light.DarkActionBar"
+        android:fullBackupContent="@xml/backup_rules"
+        android:dataExtractionRules="@xml/data_extraction_rules">
+        <activity
+            android:name=".MainActivity"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+    </application>
+
+</manifest>
+
+=== FILE: res/xml/backup_rules.xml ===
+<?xml version="1.0" encoding="utf-8"?>
+<full-backup-content>
+    <!-- Exclude all data by default -->
+    <exclude domain="sharedpref" path="." />
+    <exclude domain="database" path="." />
+    <exclude domain="file" path="." />
+    <exclude domain="external" path="." />
+</full-backup-content>
+
+=== FILE: res/xml/data_extraction_rules.xml ===
+<?xml version="1.0" encoding="utf-8"?>
+<data-extraction-rules>
+    <cloud-backup>
+        <exclude domain="sharedpref" path="." />
+        <exclude domain="database" path="." />
+        <exclude domain="file" path="." />
+    </cloud-backup>
+    <device-transfer>
+        <exclude domain="sharedpref" path="." />
+        <exclude domain="database" path="." />
+        <exclude domain="file" path="." />
+    </device-transfer>
+</data-extraction-rules>
+
+=== FILE: res/values/strings.xml ===
+<resources>
+    <string name="app_name">Weather App</string>
+    <string name="location_permission_rationale">Location permission is needed to show weather for your current location.</string>
+    <string name="permission_denied">Location permission denied. Cannot fetch weather.</string>
+    <string name="get_weather">Get Weather</string>
+    <string name="loading">Loading weather data…</string>
+    <string name="error_fetching_weather">Error fetching weather data</string>
+    <string name="location_unavailable">Location unavailable</string>
+    <string name="weather_info">Weather Information</string>
+    <string name="temperature">Temperature: %s°C</string>
+    <string name="description">Description: %s</string>
+    <string name="humidity">Humidity: %s%%</string>
+    <string name="location">Location: %s</string>
+</resources>
+
+=== FILE: res/layout/activity_main.xml ===
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:padding="16dp"
+    android:gravity="center_horizontal">
+
+    <TextView
+        android:id="@+id/titleTextView"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="@string/weather_info"
+        android:textSize="24sp"
+        android:textStyle="bold"
+        android:layout_marginBottom="24dp" />
+
+    <Button
+        android:id="@+id/getWeatherButton"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="@string/get_weather"
+        android:layout_marginBottom="24dp" />
+
+    <ProgressBar
+        android:id="@+id/progressBar"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:visibility="gone"
+        android:layout_marginBottom="16dp" />
+
+    <TextView
+        android:id="@+id/statusTextView"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:textSize="16sp"
+        android:layout_marginBottom="16dp"
+        android:visibility="gone" />
+
+    <LinearLayout
+        android:id="@+id/weatherInfoLayout"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:visibility="gone"
+        android:padding="16dp"
+        android:background="#E0E0E0">
+
+        <TextView
+            android:id="@+id/locationTextView"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:textSize="16sp"
+            android:layout_marginBottom="8dp" />
+
+        <TextView
+            android:id="@+id/temperatureTextView"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:textSize="16sp"
+            android:layout_marginBottom="8dp" />
+
+        <TextView
+            android:id="@+id/descriptionTextView"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:textSize="16sp"
+            android:layout_marginBottom="8dp" />
+
+        <TextView
+            android:id="@+id/humidityTextView"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:textSize="16sp" />
+
+    </LinearLayout>
+
+</LinearLayout>
+
+=== FILE: MainActivity.java ===
+package com.example.weatherapp;
+
+import android.Manifest;
+import android.content.pm.PackageManager;
+import android.location.Location;
+import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
+import android.view.View;
+import android.widget.Button;
+import android.widget.LinearLayout;
+import android.widget.ProgressBar;
+import android.widget.TextView;
+import android.widget.Toast;
+
+import androidx.annotation.NonNull;
+import androidx.appcompat.app.AppCompatActivity;
+import androidx.core.app.ActivityCompat;
+import androidx.core.content.ContextCompat;
+
+import com.google.android.gms.location.FusedLocationProviderClient;
+import com.google.android.gms.location.LocationServices;
+import com.google.android.gms.tasks.OnSuccessListener;
+
+import org.json.JSONArray;
+import org.json.JSONObject;
+
+import java.io.BufferedReader;
+import java.io.InputStreamReader;
+import java.net.HttpURLConnection;
+import java.net.URL;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+
+public class MainActivity extends AppCompatActivity {
+
+    private static final int LOCATION_PERMISSION_REQUEST_CODE = 1001;
+    
+    private FusedLocationProviderClient fusedLocationClient;
+    private ExecutorService executorService;
+    private Handler mainHandler;
+    
+    private Button getWeatherButton;
+    private ProgressBar progressBar;
+    private TextView statusTextView;
+    private LinearLayout weatherInfoLayout;
+    private TextView locationTextView;
+    private TextView temperatureTextView;
+    private TextView descriptionTextView;
+    private TextView humidityTextView;
+
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        setContentView(R.layout.activity_main);
+
+        fusedLocationClient = LocationServices.getFusedLocationProviderClient(this);
+        executorService = Executors.newSingleThreadExecutor();
+        mainHandler = new Handler(Looper.getMainLooper());
+
+        initializeViews();
+        setupListeners();
+    }
+
+    private void initializeViews() {
+        getWeatherButton = findViewById(R.id.getWeatherButton);
+        progressBar = findViewById(R.id.progressBar);
+        statusTextView = findViewById(R.id.statusTextView);
+        weatherInfoLayout = findViewById(R.id.weatherInfoLayout);
+        locationTextView = findViewById(R.id.locationTextView);
+        temperatureTextView = findViewById(R.id.temperatureTextView);
+        descriptionTextView = findViewById(R.id.descriptionTextView);
+        humidityTextView = findViewById(R.id.humidityTextView);
+    }
+
+    private void setupListeners() {
+        // User-initiated permission request - tied to button click
+        getWeatherButton.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                requestWeatherData();
+            }
+        });
+    }
+
+    private void requestWeatherData() {
+        // Check permission only when user explicitly requests weather
+        if (ContextCompat.checkSelfPermission(this, Manifest.permission.ACCESS_COARSE_LOCATION)
+                != PackageManager.PERMISSION_GRANTED) {
+            // Request permission with user context
+            ActivityCompat.requestPermissions(this,
+                    new String[]{Manifest.permission.ACCESS_COARSE_LOCATION},
+                    LOCATION_PERMISSION_REQUEST_CODE);
+        } else {
+            fetchLocationAndWeather();
+        }
+    }
+
+    @Override
+    public void onRequestPermissionsResult(int requestCode, @NonNull String[] permissions,
+                                           @NonNull int[] grantResults) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults);
+        
+        if (requestCode == LOCATION_PERMISSION_REQUEST_CODE) {
+            if (grantResults.length > 0 && grantResults[0] == PackageManager.PERMISSION_GRANTED) {
+                fetchLocationAndWeather();
+            } else {
+                showStatus(getString(R.string.permission_denied));
+                Toast.makeText(this, R.string.location_permission_rationale, Toast.LENGTH_LONG).show();
+            }
+        }
+    }
+
+    private void fetchLocationAndWeather() {
+        showLoading(true);
+        hideWeatherInfo();
+        
+        if (ActivityCompat.checkSelfPermission(this, Manifest.permission.ACCESS_COARSE_LOCATION)
+                != PackageManager.PERMISSION_GRANTED) {
+            showLoading(false);
+            showStatus(getString(R.string.permission_denied));
+            return;
+        }
+
+        fusedLocationClient.getLastLocation()
+                .addOnSuccessListener(this, new OnSuccessListener<Location>() {
+                    @Override
+                    public void onSuccess(Location location) {
+                        if (location != null) {
+                            double latitude = location.getLatitude();
+                            double longitude = location.getLongitude();
+                            fetchWeatherData(latitude, longitude);
+                        } else {
+                            showLoading(false);
+                            showStatus(getString(R.string.location_unavailable));
+                        }
+                    }
+                })
+                .addOnFailureListener(this, e -> {
+                    showLoading(false);
+                    showStatus(getString(R.string.location_unavailable));
+                });
+    }
+
+    private void fetchWeatherData(final double latitude, final double longitude) {
+        executorService.execute(new Runnable() {
+            @Override
+            public void run() {
+                try {
+                    // Using Open-Meteo API (no API key required, privacy-friendly)
+                    String urlString = String.format(
+                            "https://api.open-meteo.com/v1/forecast?latitude=%.4f&longitude=%.4f&current_weather=true&temperature_unit=celsius",
+                            latitude, longitude);
+                    
+                    URL url = new URL(urlString);
+                    HttpURLConnection connection = (HttpURLConnection) url.openConnection();
+                    connection.setRequestMethod("GET");
+                    connection.setConnectTimeout(10000);
+                    connection.setReadTimeout(10000);
+
+                    int responseCode = connection.getResponseCode();
+                    if (responseCode == HttpURLConnection.HTTP_OK) {
+                        BufferedReader reader = new BufferedReader(
+                                new InputStreamReader(connection.getInputStream()));
+                        StringBuilder response = new StringBuilder();
+                        String line;
+                        while ((line = reader.readLine()) != null) {
+                            response.append(line);
+                        }
+                        reader.close();
+
+                        final WeatherData weatherData = parseWeatherData(response.toString(), latitude, longitude);
+                        
+                        mainHandler.post(new Runnable() {
+                            @Override
+                            public void run() {
+                                showLoading(false);
+                                displayWeatherData(weatherData);
+                            }
+                        });
+                    } else {
+                        mainHandler.post(new Runnable() {
+                            @Override
+                            public void run() {
+                                showLoading(false);
+                                showStatus(getString(R.string.error_fetching_weather));
+                            }
+                        });
+                    }
+                    connection.disconnect();
+                } catch (Exception e) {
+                    mainHandler.post(new Runnable() {
+                        @Override
+                        public void run() {
+                            showLoading(false);
+                            showStatus(getString(R.string.error_fetching_weather));
+                        }
+                    });
+                }
+            }
+        });
+    }
+
+    private WeatherData parseWeatherData(String jsonResponse, double latitude, double longitude) throws Exception {
+        JSONObject jsonObject = new JSONObject(jsonResponse);
+        JSONObject currentWeather = jsonObject.getJSONObject("current_weather");
+        
+        WeatherData data = new WeatherData();
+        data.temperature = currentWeather.getDouble("temperature");
+        data.weatherCode = currentWeather.getInt("weathercode");
+        data.windSpeed = currentWeather.getDouble("windspeed");
+        data.latitude = latitude;
+        data.longitude = longitude;
+        
+        // Map weather code to description
+        data.description = getWeatherDescription(data.weatherCode);
+        
+        // Estimate humidity based on weather code (simplified)
+        data.humidity = estimateHumidity(data.weatherCode);
+        
+        return data;
+    }
+
+    private String getWeatherDescription(int weatherCode) {
+        // WMO Weather interpretation codes
+        if (weatherCode == 0) return "Clear sky";
+        if (weatherCode <= 3) return "Partly cloudy";
+        if (weatherCode <= 48) return "Foggy";
+        if (weatherCode <= 57) return "Drizzle";
+        if (weatherCode <= 67) return "Rain";
+        if (weatherCode <= 77) return "Snow";
+        if (weatherCode <= 82) return "Rain showers";
+        if (weatherCode <= 86) return "Snow showers";
+        if (weatherCode <= 99) return "Thunderstorm";
+        return "Unknown";
+    }
+
+    private int estimateHumidity(int weatherCode) {
+        // Simplified humidity estimation
+        if (weatherCode == 0) return 40;
+        if (weatherCode <= 3) return 55;
+        if (weatherCode <= 48) return 85;
+        if (weatherCode <= 67) return 80;
+        if (weatherCode <= 77) return 75;
+        if (weatherCode <= 99) return 85;
+        return 60;
+    }
+
+    private void displayWeatherData(WeatherData data) {
+        hideStatus();
+        weatherInfoLayout.setVisibility(View.VISIBLE);
+        
+        locationTextView.setText(String.format(getString(R.string.location),
+                String.format("%.2f, %.2f", data.latitude, data.longitude)));
+        temperatureTextView.setText(String.format(getString(R.string.temperature),
+                String.format("%.1

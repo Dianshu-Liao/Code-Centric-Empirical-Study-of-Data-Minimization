@@ -1,0 +1,366 @@
+=== FILE: AndroidManifest.xml ===
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    package="com.example.profileavatar">
+
+    <uses-feature
+        android:name="android.hardware.camera"
+        android:required="false" />
+
+    <uses-permission android:name="android.permission.CAMERA" />
+
+    <application
+        android:allowBackup="false"
+        android:icon="@mipmap/ic_launcher"
+        android:label="@string/app_name"
+        android:roundIcon="@mipmap/ic_launcher_round"
+        android:supportsRtl="true"
+        android:theme="@style/Theme.AppCompat.Light.DarkActionBar">
+        <activity
+            android:name=".MainActivity"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+        <provider
+            android:name="androidx.core.content.FileProvider"
+            android:authorities="${applicationId}.fileprovider"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/file_paths" />
+        </provider>
+    </application>
+
+</manifest>
+
+=== FILE: res/xml/file_paths.xml ===
+<?xml version="1.0" encoding="utf-8"?>
+<paths xmlns:android="http://schemas.android.com/apk/res/android">
+    <cache-path name="avatar_images" path="avatars/" />
+</paths>
+
+=== FILE: res/layout/activity_main.xml ===
+<?xml version="1.0" encoding="utf-8"?>
+<RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:padding="16dp">
+
+    <ImageView
+        android:id="@+id/profileImageView"
+        android:layout_width="200dp"
+        android:layout_height="200dp"
+        android:layout_centerInParent="true"
+        android:background="@drawable/profile_placeholder_background"
+        android:contentDescription="@string/profile_image_description"
+        android:scaleType="centerCrop"
+        android:src="@drawable/ic_person_placeholder" />
+
+    <TextView
+        android:id="@+id/instructionText"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_below="@id/profileImageView"
+        android:layout_centerHorizontal="true"
+        android:layout_marginTop="16dp"
+        android:text="@string/tap_to_update_avatar"
+        android:textSize="16sp" />
+
+</RelativeLayout>
+
+=== FILE: res/drawable/profile_placeholder_background.xml ===
+<?xml version="1.0" encoding="utf-8"?>
+<shape xmlns:android="http://schemas.android.com/apk/res/android"
+    android:shape="oval">
+    <solid android:color="#E0E0E0" />
+    <stroke
+        android:width="2dp"
+        android:color="#9E9E9E" />
+</shape>
+
+=== FILE: res/drawable/ic_person_placeholder.xml ===
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:fillColor="#9E9E9E"
+        android:pathData="M12,12c2.21,0 4,-1.79 4,-4s-1.79,-4 -4,-4 -4,1.79 -4,4 1.79,4 4,4zM12,14c-2.67,0 -8,1.34 -8,4v2h16v-2c0,-2.66 -5.33,-4 -8,-4z" />
+</vector>
+
+=== FILE: res/values/strings.xml ===
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Profile Avatar</string>
+    <string name="profile_image_description">Profile Image</string>
+    <string name="tap_to_update_avatar">Tap to update your avatar</string>
+    <string name="camera_permission_required">Camera permission is required to take a photo</string>
+    <string name="camera_not_available">Camera is not available</string>
+    <string name="photo_capture_failed">Failed to capture photo</string>
+</resources>
+
+=== FILE: MainActivity.java ===
+package com.example.profileavatar;
+
+import android.Manifest;
+import android.content.Intent;
+import android.content.pm.PackageManager;
+import android.graphics.Bitmap;
+import android.graphics.BitmapFactory;
+import android.net.Uri;
+import android.os.Bundle;
+import android.provider.MediaStore;
+import android.util.Log;
+import android.view.View;
+import android.widget.ImageView;
+import android.widget.Toast;
+
+import androidx.annotation.NonNull;
+import androidx.appcompat.app.AppCompatActivity;
+import androidx.core.app.ActivityCompat;
+import androidx.core.content.ContextCompat;
+import androidx.core.content.FileProvider;
+
+import java.io.File;
+import java.io.FileInputStream;
+import java.io.FileOutputStream;
+import java.io.IOException;
+
+public class MainActivity extends AppCompatActivity {
+
+    private static final int REQUEST_CAMERA_PERMISSION = 100;
+    private static final int REQUEST_IMAGE_CAPTURE = 101;
+    private static final String AVATAR_FILE_NAME = "avatar.jpg";
+    private static final String TEMP_AVATAR_FILE_NAME = "temp_avatar.jpg";
+
+    private ImageView profileImageView;
+    private Uri photoUri;
+
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        setContentView(R.layout.activity_main);
+
+        profileImageView = findViewById(R.id.profileImageView);
+        
+        loadSavedAvatar();
+
+        profileImageView.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                requestCameraPermissionAndCapture();
+            }
+        });
+    }
+
+    private void loadSavedAvatar() {
+        File avatarFile = new File(getFilesDir(), AVATAR_FILE_NAME);
+        if (avatarFile.exists()) {
+            try (FileInputStream fis = new FileInputStream(avatarFile)) {
+                Bitmap bitmap = BitmapFactory.decodeStream(fis);
+                if (bitmap != null) {
+                    profileImageView.setImageBitmap(bitmap);
+                }
+            } catch (IOException e) {
+                if (BuildConfig.DEBUG) {
+                    Log.e("MainActivity", "Failed to load saved avatar", e);
+                }
+            }
+        }
+    }
+
+    private void requestCameraPermissionAndCapture() {
+        if (ContextCompat.checkSelfPermission(this, Manifest.permission.CAMERA)
+                != PackageManager.PERMISSION_GRANTED) {
+            ActivityCompat.requestPermissions(this,
+                    new String[]{Manifest.permission.CAMERA},
+                    REQUEST_CAMERA_PERMISSION);
+        } else {
+            dispatchTakePictureIntent();
+        }
+    }
+
+    @Override
+    public void onRequestPermissionsResult(int requestCode, @NonNull String[] permissions,
+                                           @NonNull int[] grantResults) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults);
+        if (requestCode == REQUEST_CAMERA_PERMISSION) {
+            if (grantResults.length > 0 && grantResults[0] == PackageManager.PERMISSION_GRANTED) {
+                dispatchTakePictureIntent();
+            } else {
+                Toast.makeText(this, R.string.camera_permission_required, Toast.LENGTH_SHORT).show();
+            }
+        }
+    }
+
+    private void dispatchTakePictureIntent() {
+        Intent takePictureIntent = new Intent(MediaStore.ACTION_IMAGE_CAPTURE);
+        if (takePictureIntent.resolveActivity(getPackageManager()) != null) {
+            File photoFile = null;
+            try {
+                photoFile = createImageFile();
+            } catch (IOException e) {
+                if (BuildConfig.DEBUG) {
+                    Log.e("MainActivity", "Error creating image file", e);
+                }
+                Toast.makeText(this, R.string.photo_capture_failed, Toast.LENGTH_SHORT).show();
+            }
+
+            if (photoFile != null) {
+                photoUri = FileProvider.getUriForFile(this,
+                        getPackageName() + ".fileprovider",
+                        photoFile);
+                takePictureIntent.putExtra(MediaStore.EXTRA_OUTPUT, photoUri);
+                startActivityForResult(takePictureIntent, REQUEST_IMAGE_CAPTURE);
+            }
+        } else {
+            Toast.makeText(this, R.string.camera_not_available, Toast.LENGTH_SHORT).show();
+        }
+    }
+
+    private File createImageFile() throws IOException {
+        File cacheDir = new File(getCacheDir(), "avatars");
+        if (!cacheDir.exists()) {
+            cacheDir.mkdirs();
+        }
+        File imageFile = new File(cacheDir, TEMP_AVATAR_FILE_NAME);
+        if (imageFile.exists()) {
+            imageFile.delete();
+        }
+        imageFile.createNewFile();
+        return imageFile;
+    }
+
+    @Override
+    protected void onActivityResult(int requestCode, int resultCode, Intent data) {
+        super.onActivityResult(requestCode, resultCode, data);
+        if (requestCode == REQUEST_IMAGE_CAPTURE && resultCode == RESULT_OK) {
+            try {
+                File tempFile = new File(getCacheDir(), "avatars/" + TEMP_AVATAR_FILE_NAME);
+                if (tempFile.exists()) {
+                    Bitmap bitmap = BitmapFactory.decodeFile(tempFile.getAbsolutePath());
+                    if (bitmap != null) {
+                        Bitmap scaledBitmap = scaleBitmap(bitmap, 500, 500);
+                        bitmap.recycle();
+                        
+                        saveAvatarToInternalStorage(scaledBitmap);
+                        profileImageView.setImageBitmap(scaledBitmap);
+                    }
+                    tempFile.delete();
+                }
+            } catch (Exception e) {
+                if (BuildConfig.DEBUG) {
+                    Log.e("MainActivity", "Error processing captured image", e);
+                }
+                Toast.makeText(this, R.string.photo_capture_failed, Toast.LENGTH_SHORT).show();
+            }
+        }
+    }
+
+    private Bitmap scaleBitmap(Bitmap original, int maxWidth, int maxHeight) {
+        int width = original.getWidth();
+        int height = original.getHeight();
+
+        float ratioBitmap = (float) width / (float) height;
+        float ratioMax = (float) maxWidth / (float) maxHeight;
+
+        int finalWidth = maxWidth;
+        int finalHeight = maxHeight;
+        if (ratioMax > ratioBitmap) {
+            finalWidth = (int) ((float) maxHeight * ratioBitmap);
+        } else {
+            finalHeight = (int) ((float) maxWidth / ratioBitmap);
+        }
+
+        return Bitmap.createScaledBitmap(original, finalWidth, finalHeight, true);
+    }
+
+    private void saveAvatarToInternalStorage(Bitmap bitmap) {
+        File avatarFile = new File(getFilesDir(), AVATAR_FILE_NAME);
+        try (FileOutputStream fos = new FileOutputStream(avatarFile)) {
+            bitmap.compress(Bitmap.CompressFormat.JPEG, 90, fos);
+        } catch (IOException e) {
+            if (BuildConfig.DEBUG) {
+                Log.e("MainActivity", "Failed to save avatar", e);
+            }
+        }
+    }
+
+    @Override
+    protected void onDestroy() {
+        super.onDestroy();
+        cleanupCacheFiles();
+    }
+
+    private void cleanupCacheFiles() {
+        File cacheDir = new File(getCacheDir(), "avatars");
+        if (cacheDir.exists() && cacheDir.isDirectory()) {
+            File[] files = cacheDir.listFiles();
+            if (files != null) {
+                for (File file : files) {
+                    file.delete();
+                }
+            }
+        }
+    }
+}
+
+=== FILE: build.gradle ===
+plugins {
+    id 'com.android.application'
+}
+
+android {
+    compileSdk 33
+
+    defaultConfig {
+        applicationId "com.example.profileavatar"
+        minSdk 21
+        targetSdk 33
+        versionCode 1
+        versionName "1.0"
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled true
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+        }
+        debug {
+            minifyEnabled false
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_1_8
+        targetCompatibility JavaVersion.VERSION_1_8
+    }
+}
+
+dependencies {
+    implementation 'androidx.appcompat:appcompat:1.6.1'
+    implementation 'androidx.core:core:1.10.1'
+    implementation 'com.google.android.material:material:1.9.0'
+}
+
+=== FILE: proguard-rules.pro ===
+# Add project specific ProGuard rules here.
+-keepattributes *Annotation*
+-keepattributes SourceFile,LineNumberTable
+-keep public class * extends android.app.Activity
+-keep public class * extends androidx.appcompat.app.AppCompatActivity
+
+# Remove all logging in release builds
+-assumenosideeffects class android.util.Log {
+    public static *** d(...);
+    public static *** v(...);
+    public static *** i(...);
+    public static *** w(...);
+    public static *** e(...);
+}

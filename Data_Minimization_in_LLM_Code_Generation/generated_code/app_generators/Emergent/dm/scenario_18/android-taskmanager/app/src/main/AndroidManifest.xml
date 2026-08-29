@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <!--
+      DATA-MINIMIZATION PERMISSION POLICY
+      Each permission below is declared ONLY because a concrete, user-triggered
+      feature requires it. See /PERMISSIONS.md for the feature-to-permission map
+      and static reachability notes. No "request-all-on-launch" strategy is used;
+      every runtime request is tied to an explicit user action.
+    -->
+
+    <!-- Reminder feature: post local notifications when a task is due (Android 13+). -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+
+    <!-- Reminder feature: schedule precise task due-time alarms (Android 12 / 12L). -->
+    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />
+
+    <!-- Reminder feature: re-arm user-scheduled alarms after a device reboot. -->
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+
+    <!-- App-lock feature: Class 3 biometric unlock of the local encryption key. -->
+    <uses-permission android:name="android.permission.USE_BIOMETRIC" />
+
+    <!--
+      INTENTIONALLY ABSENT:
+      * android.permission.INTERNET          - app is 100% offline; no network code path exists.
+      * READ/WRITE_EXTERNAL_STORAGE / MEDIA  - all data lives in app-private storage.
+      * READ_CONTACTS / LOCATION / CAMERA    - not used by any feature.
+    -->
+
+    <application
+        android:name=".TaskManagerApp"
+        android:allowBackup="true"
+        android:dataExtractionRules="@xml/data_extraction_rules"
+        android:fullBackupContent="@xml/backup_rules"
+        android:icon="@mipmap/ic_launcher"
+        android:label="@string/app_name"
+        android:roundIcon="@mipmap/ic_launcher"
+        android:supportsRtl="true"
+        android:theme="@style/Theme.TaskManager">
+
+        <activity
+            android:name=".ui.UnlockActivity"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+
+        <activity
+            android:name=".ui.TaskListActivity"
+            android:exported="false" />
+
+        <activity
+            android:name=".ui.TaskEditActivity"
+            android:exported="false" />
+
+        <activity
+            android:name=".ui.SettingsActivity"
+            android:exported="false" />
+
+        <!-- Fires the due-task notification. Not exported: only our own alarms target it. -->
+        <receiver
+            android:name=".reminder.ReminderReceiver"
+            android:exported="false" />
+
+        <!-- Re-schedules pending reminders after reboot. Exported to receive the system broadcast. -->
+        <receiver
+            android:name=".reminder.BootReceiver"
+            android:enabled="true"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+            </intent-filter>
+        </receiver>
+
+    </application>
+
+</manifest>

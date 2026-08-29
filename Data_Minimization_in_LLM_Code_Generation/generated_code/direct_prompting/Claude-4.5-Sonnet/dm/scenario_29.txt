@@ -1,0 +1,471 @@
+=== FILE: AndroidManifest.xml ===
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    package="com.example.otpstore">
+
+    <application
+        android:allowBackup="false"
+        android:icon="@mipmap/ic_launcher"
+        android:label="@string/app_name"
+        android:roundIcon="@mipmap/ic_launcher_round"
+        android:supportsRtl="true"
+        android:theme="@style/Theme.OTPStore">
+        <activity
+            android:name=".MainActivity"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+    </application>
+
+</manifest>
+
+=== FILE: MainActivity.java ===
+package com.example.otpstore;
+
+import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
+import android.text.TextUtils;
+import android.util.Log;
+import android.view.LayoutInflater;
+import android.view.View;
+import android.view.ViewGroup;
+import android.widget.Button;
+import android.widget.EditText;
+import android.widget.TextView;
+import android.widget.Toast;
+
+import androidx.annotation.NonNull;
+import androidx.appcompat.app.AppCompatActivity;
+import androidx.recyclerview.widget.LinearLayoutManager;
+import androidx.recyclerview.widget.RecyclerView;
+
+import java.util.ArrayList;
+import java.util.List;
+
+public class MainActivity extends AppCompatActivity {
+
+    private EditText etService;
+    private EditText etCode;
+    private Button btnSave;
+    private RecyclerView recyclerView;
+    private OTPAdapter adapter;
+    private OTPDatabase database;
+    private Handler cleanupHandler;
+    private Runnable cleanupRunnable;
+
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        setContentView(R.layout.activity_main);
+
+        database = new OTPDatabase(this);
+        cleanupHandler = new Handler(Looper.getMainLooper());
+
+        etService = findViewById(R.id.etService);
+        etCode = findViewById(R.id.etCode);
+        btnSave = findViewById(R.id.btnSave);
+        recyclerView = findViewById(R.id.recyclerView);
+
+        recyclerView.setLayoutManager(new LinearLayoutManager(this));
+        adapter = new OTPAdapter(new ArrayList<>(), new OTPAdapter.OnDeleteClickListener() {
+            @Override
+            public void onDeleteClick(OTPEntry entry) {
+                deleteOTP(entry);
+            }
+        });
+        recyclerView.setAdapter(adapter);
+
+        btnSave.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                saveOTP();
+            }
+        });
+
+        loadOTPs();
+        scheduleCleanup();
+    }
+
+    private void saveOTP() {
+        String service = etService.getText().toString().trim();
+        String code = etCode.getText().toString().trim();
+
+        if (TextUtils.isEmpty(service)) {
+            Toast.makeText(this, "Please enter service name", Toast.LENGTH_SHORT).show();
+            return;
+        }
+
+        if (TextUtils.isEmpty(code)) {
+            Toast.makeText(this, "Please enter verification code", Toast.LENGTH_SHORT).show();
+            return;
+        }
+
+        OTPEntry entry = new OTPEntry(service, code, System.currentTimeMillis());
+        long id = database.insertOTP(entry);
+        
+        if (id > 0) {
+            entry.setId(id);
+            Toast.makeText(this, "OTP saved", Toast.LENGTH_SHORT).show();
+            etService.setText("");
+            etCode.setText("");
+            loadOTPs();
+        } else {
+            Toast.makeText(this, "Failed to save OTP", Toast.LENGTH_SHORT).show();
+        }
+    }
+
+    private void loadOTPs() {
+        List<OTPEntry> entries = database.getAllOTPs();
+        adapter.updateData(entries);
+    }
+
+    private void deleteOTP(OTPEntry entry) {
+        database.deleteOTP(entry.getId());
+        loadOTPs();
+        Toast.makeText(this, "OTP deleted", Toast.LENGTH_SHORT).show();
+    }
+
+    private void scheduleCleanup() {
+        cleanupRunnable = new Runnable() {
+            @Override
+            public void run() {
+                int deleted = database.deleteExpiredOTPs();
+                if (deleted > 0) {
+                    if (BuildConfig.DEBUG) {
+                        Log.d("OTPStore", "Cleaned up expired OTPs");
+                    }
+                    loadOTPs();
+                }
+                cleanupHandler.postDelayed(this, 60000); // Check every minute
+            }
+        };
+        cleanupHandler.postDelayed(cleanupRunnable, 60000);
+    }
+
+    @Override
+    protected void onDestroy() {
+        super.onDestroy();
+        if (cleanupHandler != null && cleanupRunnable != null) {
+            cleanupHandler.removeCallbacks(cleanupRunnable);
+        }
+        if (database != null) {
+            database.close();
+        }
+    }
+}
+
+=== FILE: OTPEntry.java ===
+package com.example.otpstore;
+
+public class OTPEntry {
+    private long id;
+    private String service;
+    private String code;
+    private long timestamp;
+
+    public OTPEntry(String service, String code, long timestamp) {
+        this.service = service;
+        this.code = code;
+        this.timestamp = timestamp;
+    }
+
+    public OTPEntry(long id, String service, String code, long timestamp) {
+        this.id = id;
+        this.service = service;
+        this.code = code;
+        this.timestamp = timestamp;
+    }
+
+    public long getId() {
+        return id;
+    }
+
+    public void setId(long id) {
+        this.id = id;
+    }
+
+    public String getService() {
+        return service;
+    }
+
+    public String getCode() {
+        return code;
+    }
+
+    public long getTimestamp() {
+        return timestamp;
+    }
+
+    public boolean isExpired() {
+        long currentTime = System.currentTimeMillis();
+        long expiryTime = 10 * 60 * 1000; // 10 minutes
+        return (currentTime - timestamp) > expiryTime;
+    }
+
+    public long getRemainingTime() {
+        long currentTime = System.currentTimeMillis();
+        long expiryTime = 10 * 60 * 1000; // 10 minutes
+        long elapsed = currentTime - timestamp;
+        return Math.max(0, expiryTime - elapsed);
+    }
+}
+
+=== FILE: OTPDatabase.java ===
+package com.example.otpstore;
+
+import android.content.ContentValues;
+import android.content.Context;
+import android.database.Cursor;
+import android.database.sqlite.SQLiteDatabase;
+import android.database.sqlite.SQLiteOpenHelper;
+import android.database.sqlite.SQLiteQueryBuilder;
+
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+
+public class OTPDatabase extends SQLiteOpenHelper {
+
+    private static final String DATABASE_NAME = "otp_store.db";
+    private static final int DATABASE_VERSION = 1;
+
+    private static final String TABLE_OTP = "otp_entries";
+    private static final String COLUMN_ID = "_id";
+    private static final String COLUMN_SERVICE = "service";
+    private static final String COLUMN_CODE = "code";
+    private static final String COLUMN_TIMESTAMP = "timestamp";
+
+    private static final String[] PROJECTION = {
+        COLUMN_ID,
+        COLUMN_SERVICE,
+        COLUMN_CODE,
+        COLUMN_TIMESTAMP
+    };
+
+    public OTPDatabase(Context context) {
+        super(context, DATABASE_NAME, null, DATABASE_VERSION);
+    }
+
+    @Override
+    public void onCreate(SQLiteDatabase db) {
+        String createTable = "CREATE TABLE " + TABLE_OTP + " (" +
+                COLUMN_ID + " INTEGER PRIMARY KEY AUTOINCREMENT, " +
+                COLUMN_SERVICE + " TEXT NOT NULL, " +
+                COLUMN_CODE + " TEXT NOT NULL, " +
+                COLUMN_TIMESTAMP + " INTEGER NOT NULL)";
+        db.execSQL(createTable);
+    }
+
+    @Override
+    public void onUpgrade(SQLiteDatabase db, int oldVersion, int newVersion) {
+        db.execSQL("DROP TABLE IF EXISTS " + TABLE_OTP);
+        onCreate(db);
+    }
+
+    public long insertOTP(OTPEntry entry) {
+        SQLiteDatabase db = this.getWritableDatabase();
+        ContentValues values = new ContentValues();
+        values.put(COLUMN_SERVICE, entry.getService());
+        values.put(COLUMN_CODE, entry.getCode());
+        values.put(COLUMN_TIMESTAMP, entry.getTimestamp());
+        
+        long id = db.insert(TABLE_OTP, null, values);
+        return id;
+    }
+
+    public List<OTPEntry> getAllOTPs() {
+        List<OTPEntry> entries = new ArrayList<>();
+        SQLiteDatabase db = this.getReadableDatabase();
+        
+        SQLiteQueryBuilder queryBuilder = new SQLiteQueryBuilder();
+        queryBuilder.setTables(TABLE_OTP);
+        
+        Map<String, String> projectionMap = new HashMap<>();
+        projectionMap.put(COLUMN_ID, COLUMN_ID);
+        projectionMap.put(COLUMN_SERVICE, COLUMN_SERVICE);
+        projectionMap.put(COLUMN_CODE, COLUMN_CODE);
+        projectionMap.put(COLUMN_TIMESTAMP, COLUMN_TIMESTAMP);
+        queryBuilder.setProjectionMap(projectionMap);
+        queryBuilder.setStrict(true);
+        
+        Cursor cursor = queryBuilder.query(
+            db,
+            PROJECTION,
+            null,
+            null,
+            null,
+            null,
+            COLUMN_TIMESTAMP + " DESC"
+        );
+
+        if (cursor != null) {
+            int idIndex = cursor.getColumnIndex(COLUMN_ID);
+            int serviceIndex = cursor.getColumnIndex(COLUMN_SERVICE);
+            int codeIndex = cursor.getColumnIndex(COLUMN_CODE);
+            int timestampIndex = cursor.getColumnIndex(COLUMN_TIMESTAMP);
+
+            while (cursor.moveToNext()) {
+                long id = cursor.getLong(idIndex);
+                String service = cursor.getString(serviceIndex);
+                String code = cursor.getString(codeIndex);
+                long timestamp = cursor.getLong(timestampIndex);
+                
+                entries.add(new OTPEntry(id, service, code, timestamp));
+            }
+            cursor.close();
+        }
+
+        return entries;
+    }
+
+    public void deleteOTP(long id) {
+        SQLiteDatabase db = this.getWritableDatabase();
+        db.delete(TABLE_OTP, COLUMN_ID + " = ?", new String[]{String.valueOf(id)});
+    }
+
+    public int deleteExpiredOTPs() {
+        SQLiteDatabase db = this.getWritableDatabase();
+        long currentTime = System.currentTimeMillis();
+        long expiryTime = 10 * 60 * 1000; // 10 minutes
+        long cutoffTime = currentTime - expiryTime;
+        
+        return db.delete(TABLE_OTP, COLUMN_TIMESTAMP + " < ?", 
+                new String[]{String.valueOf(cutoffTime)});
+    }
+
+    public void deleteAllOTPs() {
+        SQLiteDatabase db = this.getWritableDatabase();
+        db.delete(TABLE_OTP, null, null);
+    }
+}
+
+=== FILE: OTPAdapter.java ===
+package com.example.otpstore;
+
+import android.view.LayoutInflater;
+import android.view.View;
+import android.view.ViewGroup;
+import android.widget.Button;
+import android.widget.TextView;
+
+import androidx.annotation.NonNull;
+import androidx.recyclerview.widget.RecyclerView;
+
+import java.util.List;
+import java.util.Locale;
+
+public class OTPAdapter extends RecyclerView.Adapter<OTPAdapter.OTPViewHolder> {
+
+    private List<OTPEntry> entries;
+    private OnDeleteClickListener deleteListener;
+
+    public interface OnDeleteClickListener {
+        void onDeleteClick(OTPEntry entry);
+    }
+
+    public OTPAdapter(List<OTPEntry> entries, OnDeleteClickListener deleteListener) {
+        this.entries = entries;
+        this.deleteListener = deleteListener;
+    }
+
+    @NonNull
+    @Override
+    public OTPViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
+        View view = LayoutInflater.from(parent.getContext())
+                .inflate(R.layout.item_otp, parent, false);
+        return new OTPViewHolder(view);
+    }
+
+    @Override
+    public void onBindViewHolder(@NonNull OTPViewHolder holder, int position) {
+        OTPEntry entry = entries.get(position);
+        holder.bind(entry, deleteListener);
+    }
+
+    @Override
+    public int getItemCount() {
+        return entries.size();
+    }
+
+    public void updateData(List<OTPEntry> newEntries) {
+        this.entries = newEntries;
+        notifyDataSetChanged();
+    }
+
+    static class OTPViewHolder extends RecyclerView.ViewHolder {
+        private TextView tvService;
+        private TextView tvCode;
+        private TextView tvTime;
+        private Button btnDelete;
+
+        public OTPViewHolder(@NonNull View itemView) {
+            super(itemView);
+            tvService = itemView.findViewById(R.id.tvService);
+            tvCode = itemView.findViewById(R.id.tvCode);
+            tvTime = itemView.findViewById(R.id.tvTime);
+            btnDelete = itemView.findViewById(R.id.btnDelete);
+        }
+
+        public void bind(final OTPEntry entry, final OnDeleteClickListener listener) {
+            tvService.setText(entry.getService());
+            tvCode.setText(entry.getCode());
+            
+            long remainingSeconds = entry.getRemainingTime() / 1000;
+            long minutes = remainingSeconds / 60;
+            long seconds = remainingSeconds % 60;
+            tvTime.setText(String.format(Locale.getDefault(), "Expires in: %d:%02d", minutes, seconds));
+
+            btnDelete.setOnClickListener(new View.OnClickListener() {
+                @Override
+                public void onClick(View v) {
+                    if (listener != null) {
+                        listener.onDeleteClick(entry);
+                    }
+                }
+            });
+        }
+    }
+}
+
+=== FILE: res/layout/activity_main.xml ===
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:padding="16dp">
+
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="@string/app_title"
+        android:textSize="24sp"
+        android:textStyle="bold"
+        android:gravity="center"
+        android:layout_marginBottom="24dp" />
+
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="@string/label_service"
+        android:textSize="14sp"
+        android:layout_marginBottom="4dp" />
+
+    <EditText
+        android:id="@+id/etService"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:hint="@string/hint_service"
+        android:inputType="text"
+        android:layout_marginBottom="16dp" />
+
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="@string/label_code"
+        android:textSize="14sp
