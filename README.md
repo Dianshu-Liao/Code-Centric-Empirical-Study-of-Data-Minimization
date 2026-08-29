@@ -2,7 +2,7 @@
 Due to GitHub's limited capacity, we have uploaded our source code and data to Google Cloud Drive. You can access this link to our source code and data: https://drive.google.com/file/d/13Gidayqi1hyYMIfRGXVG07aoXQ0hMM3U/view?usp=sharing
 
 
-This repository contains the code, data, prompts, annotations, and experimental results for our empirical study of data minimization (DM) in Android application development. The study examines three connected dimensions:
+This repository contains the released code, data, prompts, generated outputs, and experimental results for our empirical study of data minimization (DM) in Android application development. The study examines three connected dimensions:
 
 1. **Practices:** how data minimization is implemented in real-world Android applications;
 2. **Promises:** how privacy-policy statements represent code-level DM practices; and
@@ -13,8 +13,8 @@ This repository contains the code, data, prompts, annotations, and experimental 
 | Directory | Contents |
 |---|---|
 | `APK_Study/` | Static-analysis implementation, supporting resources, and aggregated results for 9,875 Android APKs |
-| `Policy_Study/` | Privacy-policy corpus statistics, DM-clause labels, validation annotations, and policy-code consistency results |
-| `Data_Minimization_in_LLM_Code_Generation/` | Prompts, generated outputs, annotation criteria, independent labels, consensus labels, and result scripts |
+| `Policy_Study/` | Privacy-policy collection provenance, corpus analysis, DM-clause labels, and policy-code consistency results |
+| `Data_Minimization_in_LLM_Code_Generation/` | Experimental prompts and generated outputs |
 
 ## Data Minimization Taxonomy
 
@@ -85,13 +85,14 @@ Across the ten scenarios, 7,548 of the 9,875 APKs (76.44%) contain at least one 
 
 The policy study contains metadata and analysis outputs for 8,245 recovered privacy policies. Of these, 7,769 policies were analyzed, comprising 1,533,097 text segments and 130,361 identified DM clauses.
 
-All paths in this subsection are under `Policy_Study/analysis/`.
-
 | Data | Path |
 |---|---|
-| Policy-level processing status | `data/policy_analysis_manifest.csv` |
-| Segment-level DM labels | `data/dm_clause_labels.csv` |
-| Corpus summary script | `summarize_policy_results.py` |
+| Collection provenance and status | `Policy_Study/native_waybackpack_final_apk_status.csv` |
+| Policy-level processing status | `Policy_Study/analysis/data/policy_analysis_manifest.csv` |
+| Segment-level DM labels | `Policy_Study/analysis/data/dm_clause_labels.csv` |
+| Paper-level clause categories | `Policy_Study/analysis/data/paper_clause_categories.csv` |
+| Corpus summary | `Policy_Study/analysis/data/policy_analysis_summary.json` |
+| Analysis pipeline | `Policy_Study/analysis/pipeline/` |
 
 ### Policy-Code Consistency
 
@@ -99,11 +100,7 @@ The consistency analysis uses 8,392 APK-scenario DM-risk practices across 5,874 
 
 | Data | Path |
 |---|---|
-| APK-scenario candidates | `Policy_Study/policy-code-consistency/data/candidate_manifest.csv` |
-| Scenario-level summary | `Policy_Study/policy-code-consistency/data/scenario_summary.csv` |
-| Per-record final classifications | `Policy_Study/policy-code-consistency/data/final_taxonomy/final_taxonomy_results.csv` |
-| Classification summary | `Policy_Study/policy-code-consistency/data/final_taxonomy/final_taxonomy_summary.json` |
-| Data provenance | `Policy_Study/policy-code-consistency/data/final_taxonomy/release_provenance.json` |
+| Per-record final classifications and supporting reasons | `Policy_Study/policy_code_consistency_analysis.csv` |
 
 | Consistency outcome | Count |
 |---|---:|
@@ -137,13 +134,6 @@ All paths below are under `Data_Minimization_in_LLM_Code_Generation/`.
 | Direct-prompting tasks and prompts | `prompts/prompts_for_direct_prompting.csv` |
 | Coding-assistant and app-generator prompts | `prompts/prompts_for_coding_assistant_and_app_generators.csv` |
 | Generated projects and model responses | `generated_code/` |
-| Output-to-prompt and label index | `project_manifest.csv` |
-| Annotation criteria | `annotations/annotation_criteria.md` |
-| First independent annotations | `annotations/<approach>/<basic|dm>/annotator_1.csv` |
-| Second independent annotations | `annotations/<approach>/<basic|dm>/annotator_2.csv` |
-| Resolved labels | `annotations/<approach>/<basic|dm>/final_labels.csv` |
-| Agreement calculation | `results/calculate_cohens_kappa.py` |
-| Final result aggregation | `results/summarize_final_labels.py` |
 
 The dataset contains 420 approach-task-condition records: 7 approaches × 30 tasks × 2 prompt conditions. Each output is assessed in all ten DM categories. The two independent annotation sets contain 4,200 paired binary category decisions and achieve Cohen's kappa of 0.807.
 
@@ -161,33 +151,3 @@ The dataset contains 420 approach-task-condition records: 7 approaches × 30 tas
 | **Total category-level risks** | **379** | **40** |
 
 Under Basic Prompts, 198 of 210 generated projects (94.29%) contain at least one observed DM risk. Adding the guidelines reduces category-level risk instances from 379 to 40, corresponding to an 89.45% reduction.
-
-## Using the Repository
-
-### Inspecting Paper Results
-
-The final CSV and JSON files can be inspected directly using standard data-analysis software.
-
-### Recomputing Result Summaries
-
-Run individual result scripts from the repository root:
-
-```bash
-python3 APK_Study/summarize_apk_results.py
-python3 Policy_Study/analysis/summarize_policy_results.py
-python3 Policy_Study/policy-code-consistency/validate_candidates.py
-python3 Data_Minimization_in_LLM_Code_Generation/results/calculate_cohens_kappa.py
-python3 Data_Minimization_in_LLM_Code_Generation/results/summarize_final_labels.py
-```
-
-### APK Analysis Requirements
-
-Running the complete APK-analysis workflow requires:
-
-- Python 3;
-- Java and the Android SDK/build tools;
-- FlowDroid and its Android platform files;
-- APK files corresponding to the identifiers in `APK_Study/apk_dir_names.txt`; and
-- the Python dependencies imported by the individual analysis scripts.
-
-APK binaries are not stored in this repository. The SHA-256 identifiers in `APK_Study/apk_dir_names.txt` can be used to obtain the corresponding APKs through an authorized APK research dataset.
