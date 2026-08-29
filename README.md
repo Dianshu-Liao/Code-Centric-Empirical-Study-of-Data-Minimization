@@ -1,4 +1,6 @@
 # A Code-Centric Empirical Study of Data Minimization in Android Development
+Due to GitHub's limited capacity, we have uploaded our source code and data to Google Cloud Drive. You can access this link to our source code and data: https://drive.google.com/file/d/13Gidayqi1hyYMIfRGXVG07aoXQ0hMM3U/view?usp=sharing
+
 
 This repository contains the code, data, prompts, annotations, and experimental results for our empirical study of data minimization (DM) in Android application development. The study examines three connected dimensions:
 
