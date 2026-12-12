@@ -89,4 +89,4 @@ Prerequisites:
 13. `python statistic_experiment/DBM_path_and_flags.py`
 14. `python statistic_experiment/KSM_BHM.py`
 15. `python statistic_experiment/DIM.py`
-16. `python statistic_experiment/DRM.py`
+16. `python statistic_experiment/RTM_statistics.py`
