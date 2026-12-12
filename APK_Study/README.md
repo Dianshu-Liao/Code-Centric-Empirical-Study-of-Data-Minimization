@@ -69,7 +69,12 @@ Patterns and rules used to identify these practices are reflected throughout the
 
 Run from the **`APK_Study`** directory unless noted.
 
-1. `cd FlowDroid-2.14 && mvn compile`
+Prerequisites:
+
+- Java and Maven, used to build FlowDroid.
+- The Android SDK `platforms` directory. Place it at `APK_Study/platforms`, or set the `ANDROID_SDK` environment variable to its location.
+
+1. `cd FlowDroid-2.14 && mvn clean install -DskipTests`
 2. `python batch_extract_apk_info.py` — outputs under **`results/`**
 3. `python Data_Transmission.py`
 4. `python Logging.py`
