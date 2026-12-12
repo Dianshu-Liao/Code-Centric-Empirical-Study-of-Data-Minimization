@@ -1,41 +1,50 @@
-# A Code-Centric Empirical Study of Data Minimization in Android Development
+# From Principle to Implementation: A Code-Centric Empirical Study of Data Minimization in Android App Development
 Due to GitHub's limited capacity, we have uploaded our source code and data to Google Cloud Drive. You can access this link to our source code and data: https://drive.google.com/file/d/13Gidayqi1hyYMIfRGXVG07aoXQ0hMM3U/view?usp=sharing
 
 
-This repository contains the released code, data, prompts, generated outputs, and experimental results for our empirical study of data minimization (DM) in Android application development. The study examines three connected dimensions:
+This repository contains the code, data, prompts, and generated projects for our code-centric empirical study of data minimization (DM) in Android app development. The study has three steps:
 
-1. **Practices:** how data minimization is implemented in real-world Android applications;
-2. **Promises:** how privacy-policy statements represent code-level DM practices; and
-3. **Prompts:** whether AI coding approaches reproduce DM risks and whether actionable guidelines reduce them.
+1. **Formative study:** we identify ten recurring code-level DM scenarios in open-source Android apps and organize them under four dimensions.
+2. **Real-world coding practices:** we analyze coding practices across these scenarios in 9,875 APKs and derive 27 actionable coding guidelines.
+3. **LLM-based code generation:** we examine whether LLM-based code generation approaches reproduce DM-risky practices and whether adding the guidelines to the prompts reduces them.
 
 ## Repository Structure
 
 | Directory | Contents |
 |---|---|
+| `Formative_Study/` | Lists of the open-source F-Droid applications sampled and inspected in the formative study |
 | `APK_Study/` | Static-analysis implementation, supporting resources, and aggregated results for 9,875 Android APKs |
-| `Policy_Study/` | Privacy-policy collection provenance, corpus analysis, DM-clause labels, and policy-code consistency results |
 | `Data_Minimization_in_LLM_Code_Generation/` | Experimental prompts and generated outputs |
 
 ## Data Minimization Taxonomy
 
-The study organizes Android data handling into five stages and ten code-level DM scenarios.
+The study organizes ten code-level DM scenarios under the four dimensions of data minimization listed in GDPR Article 25(2).
 
-| Stage | Scenario | Abbreviation | Code-level objective |
+| Dimension | Scenario | Abbreviation | Code-level objective |
 |---|---|---|---|
-| Permission Control | Permission Declaration Minimization | PDM | Declare only permissions required by implemented functionality |
-| Permission Control | Permission Request Minimization | PRM | Request permissions when the corresponding functionality is invoked |
-| Data Acquisition | Data Acquisition Minimization | DAM | Retrieve only the fields and records required by the application |
-| Data Transmission | Data Transmission Minimization | DTM | Transmit only data required by the destination functionality |
-| Data Storage | Data Logging Minimization | DLM | Avoid logging sensitive data and unnecessary diagnostic information |
-| Data Storage | Data Backup Minimization | DBM | Restrict platform-managed backup to necessary application data |
-| Data Storage | Key Storage Minimization | KSM | Protect cryptographic keys using AndroidKeyStore |
-| Data Storage | Biometric Handling Minimization | BHM | Use platform-managed biometric authentication without handling raw biometric data |
-| Data Storage | Data Identifiability Minimization | DIM | Protect stored sensitive data using suitable cryptographic mechanisms |
-| Data Retention | Retention Time Minimization | RTM | Remove data after it is no longer required |
+| D1 Amount Collected | Permission Declaration Minimization | PDM | Declare only permissions required by implemented functionality |
+| D1 Amount Collected | Permission Request Minimization | PRM | Request permissions when the corresponding functionality is invoked |
+| D1 Amount Collected | Data Acquisition Minimization | DAM | Retrieve only the fields and records required by the application |
+| D2 Extent of Processing | Data Transmission Minimization | DTM | Transmit only data required by the destination functionality |
+| D2 Extent of Processing | Data Logging Minimization | DLM | Avoid logging sensitive data and unnecessary diagnostic information |
+| D2 Extent of Processing | Data Backup Minimization | DBM | Restrict platform-managed backup to necessary application data |
+| D3 Accessibility | Key Storage Minimization | KSM | Protect cryptographic keys using AndroidKeyStore |
+| D3 Accessibility | Biometric Handling Minimization | BHM | Use platform-managed biometric authentication without handling raw biometric data |
+| D3 Accessibility | Data Identifiability Minimization | DIM | Protect stored sensitive data using suitable cryptographic mechanisms |
+| D4 Retention | Retention Time Minimization | RTM | Remove data after it is no longer required |
 
-Further scenario definitions and code examples are provided in `APK_Study/READEME.md`. The 27 actionable coding guidelines derived from the empirical findings are included in the guideline-augmented prompts under `Data_Minimization_in_LLM_Code_Generation/prompts/`.
+Further scenario definitions and code examples are provided in `APK_Study/README.md`. The 27 actionable coding guidelines derived from the empirical findings are included in the guideline-augmented prompts under `Data_Minimization_in_LLM_Code_Generation/prompts/`.
 
-## APK Study: Real-World Coding Practices
+## Formative Study
+
+The formative study samples 1,026 open-source Android applications from F-Droid and inspects 268 of them in rounds.
+
+| File | Contents |
+|---|---|
+| `Formative_Study/sampled_apps_1026.csv` | The 1,026 sampled applications with package name, version code, F-Droid categories, application page, and source archive link |
+| `Formative_Study/inspected_apps_268.csv` | The 268 inspected applications with the category from which each was selected |
+
+## Data Minimization Practices in Real-World Android Applications
 
 ### Dataset
 
@@ -77,55 +86,22 @@ The principal result files are under `APK_Study/statistic_experiment/statistic_r
 | DIM | `encryption_related_apis_usage.csv` |
 | RTM | `data_retention_analysis_results.csv` |
 
-Across the ten scenarios, 7,548 of the 9,875 APKs (76.44%) contain at least one observed DM-related risk indicator.
+Across the ten scenarios, 7,548 of the 9,875 APKs (76.44%) exhibit at least one DM-related signal.
 
-## Privacy-Policy Study
-
-### Corpus and DM Clauses
-
-The policy study contains metadata and analysis outputs for 8,245 recovered privacy policies. Of these, 7,769 policies were analyzed, comprising 1,533,097 text segments and 130,361 identified DM clauses.
-
-| Data | Path |
-|---|---|
-| Collection provenance and status | `Policy_Study/native_waybackpack_final_apk_status.csv` |
-| Policy-level processing status | `Policy_Study/analysis/data/policy_analysis_manifest.csv` |
-| Segment-level DM labels | `Policy_Study/analysis/data/dm_clause_labels.csv` |
-| Paper-level clause categories | `Policy_Study/analysis/data/paper_clause_categories.csv` |
-| Corpus summary | `Policy_Study/analysis/data/policy_analysis_summary.json` |
-| Analysis pipeline | `Policy_Study/analysis/pipeline/` |
-
-### Policy-Code Consistency
-
-The consistency analysis uses 8,392 APK-scenario DM-risk practices across 5,874 APKs as code-level evidence and compares each practice with DM clauses from the corresponding privacy policy.
-
-| Data | Path |
-|---|---|
-| Per-record final classifications and supporting reasons | `Policy_Study/policy_code_consistency_analysis.csv` |
-
-| Consistency outcome | Count |
-|---|---:|
-| Omission | 6,411 |
-| Underspecification | 1,884 |
-| Contradiction | 92 |
-| Accurately disclosed | 5 |
-| **Total** | **8,392** |
-
-The underspecification records comprise 1,217 missing-operation, 393 missing-condition, 271 missing-data, 2 undefined-necessity, and 1 vague-purpose cases. The contradiction records comprise 78 processing-boundary, 10 condition, 3 data-boundary, and 1 permission-boundary cases.
-
-## LLM-Based Code-Generation Study
+## Data Minimization in LLM-based Code Generation for Android
 
 ### Experimental Design
 
-The experiment contains three Android development tasks for each of the ten DM scenarios, producing 30 tasks. Seven AI coding approaches are evaluated under two prompting conditions:
+The experiment contains three Android development tasks for each of the ten DM scenarios, producing 30 tasks. Seven LLM-based code generation approaches run all 30 tasks once under two conditions:
 
-- **Basic Prompt:** specifies application functionality; and
+- **Basic Prompt:** contains only the functional requirement; and
 - **Basic Prompt + DM Guidelines:** adds the 27 actionable coding guidelines.
 
-| Approach type | Approaches |
+| Approach category | Approaches |
 |---|---|
-| Direct prompting | Gemini-2.5-Pro, GPT-5.2, Claude-4.5-Sonnet |
-| Coding assistant | Cursor |
-| Application generator | Google AI Studio, RapidNative, Emergent |
+| Direct Prompting | Gemini-2.5-Pro, GPT-5.2, Claude-4.5-Sonnet |
+| Coding Assistant | Cursor |
+| App Generator | Google AI Studio, RapidNative, Emergent |
 
 All paths below are under `Data_Minimization_in_LLM_Code_Generation/`.
 
@@ -135,7 +111,7 @@ All paths below are under `Data_Minimization_in_LLM_Code_Generation/`.
 | Coding-assistant and app-generator prompts | `prompts/prompts_for_coding_assistant_and_app_generators.csv` |
 | Generated projects and model responses | `generated_code/` |
 
-The dataset contains 420 approach-task-condition records: 7 approaches × 30 tasks × 2 prompt conditions. Each output is assessed in all ten DM categories. The two independent annotation sets contain 4,200 paired binary category decisions and achieve Cohen's kappa of 0.807.
+The dataset contains 420 approach-task-condition records: 7 approaches × 30 tasks × 2 prompt conditions. Two authors independently assess each project, recording whether a risk is present in each of the ten DM categories. Their annotations achieve a Cohen's kappa of 0.807.
 
 ### Results
 
@@ -148,6 +124,6 @@ The dataset contains 420 approach-task-condition records: 7 approaches × 30 tas
 | Google AI Studio | 60 | 7 |
 | RapidNative | 60 | 13 |
 | Emergent | 51 | 3 |
-| **Total category-level risks** | **379** | **40** |
+| **Total DM-risky instances** | **379** | **40** |
 
-Under Basic Prompts, 198 of 210 generated projects (94.29%) contain at least one observed DM risk. Adding the guidelines reduces category-level risk instances from 379 to 40, corresponding to an 89.45% reduction.
+With the Basic Prompt, 198 of the 210 generated projects (94.29%) contain at least one risk instance. After the guidelines are added, the total number of risk instances decreases from 379 to 40, a reduction of 89.45%.
